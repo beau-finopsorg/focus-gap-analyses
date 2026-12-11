@@ -102,7 +102,7 @@ FOOTER = """<footer class="bf-footer">
 </footer>"""
 
 NAV_ITEMS = (
-    ("index.html", "Scorecard", "scorecard", False),
+    ("index.html", "Scorecard", "scorecard", True),
     ("by-company.html", "By company", "by-company", True),
     ("DISCLAIMER.html", "Disclaimer", "disclaimer", False),
 )
@@ -114,10 +114,6 @@ PAGE_TEMPLATE = Template("""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title</title>
 $head
-<style>
-  /* Reports cite long bare URLs; let them wrap instead of widening the page. */
-  .bf-prose :where(p, li, dd, td) { overflow-wrap: anywhere; }
-</style>
 </head>
 <body>
 $notice
@@ -244,7 +240,7 @@ class Builder:
         return (
             '<header class="bf-nav bf-nav--compact">\n'
             '  <nav class="bf-wrap bf-nav__in" aria-label="Main">\n'
-            f'    <a class="bf-wordmark" href="{base}index.html">{WORDMARK_SVG} focus-gap-analyses <span>unofficial</span></a>'
+            f'    <a class="bf-wordmark" href="{base}index.html">{WORDMARK_SVG} <span class="bf-wordmark__name">focus-gap-analyses</span> <span>unofficial</span></a>'
             f"{title_html}\n"
             '    <ul class="bf-nav__links">' + "".join(links) + "</ul>\n"
             "  </nav>\n"
@@ -291,9 +287,11 @@ class Builder:
         if not self.bands:
             raise BuildError(f"{DASHBOARD_SRC}: no scorecard rows found")
 
-    def band_chips(self, stem: str) -> str:
+    def band_chips(self, stem: str, wrap: bool = False) -> str:
+        # Wrapping chips drop the dot: bf v1.1 sets the dot on its own line when the label wraps.
+        mods = " bf-status--wrap" if wrap else " bf-status--dot"
         return " ".join(
-            f'<span class="bf-status bf-status--{v} bf-status--dot">{html.escape(l)}</span>'
+            f'<span class="bf-status bf-status--{v}{mods}">{html.escape(l)}</span>'
             for v, l in self.bands.get(stem, [])
         )
 
@@ -311,7 +309,7 @@ class Builder:
         """Add each company's band chip to its card on the by-company page."""
         def sub(m: re.Match) -> str:
             stem = unquote(Path(m.group(2)).name)
-            chips = self.band_chips(stem)
+            chips = self.band_chips(stem, wrap=True)
             if not chips:
                 self.warnings.append(f"{BY_COMPANY_SRC}: no dashboard band for {stem}")
                 return m.group(0)

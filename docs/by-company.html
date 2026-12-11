@@ -15,7 +15,6 @@
   .gap-letter h2 { margin: 0 0 14px; font-size: 1.375rem; letter-spacing: -.02em; }
   .gap-letter .bf-card { min-height: 0; }
   .gap-letter .bf-card span { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .gap-letter .bf-card .bf-status { white-space: normal; }
   .gap-jump { margin-top: 24px; }
   .gap-jump .bf-chip { min-width: 2.5rem; justify-content: center; }
 </style>
@@ -27,13 +26,13 @@
 </aside>
 <header class="bf-nav bf-nav--compact">
   <nav class="bf-wrap bf-nav__in" aria-label="Main">
-    <a class="bf-wordmark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg> focus-gap-analyses <span>unofficial</span></a>
-    <ul class="bf-nav__links"><li><a href="index.html">Scorecard</a></li><li class="bf-keep"><a href="by-company.html" aria-current="page">By company</a></li><li><a href="DISCLAIMER.html">Disclaimer</a></li><li><a href="https://github.com/beau-finopsorg/focus-gap-analyses">GitHub</a></li></ul>
+    <a class="bf-wordmark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg> <span class="bf-wordmark__name">focus-gap-analyses</span> <span>unofficial</span></a>
+    <ul class="bf-nav__links"><li class="bf-keep"><a href="index.html">Scorecard</a></li><li class="bf-keep"><a href="by-company.html" aria-current="page">By company</a></li><li><a href="DISCLAIMER.html">Disclaimer</a></li><li><a href="https://github.com/beau-finopsorg/focus-gap-analyses">GitHub</a></li></ul>
   </nav>
 </header>
 
 <div class="bf-light">
-  <main id="main" class="bf-wrap bf-section--tight">
+  <main id="main" class="bf-section--tight"><div class="bf-wrap">
     <header class="bf-doc__head">
       <span class="bf-eyebrow">Data Generators</span>
       <h1 class="bf-doc__title">Gap Analyses by Company</h1>
@@ -43,212 +42,212 @@
       <section id="ltr-A" aria-labelledby="ltr-A-h" class="gap-letter">
         <h2 id="ltr-A-h">A</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Adobe-FOCUS-Gap-Analysis.html"><b>Adobe</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Aethir-FOCUS-Gap-Analysis.html"><b>Aethir</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/AkashNetwork-FOCUS-Gap-Analysis.html"><b>Akash Network</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/AlibabaCloud-FOCUS-Gap-Analysis.html"><b>AlibabaCloud</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.0</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Anthropic-FOCUS-Gap-Analysis.html"><b>Anthropic</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Atlassian-FOCUS-Gap-Analysis.html"><b>Atlassian</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/AWS-FOCUS-Gap-Analysis.html"><b>AWS</b><span><span class="bf-status bf-status--ok bf-status--dot">Certified Conformant v1.2</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Adobe-FOCUS-Gap-Analysis.html"><b>Adobe</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Aethir-FOCUS-Gap-Analysis.html"><b>Aethir</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/AkashNetwork-FOCUS-Gap-Analysis.html"><b>Akash Network</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/AlibabaCloud-FOCUS-Gap-Analysis.html"><b>AlibabaCloud</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.0</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Anthropic-FOCUS-Gap-Analysis.html"><b>Anthropic</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Atlassian-FOCUS-Gap-Analysis.html"><b>Atlassian</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/AWS-FOCUS-Gap-Analysis.html"><b>AWS</b><span><span class="bf-status bf-status--ok bf-status--wrap">Certified Conformant v1.2</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-C" aria-labelledby="ltr-C-h" class="gap-letter">
         <h2 id="ltr-C-h">C</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/CloudHealth-FOCUS-Gap-Analysis.html"><b>CloudHealth</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Cloudflare-FOCUS-Gap-Analysis.html"><b>Cloudflare</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/CockroachLabs-FOCUS-Gap-Analysis.html"><b>Cockroach Labs</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Confluent-FOCUS-Gap-Analysis.html"><b>Confluent</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Core42-FOCUS-Gap-Analysis.html"><b>Core42</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/CoreWeave-FOCUS-Gap-Analysis.html"><b>CoreWeave</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Crusoe-FOCUS-Gap-Analysis.html"><b>Crusoe</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/CudoCompute-FOCUS-Gap-Analysis.html"><b>Cudo Compute</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/CloudHealth-FOCUS-Gap-Analysis.html"><b>CloudHealth</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Cloudflare-FOCUS-Gap-Analysis.html"><b>Cloudflare</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/CockroachLabs-FOCUS-Gap-Analysis.html"><b>Cockroach Labs</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Confluent-FOCUS-Gap-Analysis.html"><b>Confluent</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Core42-FOCUS-Gap-Analysis.html"><b>Core42</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/CoreWeave-FOCUS-Gap-Analysis.html"><b>CoreWeave</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Crusoe-FOCUS-Gap-Analysis.html"><b>Crusoe</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/CudoCompute-FOCUS-Gap-Analysis.html"><b>Cudo Compute</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-D" aria-labelledby="ltr-D-h" class="gap-letter">
         <h2 id="ltr-D-h">D</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Databricks-FOCUS-Gap-Analysis.html"><b>Databricks</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.3</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Datadog-FOCUS-Gap-Analysis.html"><b>Datadog</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/DellAPEX-FOCUS-Gap-Analysis.html"><b>Dell APEX</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/DigitalOcean-FOCUS-Gap-Analysis.html"><b>DigitalOcean</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Docker-FOCUS-Gap-Analysis.html"><b>Docker</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Dynatrace-FOCUS-Gap-Analysis.html"><b>Dynatrace</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Databricks-FOCUS-Gap-Analysis.html"><b>Databricks</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.3</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Datadog-FOCUS-Gap-Analysis.html"><b>Datadog</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/DellAPEX-FOCUS-Gap-Analysis.html"><b>Dell APEX</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/DigitalOcean-FOCUS-Gap-Analysis.html"><b>DigitalOcean</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Docker-FOCUS-Gap-Analysis.html"><b>Docker</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Dynatrace-FOCUS-Gap-Analysis.html"><b>Dynatrace</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-E" aria-labelledby="ltr-E-h" class="gap-letter">
         <h2 id="ltr-E-h">E</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/EchoAI-FOCUS-Gap-Analysis.html"><b>Echo</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Elastic-FOCUS-Gap-Analysis.html"><b>Elastic</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Evroc-FOCUS-Gap-Analysis.html"><b>Evroc</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Exaion-FOCUS-Gap-Analysis.html"><b>Exaion</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/ExtendAI-FOCUS-Gap-Analysis.html"><b>ExtendAI</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/EchoAI-FOCUS-Gap-Analysis.html"><b>Echo</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Elastic-FOCUS-Gap-Analysis.html"><b>Elastic</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Evroc-FOCUS-Gap-Analysis.html"><b>Evroc</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Exaion-FOCUS-Gap-Analysis.html"><b>Exaion</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/ExtendAI-FOCUS-Gap-Analysis.html"><b>ExtendAI</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-F" aria-labelledby="ltr-F-h" class="gap-letter">
         <h2 id="ltr-F-h">F</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Fastly-FOCUS-Gap-Analysis.html"><b>Fastly</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Fluidstack-FOCUS-Gap-Analysis.html"><b>Fluidstack</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Fastly-FOCUS-Gap-Analysis.html"><b>Fastly</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Fluidstack-FOCUS-Gap-Analysis.html"><b>Fluidstack</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-G" aria-labelledby="ltr-G-h" class="gap-letter">
         <h2 id="ltr-G-h">G</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Gcore-FOCUS-Gap-Analysis.html"><b>Gcore</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/GenesisCloud-FOCUS-Gap-Analysis.html"><b>Genesis Cloud</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/GitHub-FOCUS-Gap-Analysis.html"><b>GitHub</b><span><span class="bf-status bf-status--ok bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/GitLab-FOCUS-Gap-Analysis.html"><b>GitLab</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/GoogleCloud-FOCUS-Gap-Analysis.html"><b>GoogleCloud</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.2</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Grafana-FOCUS-Gap-Analysis.html"><b>Grafana</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.2</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Gcore-FOCUS-Gap-Analysis.html"><b>Gcore</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/GenesisCloud-FOCUS-Gap-Analysis.html"><b>Genesis Cloud</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/GitHub-FOCUS-Gap-Analysis.html"><b>GitHub</b><span><span class="bf-status bf-status--ok bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/GitLab-FOCUS-Gap-Analysis.html"><b>GitLab</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/GoogleCloud-FOCUS-Gap-Analysis.html"><b>GoogleCloud</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.2</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Grafana-FOCUS-Gap-Analysis.html"><b>Grafana</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.2</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-H" aria-labelledby="ltr-H-h" class="gap-letter">
         <h2 id="ltr-H-h">H</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/HappyRobot-FOCUS-Gap-Analysis.html"><b>HappyRobot</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Harness-FOCUS-Gap-Analysis.html"><b>Harness</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Heroku-FOCUS-Gap-Analysis.html"><b>Heroku</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/HPE-FOCUS-Gap-Analysis.html"><b>HPE</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/HuaweiCloud-FOCUS-Gap-Analysis.html"><b>Huawei Cloud</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.0</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Hyperbolic-FOCUS-Gap-Analysis.html"><b>Hyperbolic</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Hyperstack-FOCUS-Gap-Analysis.html"><b>Hyperstack</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/HappyRobot-FOCUS-Gap-Analysis.html"><b>HappyRobot</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Harness-FOCUS-Gap-Analysis.html"><b>Harness</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Heroku-FOCUS-Gap-Analysis.html"><b>Heroku</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/HPE-FOCUS-Gap-Analysis.html"><b>HPE</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/HuaweiCloud-FOCUS-Gap-Analysis.html"><b>Huawei Cloud</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.0</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Hyperbolic-FOCUS-Gap-Analysis.html"><b>Hyperbolic</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Hyperstack-FOCUS-Gap-Analysis.html"><b>Hyperstack</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-I" aria-labelledby="ltr-I-h" class="gap-letter">
         <h2 id="ltr-I-h">I</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/IBMCloud-FOCUS-Gap-Analysis.html"><b>IBM Cloud</b><span><span class="bf-status bf-status--ok bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/InfrOS-FOCUS-Gap-Analysis.html"><b>InfrOS</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/IBMCloud-FOCUS-Gap-Analysis.html"><b>IBM Cloud</b><span><span class="bf-status bf-status--ok bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/InfrOS-FOCUS-Gap-Analysis.html"><b>InfrOS</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-J" aria-labelledby="ltr-J-h" class="gap-letter">
         <h2 id="ltr-J-h">J</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/JFrog-FOCUS-Gap-Analysis.html"><b>JFrog</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/JFrog-FOCUS-Gap-Analysis.html"><b>JFrog</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-K" aria-labelledby="ltr-K-h" class="gap-letter">
         <h2 id="ltr-K-h">K</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Kong-FOCUS-Gap-Analysis.html"><b>Kong</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span> <span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Kong-FOCUS-Gap-Analysis.html"><b>Kong</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span> <span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-L" aria-labelledby="ltr-L-h" class="gap-letter">
         <h2 id="ltr-L-h">L</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Lambda-FOCUS-Gap-Analysis.html"><b>Lambda</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Linode-FOCUS-Gap-Analysis.html"><b>Linode (Akamai)</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span> <span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Lambda-FOCUS-Gap-Analysis.html"><b>Lambda</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Linode-FOCUS-Gap-Analysis.html"><b>Linode (Akamai)</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span> <span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-M" aria-labelledby="ltr-M-h" class="gap-letter">
         <h2 id="ltr-M-h">M</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/magalu-FOCUS-Gap-Analysis.html"><b>Magalu</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Microsoft365-FOCUS-Gap-Analysis.html"><b>Microsoft 365</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/MicrosoftAzure-FOCUS-Gap-Analysis.html"><b>MicrosoftAzure</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.2</span></span></a></li>
-          <li><a class="bf-card" href="analyses/MicrosoftCopilot-FOCUS-Gap-Analysis.html"><b>Microsoft Copilot</b><span><span class="bf-status bf-status--ok bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/MongoDB-FOCUS-Gap-Analysis.html"><b>MongoDB</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/magalu-FOCUS-Gap-Analysis.html"><b>Magalu</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Microsoft365-FOCUS-Gap-Analysis.html"><b>Microsoft 365</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/MicrosoftAzure-FOCUS-Gap-Analysis.html"><b>MicrosoftAzure</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.2</span></span></a></li>
+          <li><a class="bf-card" href="analyses/MicrosoftCopilot-FOCUS-Gap-Analysis.html"><b>Microsoft Copilot</b><span><span class="bf-status bf-status--ok bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/MongoDB-FOCUS-Gap-Analysis.html"><b>MongoDB</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-N" aria-labelledby="ltr-N-h" class="gap-letter">
         <h2 id="ltr-N-h">N</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/NaverCloud-FOCUS-Gap-Analysis.html"><b>Naver Cloud</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Nebius-FOCUS-Gap-Analysis.html"><b>Nebius</b><span><span class="bf-status bf-status--ok bf-status--dot">Certified Conformant v1.2</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Neo4j-FOCUS-Gap-Analysis.html"><b>Neo4j</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/NewRelic-FOCUS-Gap-Analysis.html"><b>New Relic</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Nscale-FOCUS-Gap-Analysis.html"><b>Nscale</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Nutanix-FOCUS-Gap-Analysis.html"><b>Nutanix</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/NVIDIA-FOCUS-Gap-Analysis.html"><b>NVIDIA</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/NaverCloud-FOCUS-Gap-Analysis.html"><b>Naver Cloud</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Nebius-FOCUS-Gap-Analysis.html"><b>Nebius</b><span><span class="bf-status bf-status--ok bf-status--wrap">Certified Conformant v1.2</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Neo4j-FOCUS-Gap-Analysis.html"><b>Neo4j</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/NewRelic-FOCUS-Gap-Analysis.html"><b>New Relic</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Nscale-FOCUS-Gap-Analysis.html"><b>Nscale</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Nutanix-FOCUS-Gap-Analysis.html"><b>Nutanix</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/NVIDIA-FOCUS-Gap-Analysis.html"><b>NVIDIA</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-O" aria-labelledby="ltr-O-h" class="gap-letter">
         <h2 id="ltr-O-h">O</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/OlaKrutrim-FOCUS-Gap-Analysis.html"><b>Ola Krutrim</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/OpenAI-FOCUS-Gap-Analysis.html"><b>OpenAI</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/OracleCloud-FOCUS-Gap-Analysis.html"><b>OracleCloud</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.3</span></span></a></li>
-          <li><a class="bf-card" href="analyses/OVHcloud-FOCUS-Gap-Analysis.html"><b>OVHcloud</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.0</span></span></a></li>
+          <li><a class="bf-card" href="analyses/OlaKrutrim-FOCUS-Gap-Analysis.html"><b>Ola Krutrim</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/OpenAI-FOCUS-Gap-Analysis.html"><b>OpenAI</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/OracleCloud-FOCUS-Gap-Analysis.html"><b>OracleCloud</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.3</span></span></a></li>
+          <li><a class="bf-card" href="analyses/OVHcloud-FOCUS-Gap-Analysis.html"><b>OVHcloud</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.0</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-P" aria-labelledby="ltr-P-h" class="gap-letter">
         <h2 id="ltr-P-h">P</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/PerfectScale-FOCUS-Gap-Analysis.html"><b>PerfectScale</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/PlanetScale-FOCUS-Gap-Analysis.html"><b>PlanetScale</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Postman-FOCUS-Gap-Analysis.html"><b>Postman</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/PrimeIntellect-FOCUS-Gap-Analysis.html"><b>Prime Intellect</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Pulumi-FOCUS-Gap-Analysis.html"><b>Pulumi</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/PerfectScale-FOCUS-Gap-Analysis.html"><b>PerfectScale</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/PlanetScale-FOCUS-Gap-Analysis.html"><b>PlanetScale</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Postman-FOCUS-Gap-Analysis.html"><b>Postman</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/PrimeIntellect-FOCUS-Gap-Analysis.html"><b>Prime Intellect</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Pulumi-FOCUS-Gap-Analysis.html"><b>Pulumi</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-R" aria-labelledby="ltr-R-h" class="gap-letter">
         <h2 id="ltr-R-h">R</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Redis-FOCUS-Gap-Analysis.html"><b>Redis</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.2</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Redpanda-FOCUS-Gap-Analysis.html"><b>Redpanda</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/RunPod-FOCUS-Gap-Analysis.html"><b>RunPod</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Redis-FOCUS-Gap-Analysis.html"><b>Redis</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.2</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Redpanda-FOCUS-Gap-Analysis.html"><b>Redpanda</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/RunPod-FOCUS-Gap-Analysis.html"><b>RunPod</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-S" aria-labelledby="ltr-S-h" class="gap-letter">
         <h2 id="ltr-S-h">S</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/SakuraInternet-FOCUS-Gap-Analysis.html"><b>Sakura Internet</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Salad-FOCUS-Gap-Analysis.html"><b>Salad</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Salesforce-FOCUS-Gap-Analysis.html"><b>Salesforce</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/SAP-FOCUS-Gap-Analysis.html"><b>SAP</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Scaleway-FOCUS-Gap-Analysis.html"><b>Scaleway</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Sedai-FOCUS-Gap-Analysis.html"><b>Sedai</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/ServiceNow-FOCUS-Gap-Analysis.html"><b>ServiceNow</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Shadeform-FOCUS-Gap-Analysis.html"><b>Shadeform</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Snowflake-FOCUS-Gap-Analysis.html"><b>Snowflake</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Snyk-FOCUS-Gap-Analysis.html"><b>Snyk</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Splunk-FOCUS-Gap-Analysis.html"><b>Splunk</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/StackIt-FOCUS-Gap-Analysis.html"><b>StackIt</b><span><span class="bf-status bf-status--ok bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Supabase-FOCUS-Gap-Analysis.html"><b>Supabase</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/SakuraInternet-FOCUS-Gap-Analysis.html"><b>Sakura Internet</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Salad-FOCUS-Gap-Analysis.html"><b>Salad</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Salesforce-FOCUS-Gap-Analysis.html"><b>Salesforce</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/SAP-FOCUS-Gap-Analysis.html"><b>SAP</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Scaleway-FOCUS-Gap-Analysis.html"><b>Scaleway</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Sedai-FOCUS-Gap-Analysis.html"><b>Sedai</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/ServiceNow-FOCUS-Gap-Analysis.html"><b>ServiceNow</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Shadeform-FOCUS-Gap-Analysis.html"><b>Shadeform</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Snowflake-FOCUS-Gap-Analysis.html"><b>Snowflake</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Snyk-FOCUS-Gap-Analysis.html"><b>Snyk</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Splunk-FOCUS-Gap-Analysis.html"><b>Splunk</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/StackIt-FOCUS-Gap-Analysis.html"><b>StackIt</b><span><span class="bf-status bf-status--ok bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Supabase-FOCUS-Gap-Analysis.html"><b>Supabase</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-T" aria-labelledby="ltr-T-h" class="gap-letter">
         <h2 id="ltr-T-h">T</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Temporal-FOCUS-Gap-Analysis.html"><b>Temporal</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/TencentCloud-FOCUS-Gap-Analysis.html"><b>TencentCloud</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.0</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Tigris-FOCUS-Gap-Analysis.html"><b>Tigris</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/TogetherAI-FOCUS-Gap-Analysis.html"><b>Together AI</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Traversal-FOCUS-Gap-Analysis.html"><b>Traversal</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Twilio-FOCUS-Gap-Analysis.html"><b>Twilio</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Temporal-FOCUS-Gap-Analysis.html"><b>Temporal</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/TencentCloud-FOCUS-Gap-Analysis.html"><b>TencentCloud</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.0</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Tigris-FOCUS-Gap-Analysis.html"><b>Tigris</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/TogetherAI-FOCUS-Gap-Analysis.html"><b>Together AI</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Traversal-FOCUS-Gap-Analysis.html"><b>Traversal</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Twilio-FOCUS-Gap-Analysis.html"><b>Twilio</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-V" aria-labelledby="ltr-V-h" class="gap-letter">
         <h2 id="ltr-V-h">V</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Vantage-FOCUS-Gap-Analysis.html"><b>Vantage</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Vast-FOCUS-Gap-Analysis.html"><b>Vast</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Vercel-FOCUS-Gap-Analysis.html"><b>Vercel</b><span><span class="bf-status bf-status--info bf-status--dot">Supported v1.3</span></span></a></li>
-          <li><a class="bf-card" href="analyses/VMware-FOCUS-Gap-Analysis.html"><b>VMware</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
-          <li><a class="bf-card" href="analyses/Vultr-FOCUS-Gap-Analysis.html"><b>Vultr</b><span><span class="bf-status bf-status--warn bf-status--dot">Partially aligned</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Vantage-FOCUS-Gap-Analysis.html"><b>Vantage</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Vast-FOCUS-Gap-Analysis.html"><b>Vast</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Vercel-FOCUS-Gap-Analysis.html"><b>Vercel</b><span><span class="bf-status bf-status--info bf-status--wrap">Supported v1.3</span></span></a></li>
+          <li><a class="bf-card" href="analyses/VMware-FOCUS-Gap-Analysis.html"><b>VMware</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Vultr-FOCUS-Gap-Analysis.html"><b>Vultr</b><span><span class="bf-status bf-status--warn bf-status--wrap">Partially aligned</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-W" aria-labelledby="ltr-W-h" class="gap-letter">
         <h2 id="ltr-W-h">W</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Workday-FOCUS-Gap-Analysis.html"><b>Workday</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Workday-FOCUS-Gap-Analysis.html"><b>Workday</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-Y" aria-labelledby="ltr-Y-h" class="gap-letter">
         <h2 id="ltr-Y-h">Y</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Yotta-FOCUS-Gap-Analysis.html"><b>Yotta</b><span><span class="bf-status bf-status--bad bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Yotta-FOCUS-Gap-Analysis.html"><b>Yotta</b><span><span class="bf-status bf-status--bad bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
       <section id="ltr-Z" aria-labelledby="ltr-Z-h" class="gap-letter">
         <h2 id="ltr-Z-h">Z</h2>
         <ul class="bf-cards">
-          <li><a class="bf-card" href="analyses/Zoom-FOCUS-Gap-Analysis.html"><b>Zoom</b><span><span class="bf-status bf-status--warn bf-status--dot">Not yet aligned (per public docs)</span></span></a></li>
+          <li><a class="bf-card" href="analyses/Zoom-FOCUS-Gap-Analysis.html"><b>Zoom</b><span><span class="bf-status bf-status--warn bf-status--wrap">Not yet aligned (per public docs)</span></span></a></li>
         </ul>
       </section>
-  </main>
+  </div></main>
 </div>
 
 <footer class="bf-footer">
