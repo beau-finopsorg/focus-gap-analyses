@@ -4,9 +4,16 @@
 Usage (from anywhere):
     python3 scripts/build_pages.py
 
-Reads analyses/*.md, index/*.html, assets/, and DISCLAIMER.md. Writes only
+Reads analyses/*.md, index/*.html, design/, and DISCLAIMER.md. Writes only
 under docs/, which it empties and rebuilds on every run. Source files are
 never modified. No network calls, no git commands.
+
+Pages use the bf design system (design/bf.css and design/bf.js, copied from
+https://github.com/beau-finopsorg/bf-design-system). The shared chrome (head
+lines, unofficial notice, nav, footer) lives in this file. Index sources mark
+where it goes with <!--bf:head-->, <!--bf:notice-->, <!--bf:nav:KEY--> and
+<!--bf:footer-->. Each report's readiness band is read from the dashboard
+scorecard, which is the single source of truth for ratings.
 
 Requires Python 3.9+ and the `markdown` package.
 """
@@ -38,7 +45,7 @@ DOCS = ROOT / "docs"
 DASHBOARD_SRC = "index/FOCUS-Readiness-Dashboard.html"
 BY_COMPANY_SRC = "index/gap-analyses-by-company.html"
 DISCLAIMER_SRC = "DISCLAIMER.md"
-SITE_CSS_SRC = "assets/site.css"
+DESIGN_FILES = ("design/bf.css", "design/bf.js")
 
 # Repo-relative source path -> docs-relative output path.
 STATIC_MAP = {
@@ -54,60 +61,51 @@ SCRIPT_RE = re.compile(r"(<script\b[^>]*>.*?</script\s*>)", re.IGNORECASE | re.D
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 H1_RE = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.IGNORECASE | re.DOTALL)
 TAG_RE = re.compile(r"<[^>]+>")
+PLACEHOLDER_RE = re.compile(r"<!--bf:(head|notice|footer|nav:[a-z-]+)-->")
+RUN_DATE_RE = re.compile(r"<p><em>Analysis run:\s*([^<]+?)\s*</em></p>\s*", re.IGNORECASE)
+ABOUT_RE = re.compile(r"<blockquote>\s*(<p><strong>About this report\.</strong>.*?)</blockquote>",
+                      re.IGNORECASE | re.DOTALL)
+ROW_LINK_RE = re.compile(r'href="(?:\.\./)?analyses/([^"#?]+)\.md"')
+CELL_RE = re.compile(r'<td class="bf-cell--(\w+)[^"]*"[^>]*>(.*?)</td>', re.DOTALL)
 
-FONTS_HREF = (
-    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700"
-    "&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"
+WORDMARK_SVG = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/>'
+    '<rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/>'
+    '<rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/>'
+    '<rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>'
 )
 
-# Fallbacks, used only if the dashboard asides cannot be found. Links are
-# written relative to index/ so they go through the same rewriting.
-FALLBACK_BANNER = """<aside class="unofficial-banner" role="note">
-<p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. Ratings are a reading of public documentation, not a certification result. Official certification, where it exists, is labeled separately as FinOps Certified FOCUS Conformant. See the <a href="../DISCLAIMER.md">disclaimer</a>.</p>
+HEAD = """<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('bf-js')</script>
+<link rel="stylesheet" href="{base}design/bf.css">
+<script src="{base}design/bf.js" defer></script>"""
+
+NOTICE = """<a class="bf-skip" href="#main">Skip to content</a>
+<aside class="bf-notice" role="note" aria-label="Unofficial project notice">
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a report and the specification disagree, the specification is right.
 </aside>"""
 
-FALLBACK_FOOTER = """<aside class="unofficial-footer" role="note">
-<p>Unofficial community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners. The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">focus.finops.org</a>. Found something wrong? Open an issue or pull request in the <a href="https://github.com/beau-finopsorg/focus-gap-analyses">GitHub repository</a>.</p>
-</aside>"""
+FOOTER = """<footer class="bf-footer">
+  <div class="bf-wrap">
+    <p>Unofficial community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. These reports are readings of public documentation. They are not a certification result or an official FOCUS, FinOps Foundation, or Linux Foundation publication. Official certification, where it exists, is labeled separately as FinOps Certified FOCUS Conformant.</p>
+    <p>Reports are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners. The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">focus.finops.org</a>.</p>
+    <p>Found something wrong? Open an issue or pull request in the <a href="{repo}">GitHub repository</a>. Vendors and others are welcome to correct a report.</p>
+    <div class="bf-footer__row">
+      <a href="{base}DISCLAIMER.html">Disclaimer</a>
+      <a href="{repo}">Source on GitHub</a>
+      <a href="https://beau-finopsorg.github.io/focus-tools/">FOCUS tools</a>
+      <a href="https://beau-finopsorg.github.io/focus-explainers/">FOCUS explainers</a>
+      <a href="https://beau-finopsorg.github.io/focus-ecosystem/">FOCUS ecosystem</a>
+    </div>
+  </div>
+</footer>"""
 
-NAV_CSS = """
-.pages-nav-bar{background:#fff;border-bottom:1px solid #d9dee3}
-.pages-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;max-width:1200px;margin:0 auto;padding:.55rem 1.25rem;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;font-weight:500;line-height:1.4}
-.pages-nav a{color:#2B3F50;text-decoration:none;border-bottom:2px solid transparent;padding:.15rem 0}
-.pages-nav a:hover,.pages-nav a:focus{border-bottom-color:#bd3bfd}
-.pages-nav a[aria-current="page"]{color:#bd3bfd;border-bottom-color:#bd3bfd}
-.pages-nav .pages-nav-src{margin-left:auto}
-"""
-
-PAGE_CSS = """
-:root{--focus-dark:#2B3F50;--focus-purple:#bd3bfd;--ink:#1f2a33;--muted:#5b6b78;--rule:#d9dee3;--soft:#f5f7f9;--banner-bg:#fff8e8;--banner-border:#e6d19a}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.6;color:var(--ink);background:#fff}
-a{color:var(--focus-purple);text-underline-offset:2px}
-a:hover,a:focus{color:var(--focus-dark)}
-.wrap{max-width:980px;margin:0 auto;padding:0 1.25rem}
-.unofficial-banner{background:var(--banner-bg);border:1px solid var(--banner-border);border-radius:6px;padding:.75rem 1rem;margin:1.25rem 0 1.5rem;font-size:.92rem}
-.unofficial-banner p,.unofficial-footer p{margin:.25rem 0}
-article h1{color:var(--focus-dark);font-size:2rem;line-height:1.2;margin:.5rem 0 1rem}
-article h2{color:var(--focus-dark);font-size:1.45rem;line-height:1.3;margin:2.25rem 0 .75rem;padding-bottom:.3rem;border-bottom:1px solid var(--rule)}
-article h3{color:var(--focus-dark);font-size:1.15rem;margin:1.75rem 0 .5rem}
-article h4{color:var(--focus-dark);font-size:1rem;margin:1.5rem 0 .5rem}
-article li{margin:.2rem 0}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0 1.5rem}
-table{border-collapse:collapse;width:100%;font-size:.9rem}
-th,td{border:1px solid var(--rule);padding:.45rem .6rem;text-align:left;vertical-align:top}
-th{background:var(--focus-dark);color:#fff;font-weight:600}
-th a{color:#fff}
-tbody tr:nth-child(even){background:var(--soft)}
-code{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--soft);padding:.1em .3em;border-radius:3px}
-pre{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:.85rem 1rem;overflow-x:auto;line-height:1.45}
-pre code{background:none;padding:0;font-size:.85rem}
-blockquote{margin:1rem 0;padding:.5rem 1rem;border-left:4px solid var(--focus-purple);background:var(--soft)}
-blockquote p{margin:.35rem 0}
-hr{border:0;border-top:1px solid var(--rule);margin:2rem 0}
-.unofficial-footer{border-top:1px solid var(--rule);margin:2.5rem 0 2rem;padding-top:1rem;font-size:.88rem;color:var(--muted)}
-"""
+NAV_ITEMS = (
+    ("index.html", "Scorecard", "scorecard", True),
+    ("by-company.html", "By company", "by-company", True),
+    ("DISCLAIMER.html", "Disclaimer", "disclaimer", False),
+)
 
 PAGE_TEMPLATE = Template("""<!doctype html>
 <html lang="en">
@@ -115,22 +113,29 @@ PAGE_TEMPLATE = Template("""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="$fonts">
-<style>$css</style>
+$head
 </head>
 <body>
+$notice
 $nav
-<div class="wrap">
-$banner
-<main>
-<article>
-$article
+<div class="bf-light">
+<div class="bf-doc">
+<main id="main" class="bf-doc__main">
+<header class="bf-doc__head">
+$crumbs
+<span class="bf-eyebrow">$eyebrow</span>
+<h1 class="bf-doc__title">$h1</h1>
+$meta
+</header>
+<article class="bf-prose">
+__ARTICLE__
 </article>
+$pager
 </main>
-$footer
+$toc
 </div>
+</div>
+$footer
 </body>
 </html>
 """)
@@ -145,6 +150,8 @@ class Builder:
         self.written: set[str] = set()
         self.assets: set[str] = set()
         self.warnings: list[str] = []
+        # report stem -> list of (status variant, label), from the dashboard
+        self.bands: dict[str, list[tuple[str, str]]] = {}
 
     # ---- paths and links -------------------------------------------------
 
@@ -154,7 +161,7 @@ class Builder:
             return STATIC_MAP[target]
         if target.startswith("analyses/") and target.endswith(".md") and target.count("/") == 1:
             return target[:-3] + ".html"
-        if target.startswith("assets/") and (ROOT / target).is_file():
+        if target.startswith(("assets/", "design/")) and (ROOT / target).is_file():
             self.assets.add(target)
             return target
         return None
@@ -216,82 +223,184 @@ class Builder:
     # ---- chrome ----------------------------------------------------------
 
     @staticmethod
-    def nav(out_dir: str, current: str, source_url: str, source_label: str) -> str:
-        items = [
-            ("index.html", "Scorecard", "scorecard"),
-            ("by-company.html", "By company", "by-company"),
-            ("DISCLAIMER.html", "Disclaimer", "disclaimer"),
-        ]
+    def base(out_dir: str) -> str:
+        rel = posixpath.relpath(".", out_dir or ".")
+        return "" if rel == "." else rel + "/"
+
+    @staticmethod
+    def nav(out_dir: str, current: str, title: str = "") -> str:
+        base = Builder.base(out_dir)
         links = []
-        for href, label, key in items:
-            rel = html.escape(posixpath.relpath(href, out_dir or "."), quote=True)
-            current_attr = ' aria-current="page"' if key == current else ""
-            links.append(f'<a href="{rel}"{current_attr}>{label}</a>')
-        links.append(
-            f'<a class="pages-nav-src" href="{html.escape(source_url, quote=True)}">'
-            f"{html.escape(source_label)}</a>"
-        )
+        for href, label, key, keep in NAV_ITEMS:
+            cur = ' aria-current="page"' if key == current else ""
+            cls = ' class="bf-keep"' if keep else ""
+            links.append(f'<li{cls}><a href="{base}{href}"{cur}>{label}</a></li>')
+        links.append(f'<li><a href="{REPO_URL}">GitHub</a></li>')
+        title_html = f'\n    <span class="bf-nav__title">{html.escape(title)}</span>' if title else ""
         return (
-            '<div class="pages-nav-bar"><nav class="pages-nav" aria-label="Site">'
-            + "".join(links)
-            + "</nav></div>"
+            '<header class="bf-nav bf-nav--compact">\n'
+            '  <nav class="bf-wrap bf-nav__in" aria-label="Main">\n'
+            f'    <a class="bf-wordmark" href="{base}index.html">{WORDMARK_SVG} <span class="bf-wordmark__name">focus-gap-analyses</span> <span>unofficial</span></a>'
+            f"{title_html}\n"
+            '    <ul class="bf-nav__links">' + "".join(links) + "</ul>\n"
+            "  </nav>\n"
+            "</header>"
         )
 
-    def load_asides(self) -> tuple[str, str]:
+    def fill_chrome(self, text: str, out_dir: str, label: str) -> str:
+        base = self.base(out_dir)
+        seen = set()
+
+        def sub(m: re.Match) -> str:
+            key = m.group(1)
+            seen.add(key.split(":")[0])
+            if key == "head":
+                return HEAD.format(base=base)
+            if key == "notice":
+                return NOTICE
+            if key == "footer":
+                return FOOTER.format(base=base, repo=REPO_URL)
+            return self.nav(out_dir, key.split(":", 1)[1])
+
+        text = PLACEHOLDER_RE.sub(sub, text)
+        missing = {"head", "notice", "nav", "footer"} - seen
+        if missing:
+            raise BuildError(f"{label}: missing chrome placeholder(s): {', '.join(sorted(missing))}")
+        return text
+
+    # ---- ratings ---------------------------------------------------------
+
+    def load_bands(self) -> None:
+        """Read each report's overall band from the dashboard scorecard rows."""
         text = read(DASHBOARD_SRC)
-        found = []
-        for cls, fallback in (("unofficial-banner", FALLBACK_BANNER), ("unofficial-footer", FALLBACK_FOOTER)):
-            m = re.search(
-                r"<aside\b[^>]*\bclass\s*=\s*[\"'][^\"']*\b" + cls + r"\b[^\"']*[\"'][^>]*>.*?</aside\s*>",
-                text,
-                re.IGNORECASE | re.DOTALL,
-            )
-            if m:
-                found.append(m.group(0))
-            else:
-                self.warnings.append(f"{DASHBOARD_SRC}: no {cls} aside found; using built-in wording")
-                found.append(fallback)
-        return found[0], found[1]
+        for row in re.split(r"<tr\b", text)[1:]:
+            link = ROW_LINK_RE.search(row)
+            cells = CELL_RE.findall(row)
+            if not link or not cells:
+                continue
+            variant, label = cells[-1]
+            label = " ".join(TAG_RE.sub("", label).split())
+            entry = (variant, label)
+            bucket = self.bands.setdefault(unquote(link.group(1)), [])
+            if entry not in bucket:
+                bucket.append(entry)
+        if not self.bands:
+            raise BuildError(f"{DASHBOARD_SRC}: no scorecard rows found")
+
+    def band_chips(self, stem: str, wrap: bool = False) -> str:
+        # Wrapping chips drop the dot: bf v1.1 sets the dot on its own line when the label wraps.
+        mods = " bf-status--wrap" if wrap else " bf-status--dot"
+        return " ".join(
+            f'<span class="bf-status bf-status--{v}{mods}">{html.escape(l)}</span>'
+            for v, l in self.bands.get(stem, [])
+        )
 
     # ---- pages -----------------------------------------------------------
 
-    def build_index_page(self, src_rel: str, out_rel: str, current: str) -> None:
+    def build_index_page(self, src_rel: str, out_rel: str) -> None:
         text = read(src_rel)
-        text = self.rewrite_html(text, posixpath.dirname(src_rel), "", src_rel)
-        style = f"<style>{NAV_CSS}</style>\n"
-        text, n = re.subn(r"</head\s*>", lambda m: style + m.group(0), text, count=1, flags=re.IGNORECASE)
-        if n == 0:
-            raise BuildError(f"{src_rel}: no </head> tag")
-        nav = self.nav("", current, REPO_URL, "GitHub repo")
-        text, n = re.subn(r"<body\b[^>]*>", lambda m: m.group(0) + "\n" + nav, text, count=1, flags=re.IGNORECASE)
-        if n == 0:
-            raise BuildError(f"{src_rel}: no <body> tag")
+        text = self.rewrite_html(text, posixpath.dirname(src_rel), posixpath.dirname(out_rel), src_rel)
+        text = self.fill_chrome(text, posixpath.dirname(out_rel), src_rel)
+        if src_rel == BY_COMPANY_SRC:
+            text = self.add_card_bands(text)
         self.write(out_rel, text)
 
-    def build_md_page(self, src_rel: str, out_rel: str, current: str, suffix: str,
-                      source_url: str, source_label: str, asides: tuple[str, str]) -> None:
+    def add_card_bands(self, text: str) -> str:
+        """Add each company's band chip to its card on the by-company page."""
+        def sub(m: re.Match) -> str:
+            stem = unquote(Path(m.group(2)).name)
+            chips = self.band_chips(stem, wrap=True)
+            if not chips:
+                self.warnings.append(f"{BY_COMPANY_SRC}: no dashboard band for {stem}")
+                return m.group(0)
+            return m.group(1) + m.group(3) + f"<span>{chips}</span>" + m.group(4)
+        # Links are already rewritten to analyses/*.html at this point.
+        pattern = re.compile(r'(<a class="bf-card" href="analyses/([^"#?]+)\.html">)(.*?)(</a>)', re.DOTALL)
+        return pattern.sub(sub, text)
+
+    def build_md_page(self, src_rel: str, out_rel: str, current: str, eyebrow: str, suffix: str,
+                      crumbs: list[tuple[str, str]], source_url: str,
+                      pager: tuple[tuple[str, str] | None, tuple[str, str] | None] | None = None) -> None:
         src_dir = posixpath.dirname(src_rel)
         out_dir = posixpath.dirname(out_rel)
+        base = self.base(out_dir)
+        stem = Path(src_rel).stem
         md = markdown.Markdown(extensions=MD_EXTENSIONS, output_format="html")
         body = md.convert(read(src_rel))
-        body = re.sub(r"<table\b", '<div class="table-wrap"><table', body, flags=re.IGNORECASE)
-        body = re.sub(r"</table\s*>", "</table></div>", body, flags=re.IGNORECASE)
         body = self.rewrite_html(body, src_dir, out_dir, src_rel)
-        title = first_h1(body, Path(src_rel).stem) + suffix
-        banner = self.rewrite_html(asides[0], "index", out_dir, DASHBOARD_SRC)
-        footer = self.rewrite_html(asides[1], "index", out_dir, DASHBOARD_SRC)
+
+        h1 = H1_RE.search(body)
+        title_html = h1.group(1).strip() if h1 else html.escape(stem)
+        title_text = " ".join(html.unescape(TAG_RE.sub("", title_html)).split()) or stem
+        if h1:
+            body = body[: h1.start()] + body[h1.end():]
+
+        meta = []
+        run = RUN_DATE_RE.search(body)
+        if run:
+            meta.append(("Analysis run", html.escape(html.unescape(run.group(1)))))
+            body = body[: run.start()] + body[run.end():]
+        chips = self.band_chips(stem)
+        if chips:
+            meta.append(("Readiness band", chips))
+        meta.append(("Source", f'<a href="{html.escape(source_url, quote=True)}">Markdown on GitHub</a>'))
+        meta_html = '<dl class="bf-meta">' + "".join(
+            f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in meta) + "</dl>"
+
+        body = ABOUT_RE.sub(
+            lambda m: '<div class="bf-callout bf-callout--note"><div class="bf-callout__body">'
+                      + m.group(1).strip() + "</div></div>",
+            body, count=1,
+        )
+
+        crumbs_html = '<nav class="bf-crumbs" aria-label="Breadcrumb"><ol>' + "".join(
+            f'<li><a href="{base}{href}">{html.escape(label)}</a></li>' for href, label in crumbs
+        ) + f'<li aria-current="page">{html.escape(title_text)}</li></ol></nav>'
+
+        toc_items = []
+        for tok in md.toc_tokens:
+            if tok["level"] == 1:
+                children = tok.get("children", [])
+            else:
+                children = [tok]
+            for h2 in children:
+                if h2["level"] != 2:
+                    continue
+                sub = "".join(
+                    f'<li><a href="#{c["id"]}">{c["name"]}</a></li>'
+                    for c in h2.get("children", []) if c["level"] == 3
+                )
+                toc_items.append(f'<li><a href="#{h2["id"]}">{h2["name"]}</a>'
+                                 + (f"<ol>{sub}</ol>" if sub else "") + "</li>")
+        toc_html = ('<nav class="bf-toc" aria-label="On this page"><b>On this page</b><ol>'
+                    + "".join(toc_items) + "</ol></nav>") if toc_items else ""
+
+        pager_html = ""
+        if pager:
+            links = []
+            for (item, cls, word) in ((pager[0], "prev", "Previous"), (pager[1], "next", "Next")):
+                if item:
+                    href, label = item
+                    links.append(f'<a class="bf-pager__{cls}" href="{href}"><small>{word}</small>'
+                                 f"<b>{html.escape(label)}</b></a>")
+            pager_html = '<nav class="bf-pager" aria-label="Previous and next report">' + "".join(links) + "</nav>"
+
+        page = PAGE_TEMPLATE.substitute(
+            title=html.escape(title_text + suffix),
+            head=HEAD.format(base=base),
+            notice=NOTICE,
+            nav=self.nav(out_dir, current, title_text),
+            crumbs=crumbs_html,
+            eyebrow=html.escape(eyebrow),
+            h1=title_html,
+            meta=meta_html,
+            pager=pager_html,
+            toc=toc_html,
+            footer=FOOTER.format(base=base, repo=REPO_URL),
+        )
         # Insert the article after Template.substitute so a "$" in a report
         # body cannot be treated as a placeholder.
-        page = PAGE_TEMPLATE.substitute(
-            title=html.escape(title),
-            fonts=FONTS_HREF,
-            css=PAGE_CSS + NAV_CSS,
-            nav=self.nav(out_dir, current, source_url, source_label),
-            banner=banner,
-            article="__ARTICLE__",
-            footer=footer,
-        ).replace("__ARTICLE__", body)
-        self.write(out_rel, page)
+        self.write(out_rel, page.replace("__ARTICLE__", body.strip()))
 
     # ---- checks ----------------------------------------------------------
 
@@ -323,12 +432,12 @@ def read(src_rel: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def first_h1(body: str, fallback: str) -> str:
-    m = H1_RE.search(body)
-    if not m:
-        return fallback
-    text = " ".join(html.unescape(TAG_RE.sub("", m.group(1))).split())
-    return text or fallback
+def company_names() -> dict[str, str]:
+    """Report stem -> company name, as listed on the by-company page."""
+    names = {}
+    for m in re.finditer(r'analyses/([^"#?]+)\.md"[^>]*>\s*<b>([^<]+)</b>', read(BY_COMPANY_SRC)):
+        names[unquote(m.group(1))] = html.unescape(m.group(2)).strip()
+    return names
 
 
 def reset_docs() -> None:
@@ -345,23 +454,32 @@ def reset_docs() -> None:
 def build(expected: int) -> int:
     if not (ROOT / "analyses").is_dir():
         raise BuildError(f"{ROOT} does not look like the repo root (no analyses/ directory)")
-    sources = sorted((ROOT / "analyses").glob("*.md"))
+    sources = sorted((ROOT / "analyses").glob("*.md"), key=lambda p: p.name.lower())
 
     reset_docs()
     b = Builder()
     b.write(".nojekyll", "")
-    b.copy(SITE_CSS_SRC, SITE_CSS_SRC)
+    for f in DESIGN_FILES:
+        b.copy(f, f)
+    b.load_bands()
 
-    b.build_index_page(DASHBOARD_SRC, "index.html", "scorecard")
-    b.build_index_page(BY_COMPANY_SRC, "by-company.html", "by-company")
+    b.build_index_page(DASHBOARD_SRC, "index.html")
+    b.build_index_page(BY_COMPANY_SRC, "by-company.html")
 
-    asides = b.load_asides()
-    b.build_md_page(DISCLAIMER_SRC, "DISCLAIMER.html", "disclaimer", " | FOCUS gap analyses",
-                    REPO_URL, "GitHub repo", asides)
-    for src in sources:
-        name = src.name
-        b.build_md_page(f"analyses/{name}", f"analyses/{src.stem}.html", "", " | FOCUS gap analysis",
-                        BLOB_URL + "analyses/" + quote(name), "Source on GitHub", asides)
+    b.build_md_page(DISCLAIMER_SRC, "DISCLAIMER.html", "disclaimer", "About", " | FOCUS gap analyses",
+                    [("index.html", "Gap analyses")], BLOB_URL + DISCLAIMER_SRC)
+
+    names = company_names()
+    titles = [names.get(s.stem, s.stem.replace("-FOCUS-Gap-Analysis", "")) for s in sources]
+    for i, src in enumerate(sources):
+        prev = (f"{sources[i - 1].stem}.html", titles[i - 1]) if i > 0 else None
+        nxt = (f"{sources[i + 1].stem}.html", titles[i + 1]) if i + 1 < len(sources) else None
+        b.build_md_page(f"analyses/{src.name}", f"analyses/{src.stem}.html", "", "Gap analysis",
+                        " | FOCUS gap analysis",
+                        [("index.html", "Gap analyses"), ("by-company.html", "By company")],
+                        BLOB_URL + "analyses/" + quote(src.name), (prev, nxt))
+        if src.stem not in b.bands:
+            b.warnings.append(f"analyses/{src.name}: no band on the dashboard scorecard")
 
     for asset in sorted(b.assets - b.written):
         b.copy(asset, asset)
@@ -377,6 +495,7 @@ def build(expected: int) -> int:
     print(f"Repo root:        {ROOT}")
     print(f"Source reports:   {len(sources)}")
     print(f"Analysis pages:   {len(html_out)} (expected {expected})")
+    print(f"Rated on board:   {len(b.bands)}")
     print(f"Files in docs/:   {len(b.written)}")
     for w in b.warnings:
         print(f"warning: {w}")
