@@ -1,395 +1,202 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FOCUS Data Generator Readiness Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="An unofficial red-amber-green readiness scorecard for FOCUS data generators, built from public-documentation gap analyses.">
+<!--bf:head-->
 <style>
-
-.unofficial-banner{
-  margin: 1rem 0 1.5rem;
-  padding: .9rem 1.1rem;
-  background: #fff8e8;
-  border: 1px solid #e6d19a;
-  border-radius: 8px;
-  color: #3a2a00;
-  font-size: .95rem;
-  line-height: 1.45;
-}
-.unofficial-banner p{margin:0;}
-.site-header,.burger,nav.drawer,.has-drawer .drawer{display:none !important;}
-
-  :root{
-    --focus-purple:#bd3bfd;--focus-purple-tint:#f3e8ff;--focus-purple-text:#9d2bd6;
-    --focus-dark:#2B3F50;
-    --rag-green:#1fa382;--rag-green-tint:rgba(31,163,130,.14);--rag-green-text:#157a62;
-    --rag-amber:#C77700;--rag-amber-fill:#F5A623;--rag-amber-tint:rgba(245,166,35,.18);
-    --rag-red:#D33A3A;--rag-red-tint:rgba(229,62,62,.13);
-    --text-body:rgba(0,0,0,.92);--text-secondary:rgba(0,0,0,.66);--text-muted:rgba(0,0,0,.5);
-    --border-subtle:rgba(0,0,0,.08);--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.24);
-    --bg:#fff;--bg-tint:#f7f8fa;
-    --font-sans:"IBM Plex Sans",sans-serif;--font-mono:"IBM Plex Mono",monospace;
-    --radius:8px;--pill:9999px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html{font-size:16px;scroll-behavior:smooth;}
-  body{font-family:var(--font-sans);color:var(--text-body);background:var(--bg);line-height:1.6;font-size:1.0625rem;-webkit-font-smoothing:antialiased;}
-  a{color:var(--focus-purple-text);text-decoration:none;}
-  a:hover{text-decoration:underline;}
-  .wrap{max-width:1000px;margin:0 auto;padding:0 2rem;}
-  .hero{background:var(--focus-dark);color:#fff;padding:3.5rem 0 3rem;}
-  .eyebrow{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#fff;background:var(--focus-purple);border-radius:var(--pill);padding:.35rem .9rem;margin-bottom:1.2rem;}
-  .hero h1{font-size:2.3rem;font-weight:700;line-height:1.15;margin-bottom:1rem;}
-  .hero h1 .accent{color:var(--focus-purple);}
-  .hero p{font-size:1.15rem;color:rgba(255,255,255,.82);max-width:740px;margin-bottom:0;}
-  section{padding:2.6rem 0;border-bottom:1px solid var(--border-subtle);}
-  section.alt{background:var(--bg-tint);}
-  .kicker{font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--focus-purple-text);margin-bottom:.5rem;}
-  h2{font-size:1.7rem;font-weight:700;line-height:1.2;margin-bottom:.5rem;}
-  h3{font-size:1.05rem;font-weight:600;margin:0 0 .35rem;}
-  p{margin-bottom:1rem;}
-  .lead{font-size:1.1rem;color:var(--text-secondary);max-width:780px;}
-  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:1.4rem;}
-  .dist .d{background:#fff;border:1px solid var(--border-subtle);border-radius:12px;padding:.9rem 1rem;text-align:center;}
-  .dist .d .n{font-size:1.7rem;font-weight:700;line-height:1;}
-  .dist .d .l{font-size:.78rem;color:var(--text-muted);margin-top:.35rem;font-weight:500;}
-  .rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-top:1.4rem;}
-  .rubric .card{background:#fff;border:1px solid var(--border-subtle);border-radius:12px;padding:.9rem 1.1rem;border-top:3px solid var(--focus-purple);}
-  .rubric .card h3{font-size:1rem;}
-  .rubric .card p{font-size:.85rem;color:var(--text-secondary);margin-bottom:0;}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--text-secondary);margin:.2rem 0 1.2rem;}
-  .legend span{display:inline-flex;align-items:center;gap:6px;}
-  .swatch{width:12px;height:12px;border-radius:3px;display:inline-block;}
-  .scorecard{display:grid;grid-template-columns:230px repeat(6,1fr);gap:5px;align-items:stretch;}
-  .scorecard .head{font-size:11px;color:var(--text-secondary);text-align:center;align-self:end;padding-bottom:4px;}
-  .scorecard .head.ov{color:var(--text-body);font-weight:600;}
-  .scorecard .name{font-size:13.5px;font-weight:500;align-self:center;}
-  .scorecard .name small{display:block;font-size:11px;color:var(--text-muted);font-weight:400;}
-  .band-head{grid-column:1 / -1;font-size:12px;font-weight:600;color:var(--text-secondary);padding:12px 2px 3px;border-bottom:1px solid var(--border);margin-top:8px;}
-  .cell{border-radius:6px;padding:8px 4px;text-align:center;font-size:11.5px;}
-  .g{background:var(--rag-green-tint);color:var(--rag-green-text);}
-  .a{background:var(--rag-amber-tint);color:var(--rag-amber);}
-  .r{background:var(--rag-red-tint);color:var(--rag-red);}
-  .na{background:#f0f1f3;color:var(--text-muted);}
-  .ov-g{background:var(--rag-green);color:#fff;font-weight:500;}
-  .ov-a{background:var(--rag-amber-fill);color:#3a2a00;font-weight:500;}
-  .ov-r{background:var(--rag-red);color:#fff;font-weight:500;}
-  .scorecard .name a{color:inherit;text-decoration:none;}
-  .scorecard .name a:hover{text-decoration:underline;}
-  .ov-cert{background:var(--focus-dark);color:#fff;font-weight:500;}
-  .ov-sup{background:#fff;color:var(--focus-dark);border:1px solid var(--focus-dark);font-weight:600;}
-  footer{background:var(--focus-dark);color:rgba(255,255,255,.72);padding:2.2rem 0;font-size:.8125rem;}
-  footer strong{color:#fff;} footer a{color:#fff;text-decoration:underline;}
-  @media (max-width:820px){.wrap{padding:0 1.1rem;}.scorecard{grid-template-columns:130px repeat(6,1fr);gap:4px;font-size:10.5px;}.scorecard .name{font-size:11.5px;}.cell{font-size:10px;padding:7px 2px;}.hero h1{font-size:1.8rem;}}
+  /* Scorecard specifics on top of bf.css; colors come from bf tokens only. */
+  .gap-board { max-height: 78vh; }
+  .gap-board table { min-width: 760px; }
+  .gap-board th[scope="row"] { font-weight: 600; min-width: 170px; }
+  .gap-board th[scope="row"] a { color: var(--bf-fg); }
+  .gap-board th[scope="row"] small { display: block; font-weight: 400; color: var(--bf-fg-2); font-size: .75rem; }
+  .gap-board td { text-align: center; white-space: nowrap; }
+  .gap-board thead th:not(:first-child) { text-align: center; }
+  .gap-board td.gap-overall { font-weight: 700; }
+  .gap-band th { text-align: left; font-size: .8125rem; letter-spacing: .02em; color: var(--bf-fg); background: var(--bf-card); padding-top: 18px; }
+  .gap-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+  .gap-prose p { color: var(--bf-fg-2); }
+  .gap-prose p strong { color: var(--bf-fg); }
 </style>
-<link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
-<aside class="unofficial-banner">
-  <p><strong>Unofficial community project.</strong> Prepared by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. Ratings below are a reading of public documentation. They are not a certification result. Official certification, where it exists, is labeled separately as FinOps Certified FOCUS Conformant.</p>
-</aside>
+<!--bf:notice-->
+<!--bf:nav:scorecard-->
 
-<header class="hero">
-    <div class="wrap">
-      <span class="eyebrow">FOCUS readiness benchmark</span>
-      <h1>FOCUS data generator <span class="accent">readiness</span></h1>
-      <p>A red-amber-green scorecard across the 98 providers we have analyzed. AWS and Nebius are certified under the FinOps Foundation's FinOps Certified FOCUS Conformant program; another 11 are Supported (they have given the Foundation a FOCUS export), listed on focus.finops.org/get-started and tagged with the FOCUS version each ships. Every other provider is rated on five readiness dimensions, showing how close it is to producing a FOCUS export. Linode and Kong each appear at two billing surfaces. Microsoft appears as Azure, 365, and Copilot, each with its own analysis.</p>
+<main id="main">
+  <section class="bf-dark bf-section--tight" aria-labelledby="hero-title">
+    <div class="bf-wrap">
+      <span class="bf-eyebrow">FOCUS readiness benchmark</span>
+      <h1 class="bf-h1" id="hero-title">FOCUS data generator readiness</h1>
+      <p class="bf-lede" style="max-width:68ch">A red-amber-green scorecard across the 98 providers we have analyzed. AWS and Nebius are certified under the FinOps Foundation's FinOps Certified FOCUS Conformant program; another 11 are Supported (they have given the Foundation a FOCUS export), listed on focus.finops.org/get-started and tagged with the FOCUS version each ships. Every other provider is rated on five readiness dimensions, showing how close it is to producing a FOCUS export. Linode and Kong each appear at two billing surfaces. Microsoft appears as Azure, 365, and Copilot, each with its own analysis.</p>
     </div>
-  </header>
+  </section>
 
-  <section>
-    <div class="wrap">
-      <div class="kicker">At a glance</div>
-      <h2>Where the field stands</h2>
-      <p class="lead">The official pipeline runs Supported, then a Conformance Gap Report, then FinOps Certified FOCUS Conformant. AWS and Nebius have completed it and are certified. Eleven more are Supported: they have given the FinOps Foundation a FOCUS export and are listed on the get-started page. Vercel, Databricks, and Oracle Cloud ship v1.3; AWS, Azure, Google Cloud, Nebius, Grafana, and Redis ship v1.2; Alibaba, Tencent, Huawei, and OVHcloud ship v1.0. Being Supported is not the same as being certified under that program, and it is not a rating from this unofficial community report. Every other provider on the board is rated by our readiness rubric to show how far it is from producing a FOCUS export.</p>
-      <div class="dist">
-        <div class="d"><div class="n" style="color:#fff;background:var(--focus-dark);border-radius:6px;">2</div><div class="l">Certified Conformant</div></div>
-        <div class="d"><div class="n" style="color:var(--focus-dark)">11</div><div class="l">Supported</div></div>
-        <div class="d"><div class="n" style="color:var(--rag-green-text)">28</div><div class="l">Partially aligned</div></div>
-        <div class="d"><div class="n" style="color:var(--rag-red)">59</div><div class="l">Not yet aligned</div></div>
+  <section class="bf-dark bf-section--tight" aria-labelledby="glance-title">
+    <div class="bf-wrap">
+      <span class="bf-eyebrow">At a glance</span>
+      <h2 class="bf-h2" id="glance-title">Where the field stands</h2>
+      <p style="max-width:80ch;color:var(--bf-fg-2)">The official pipeline runs Supported, then a Conformance Gap Report, then FinOps Certified FOCUS Conformant. AWS and Nebius have completed it and are certified. Eleven more are Supported: they have given the FinOps Foundation a FOCUS export and are listed on the get-started page. Vercel, Databricks, and Oracle Cloud ship v1.3; AWS, Azure, Google Cloud, Nebius, Grafana, and Redis ship v1.2; Alibaba, Tencent, Huawei, and OVHcloud ship v1.0. Being Supported is not the same as being certified under that program, and it is not a rating from this unofficial community report. Every other provider on the board is rated by our readiness rubric to show how far it is from producing a FOCUS export.</p>
+      <ul class="bf-stats" style="margin-top:32px">
+        <li><b>2</b><span>Certified Conformant</span></li>
+        <li><b>11</b><span>Supported</span></li>
+        <li><b>28</b><span>Partially aligned</span></li>
+        <li><b>59</b><span>Not yet aligned</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bf-light bf-section--tight" aria-labelledby="rubric-title">
+    <div class="bf-wrap">
+      <span class="bf-eyebrow">The rubric</span>
+      <h2 class="bf-h2" id="rubric-title">Five dimensions, rolled up to a readiness band</h2>
+      <p class="bf-lede">Each provider is rated Strong, Partial, or Gap on five dimensions, taken from its column-by-column gap analysis. Cost and coverage carry the most weight, FOCUS shape and granularity next, allocation last.</p>
+      <ul class="bf-cards" style="margin-top:32px">
+        <li><div class="bf-card"><b>Cost</b><span>Are List, Billed, Effective, and Contracted cost present, or only list price?</span></div></li>
+        <li><div class="bf-card"><b>Granularity</b><span>Daily and sub-monthly charge records, or monthly aggregates?</span></div></li>
+        <li><div class="bf-card"><b>Allocation</b><span>Resource identity, tags, and sub-account or cost-center attribution.</span></div></li>
+        <li><div class="bf-card"><b>Coverage</b><span>Share of applicable Mandatory and Conditional columns populated.</span></div></li>
+        <li><div class="bf-card"><b>FOCUS shape</b><span>FOCUS column IDs, key-value tags, valid enums, correct types.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bf-alt bf-section--tight" id="scorecard" aria-labelledby="board-title">
+    <div class="bf-wrap">
+      <span class="bf-eyebrow">Benchmark</span>
+      <h2 class="bf-h2" id="board-title">Readiness scorecard</h2>
+      <p class="bf-lede">Grouped by readiness band, best to worst. Each cell shows where a provider is strong or weak, so the board doubles as a worklist.</p>
+      <div class="gap-legend" aria-label="Legend"><span class="bf-status bf-status--ok bf-status--dot">Strong</span> <span class="bf-status bf-status--warn bf-status--dot">Partial</span> <span class="bf-status bf-status--bad bf-status--dot">Gap</span></div>
+      <div class="bf-table-wrap gap-board" tabindex="0" role="region" aria-labelledby="board-title">
+        <table class="bf-table bf-table--compact bf-table--sticky">
+          <thead><tr><th scope="col">Provider</th><th scope="col">Cost</th><th scope="col">Granularity</th><th scope="col">Allocation</th><th scope="col">Coverage</th><th scope="col">FOCUS shape</th><th scope="col">Overall</th></tr></thead>
+          <tbody>
+          <tr class="gap-band"><th colspan="7" scope="colgroup">FinOps Certified FOCUS Conformant, certified by the FinOps Foundation (2)</th></tr>
+          <tr><th scope="row"><a href="../analyses/AWS-FOCUS-Gap-Analysis.md">AWS</a><small>hyperscaler</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok gap-overall">Certified Conformant v1.2</td></tr>
+          <tr><th scope="row"><a href="../analyses/Nebius-FOCUS-Gap-Analysis.md">Nebius</a><small>neocloud giant</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok gap-overall">Certified Conformant v1.2</td></tr>
+          <tr class="gap-band"><th colspan="7" scope="colgroup">Supported: gave a FOCUS export, get-started list (11)</th></tr>
+          <tr><th scope="row"><a href="../analyses/Databricks-FOCUS-Gap-Analysis.md">Databricks</a><small>data platform</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--info gap-overall">Supported v1.3</td></tr>
+          <tr><th scope="row"><a href="../analyses/OracleCloud-FOCUS-Gap-Analysis.md">Oracle Cloud</a><small>hyperscaler</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--info gap-overall">Supported v1.3</td></tr>
+          <tr><th scope="row"><a href="../analyses/Vercel-FOCUS-Gap-Analysis.md">Vercel</a><small>developer platform</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--info gap-overall">Supported v1.3</td></tr>
+          <tr><th scope="row"><a href="../analyses/GoogleCloud-FOCUS-Gap-Analysis.md">Google Cloud</a><small>hyperscaler</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--info gap-overall">Supported v1.2</td></tr>
+          <tr><th scope="row"><a href="../analyses/Grafana-FOCUS-Gap-Analysis.md">Grafana Cloud</a><small>observability</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--info gap-overall">Supported v1.2</td></tr>
+          <tr><th scope="row"><a href="../analyses/MicrosoftAzure-FOCUS-Gap-Analysis.md">Microsoft Azure</a><small>hyperscaler</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--info gap-overall">Supported v1.2</td></tr>
+          <tr><th scope="row"><a href="../analyses/Redis-FOCUS-Gap-Analysis.md">Redis</a><small>data platform</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--info gap-overall">Supported v1.2</td></tr>
+          <tr><th scope="row"><a href="../analyses/AlibabaCloud-FOCUS-Gap-Analysis.md">Alibaba Cloud</a><small>hyperscaler</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--info gap-overall">Supported v1.0</td></tr>
+          <tr><th scope="row"><a href="../analyses/HuaweiCloud-FOCUS-Gap-Analysis.md">Huawei Cloud</a><small>hyperscaler</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--info gap-overall">Supported v1.0</td></tr>
+          <tr><th scope="row"><a href="../analyses/OVHcloud-FOCUS-Gap-Analysis.md">OVHcloud</a><small>cloud</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--info gap-overall">Supported v1.0</td></tr>
+          <tr><th scope="row"><a href="../analyses/TencentCloud-FOCUS-Gap-Analysis.md">Tencent Cloud</a><small>hyperscaler</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--info gap-overall">Supported v1.0</td></tr>
+          <tr class="gap-band"><th colspan="7" scope="colgroup">Partially aligned (28)</th></tr>
+          <tr><th scope="row"><a href="../analyses/MicrosoftCopilot-FOCUS-Gap-Analysis.md">Microsoft Copilot</a><small>metered credits, via Azure FOCUS export</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/GitHub-FOCUS-Gap-Analysis.md">GitHub</a><small>developer platform</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/IBMCloud-FOCUS-Gap-Analysis.md">IBM Cloud</a><small>cloud, native FOCUS API</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/StackIt-FOCUS-Gap-Analysis.md">StackIt</a><small>sovereign cloud, Germany</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Linode-FOCUS-Gap-Analysis.md">Linode</a><small>Akamai daily usage API</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Anthropic-FOCUS-Gap-Analysis.md">Anthropic</a><small>AI API</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Confluent-FOCUS-Gap-Analysis.md">Confluent</a><small>data streaming</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/CoreWeave-FOCUS-Gap-Analysis.md">CoreWeave</a><small>GPU cloud</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Crusoe-FOCUS-Gap-Analysis.md">Crusoe</a><small>GPU cloud</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Datadog-FOCUS-Gap-Analysis.md">Datadog</a><small>observability</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Dynatrace-FOCUS-Gap-Analysis.md">Dynatrace</a><small>observability</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Exaion-FOCUS-Gap-Analysis.md">Exaion</a><small>cloud, GPU</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/HPE-FOCUS-Gap-Analysis.md">HPE</a><small>hybrid cloud</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Lambda-FOCUS-Gap-Analysis.md">Lambda</a><small>GPU cloud</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/OpenAI-FOCUS-Gap-Analysis.md">OpenAI</a><small>AI API</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/RunPod-FOCUS-Gap-Analysis.md">RunPod</a><small>GPU cloud</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Scaleway-FOCUS-Gap-Analysis.md">Scaleway</a><small>cloud</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Temporal-FOCUS-Gap-Analysis.md">Temporal</a><small>dev platform</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/TogetherAI-FOCUS-Gap-Analysis.md">Together AI</a><small>AI API</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Vultr-FOCUS-Gap-Analysis.md">Vultr</a><small>cloud</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/magalu-FOCUS-Gap-Analysis.md">Magalu</a><small>cloud</small></th><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/NaverCloud-FOCUS-Gap-Analysis.md">Naver Cloud</a><small>sovereign cloud, Korea</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/MongoDB-FOCUS-Gap-Analysis.md">MongoDB</a><small>data platform</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Cloudflare-FOCUS-Gap-Analysis.md">Cloudflare</a><small>edge / developer platform</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Neo4j-FOCUS-Gap-Analysis.md">Neo4j</a><small>graph database (Aura)</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/CockroachLabs-FOCUS-Gap-Analysis.md">Cockroach Labs</a><small>database</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Elastic-FOCUS-Gap-Analysis.md">Elastic</a><small>observability</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr><th scope="row"><a href="../analyses/Kong-FOCUS-Gap-Analysis.md">Kong</a><small>AI Cost Management FOCUS export</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn gap-overall">Partially aligned</td></tr>
+          <tr class="gap-band"><th colspan="7" scope="colgroup">Not yet aligned (per public docs) (59)</th></tr>
+          <tr><th scope="row"><a href="../analyses/Adobe-FOCUS-Gap-Analysis.md">Adobe</a><small>SaaS</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Atlassian-FOCUS-Gap-Analysis.md">Atlassian</a><small>SaaS, pipelines</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/GitLab-FOCUS-Gap-Analysis.md">GitLab</a><small>DevOps SaaS</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/JFrog-FOCUS-Gap-Analysis.md">JFrog</a><small>DevOps SaaS</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Microsoft365-FOCUS-Gap-Analysis.md">Microsoft 365</a><small>commerce billing, seats + Copilot license</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/NewRelic-FOCUS-Gap-Analysis.md">New Relic</a><small>observability</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Nutanix-FOCUS-Gap-Analysis.md">Nutanix</a><small>software subscription</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/SAP-FOCUS-Gap-Analysis.md">SAP</a><small>enterprise SaaS, BTP</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Salesforce-FOCUS-Gap-Analysis.md">Salesforce</a><small>SaaS</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/ServiceNow-FOCUS-Gap-Analysis.md">ServiceNow</a><small>SaaS</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Vantage-FOCUS-Gap-Analysis.md">Vantage</a><small>FinOps tool</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Vast-FOCUS-Gap-Analysis.md">Vast</a><small>GPU marketplace</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/VMware-FOCUS-Gap-Analysis.md">VMware</a><small>software, licenses</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Workday-FOCUS-Gap-Analysis.md">Workday</a><small>enterprise SaaS</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/DigitalOcean-FOCUS-Gap-Analysis.md">DigitalOcean</a><small>cloud</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Gcore-FOCUS-Gap-Analysis.md">Gcore</a><small>edge / GPU cloud</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Hyperstack-FOCUS-Gap-Analysis.md">Hyperstack</a><small>NexGen Cloud, GPU</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Shadeform-FOCUS-Gap-Analysis.md">Shadeform</a><small>GPU marketplace</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/PrimeIntellect-FOCUS-Gap-Analysis.md">Prime Intellect</a><small>GPU marketplace</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/CudoCompute-FOCUS-Gap-Analysis.md">Cudo Compute</a><small>GPU marketplace (closed Mar 2026)</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/AkashNetwork-FOCUS-Gap-Analysis.md">Akash Network</a><small>decentralized GPU</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Aethir-FOCUS-Gap-Analysis.md">Aethir</a><small>decentralized GPU</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Core42-FOCUS-Gap-Analysis.md">Core42</a><small>sovereign AI cloud, UAE (G42)</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Snowflake-FOCUS-Gap-Analysis.md">Snowflake</a><small>data platform</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/DellAPEX-FOCUS-Gap-Analysis.md">Dell APEX</a><small>hybrid infrastructure</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/ExtendAI-FOCUS-Gap-Analysis.md">ExtendAI</a><small>document AI</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/CloudHealth-FOCUS-Gap-Analysis.md">CloudHealth</a><small>FinOps tool</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Linode-FOCUS-Gap-Analysis.md">Linode</a><small>self-service v4 invoices</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Nscale-FOCUS-Gap-Analysis.md">Nscale</a><small>GPU neocloud</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Fluidstack-FOCUS-Gap-Analysis.md">Fluidstack</a><small>GPU cloud</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/GenesisCloud-FOCUS-Gap-Analysis.md">Genesis Cloud</a><small>GPU cloud</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Hyperbolic-FOCUS-Gap-Analysis.md">Hyperbolic</a><small>GPU / inference marketplace</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Salad-FOCUS-Gap-Analysis.md">Salad</a><small>distributed GPU</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/OlaKrutrim-FOCUS-Gap-Analysis.md">Ola Krutrim</a><small>sovereign AI cloud, India</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Yotta-FOCUS-Gap-Analysis.md">Yotta</a><small>sovereign cloud, India</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/SakuraInternet-FOCUS-Gap-Analysis.md">Sakura Internet</a><small>sovereign cloud, Japan</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Evroc-FOCUS-Gap-Analysis.md">evroc</a><small>sovereign cloud, Europe</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/HappyRobot-FOCUS-Gap-Analysis.md">HappyRobot</a><small>AI voice agents, logistics</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Docker-FOCUS-Gap-Analysis.md">Docker</a><small>dev platform</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Fastly-FOCUS-Gap-Analysis.md">Fastly</a><small>edge platform</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Harness-FOCUS-Gap-Analysis.md">Harness</a><small>dev platform</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Heroku-FOCUS-Gap-Analysis.md">Heroku</a><small>PaaS</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/NVIDIA-FOCUS-Gap-Analysis.md">NVIDIA</a><small>AI infrastructure</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/PlanetScale-FOCUS-Gap-Analysis.md">PlanetScale</a><small>database</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Pulumi-FOCUS-Gap-Analysis.md">Pulumi</a><small>dev platform</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Redpanda-FOCUS-Gap-Analysis.md">Redpanda</a><small>data streaming</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Snyk-FOCUS-Gap-Analysis.md">Snyk</a><small>security</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Splunk-FOCUS-Gap-Analysis.md">Splunk</a><small>observability</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Supabase-FOCUS-Gap-Analysis.md">Supabase</a><small>database</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Twilio-FOCUS-Gap-Analysis.md">Twilio</a><small>communications</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--ok">Strong</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Zoom-FOCUS-Gap-Analysis.md">Zoom</a><small>SaaS</small></th><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--warn gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/EchoAI-FOCUS-Gap-Analysis.md">Echo</a><small>security</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/InfrOS-FOCUS-Gap-Analysis.md">InfrOS</a><small>AI platform</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Kong-FOCUS-Gap-Analysis.md">Kong</a><small>Konnect own charges</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--warn">Partial</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/PerfectScale-FOCUS-Gap-Analysis.md">PerfectScale</a><small>Kubernetes optimization</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Postman-FOCUS-Gap-Analysis.md">Postman</a><small>dev platform</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Sedai-FOCUS-Gap-Analysis.md">Sedai</a><small>cloud optimization</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Tigris-FOCUS-Gap-Analysis.md">Tigris</a><small>object storage</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          <tr><th scope="row"><a href="../analyses/Traversal-FOCUS-Gap-Analysis.md">Traversal</a><small>AI SRE</small></th><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad">Gap</td><td class="bf-cell--bad gap-overall">Not yet aligned (per public docs)</td></tr>
+          </tbody>
+        </table>
       </div>
+      <p class="bf-caption">Scores are derived from the FOCUS gap analyses for each provider and reflect the data sources reviewed, not formal FinOps Foundation certification results. Ratings follow a fixed five-dimension rubric applied consistently across providers. AWS is shown as a certified-leader anchor.</p>
     </div>
   </section>
 
-  <section class="alt">
-    <div class="wrap">
-      <div class="kicker">The rubric</div>
-      <h2>Five dimensions, rolled up to a readiness band</h2>
-      <p class="lead">Each provider is rated Strong, Partial, or Gap on five dimensions, taken from its column-by-column gap analysis. Cost and coverage carry the most weight, FOCUS shape and granularity next, allocation last.</p>
-      <div class="rubric">
-        <div class="card"><h3>Cost</h3><p>Are List, Billed, Effective, and Contracted cost present, or only list price?</p></div>
-        <div class="card"><h3>Granularity</h3><p>Daily and sub-monthly charge records, or monthly aggregates?</p></div>
-        <div class="card"><h3>Allocation</h3><p>Resource identity, tags, and sub-account or cost-center attribution.</p></div>
-        <div class="card"><h3>Coverage</h3><p>Share of applicable Mandatory and Conditional columns populated.</p></div>
-        <div class="card"><h3>FOCUS shape</h3><p>FOCUS column IDs, key-value tags, valid enums, correct types.</p></div>
-      </div>
+  <section class="bf-light bf-section--tight" aria-labelledby="patterns-title">
+    <div class="bf-wrap bf-wrap--text gap-prose">
+      <span class="bf-eyebrow">How to read it</span>
+      <h2 class="bf-h2" id="patterns-title">Patterns worth noting</h2>
+        <p><strong>The common shape is "data exists, not yet FOCUS-shaped."</strong> Most Structured providers are green on cost, granularity, and coverage but amber on FOCUS shape: they emit usage data with the right substance under native field names, and need a transform layer, not new instrumentation.</p>
+        <p><strong>SaaS and license vendors cluster in Not yet aligned.</strong> Enterprise and subscription billers (Adobe, Salesforce, SAP, ServiceNow, VMware, Workday, Nutanix) tend to be monthly or annual, with list and contracted pricing off-system and little resource or tag attribution, so they share a Partial-and-Gap profile.</p>
+        <p><strong>A smaller set of providers already emit FOCUS-shaped output or are close.</strong> Vercel and IBM Cloud expose native FOCUS-shaped data; GitHub has the full cost trio and rich allocation and needs only the shaping step.</p>
+        <p><strong>Allocation is the most common weak spot.</strong> Tags rarely propagate into billing data, so even strong providers sit at Partial on allocation.</p>
     </div>
   </section>
+</main>
 
-  <section>
-    <div class="wrap">
-      <div class="kicker">Benchmark</div>
-      <h2>Readiness scorecard</h2>
-      <p class="lead">Grouped by readiness band, best to worst. Each cell shows where a provider is strong or weak, so the board doubles as a worklist.</p>
-      <div class="legend">
-        <span><span class="swatch" style="background:var(--rag-green)"></span>Strong</span>
-        <span><span class="swatch" style="background:var(--rag-amber-fill)"></span>Partial</span>
-        <span><span class="swatch" style="background:var(--rag-red)"></span>Gap</span>
-      </div>
-      <div class="scorecard">
-        <div></div>
-        <div class="head">Cost</div><div class="head">Granularity</div><div class="head">Allocation</div><div class="head">Coverage</div><div class="head">FOCUS shape</div><div class="head ov">Overall</div>
-
-        <div class="band-head">FinOps Certified FOCUS Conformant, certified by the FinOps Foundation (2)</div>
-        <div class="name"><a href="../analyses/AWS-FOCUS-Gap-Analysis.md">AWS</a><small>hyperscaler</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-cert">Certified Conformant v1.2</div>
-        <div class="name"><a href="../analyses/Nebius-FOCUS-Gap-Analysis.md">Nebius</a><small>neocloud giant</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-cert">Certified Conformant v1.2</div>
-
-        <div class="band-head">Supported: gave a FOCUS export, get-started list (11)</div>
-        <div class="name"><a href="../analyses/Databricks-FOCUS-Gap-Analysis.md">Databricks</a><small>data platform</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-sup">Supported v1.3</div>
-        <div class="name"><a href="../analyses/OracleCloud-FOCUS-Gap-Analysis.md">Oracle Cloud</a><small>hyperscaler</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-sup">Supported v1.3</div>
-        <div class="name"><a href="../analyses/Vercel-FOCUS-Gap-Analysis.md">Vercel</a><small>developer platform</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-sup">Supported v1.3</div>
-        <div class="name"><a href="../analyses/GoogleCloud-FOCUS-Gap-Analysis.md">Google Cloud</a><small>hyperscaler</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-sup">Supported v1.2</div>
-        <div class="name"><a href="../analyses/Grafana-FOCUS-Gap-Analysis.md">Grafana Cloud</a><small>observability</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-sup">Supported v1.2</div>
-        <div class="name"><a href="../analyses/MicrosoftAzure-FOCUS-Gap-Analysis.md">Microsoft Azure</a><small>hyperscaler</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-sup">Supported v1.2</div>
-        <div class="name"><a href="../analyses/Redis-FOCUS-Gap-Analysis.md">Redis</a><small>data platform</small></div>
-        <div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-sup">Supported v1.2</div>
-        <div class="name"><a href="../analyses/AlibabaCloud-FOCUS-Gap-Analysis.md">Alibaba Cloud</a><small>hyperscaler</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell ov-sup">Supported v1.0</div>
-        <div class="name"><a href="../analyses/HuaweiCloud-FOCUS-Gap-Analysis.md">Huawei Cloud</a><small>hyperscaler</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-sup">Supported v1.0</div>
-        <div class="name"><a href="../analyses/OVHcloud-FOCUS-Gap-Analysis.md">OVHcloud</a><small>cloud</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-sup">Supported v1.0</div>
-        <div class="name"><a href="../analyses/TencentCloud-FOCUS-Gap-Analysis.md">Tencent Cloud</a><small>hyperscaler</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell ov-sup">Supported v1.0</div>
-
-        <div class="band-head">Partially aligned (28)</div>
-        <div class="name"><a href="../analyses/MicrosoftCopilot-FOCUS-Gap-Analysis.md">Microsoft Copilot</a><small>metered credits, via Azure FOCUS export</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-g">Partially aligned</div>
-        <div class="name"><a href="../analyses/GitHub-FOCUS-Gap-Analysis.md">GitHub</a><small>developer platform</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-g">Partially aligned</div>
-        <div class="name"><a href="../analyses/IBMCloud-FOCUS-Gap-Analysis.md">IBM Cloud</a><small>cloud, native FOCUS API</small></div>
-        <div class="cell g">Strong</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-g">Partially aligned</div>
-        <div class="name"><a href="../analyses/StackIt-FOCUS-Gap-Analysis.md">StackIt</a><small>sovereign cloud, Germany</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell ov-g">Partially aligned</div>
-
-        <div class="name"><a href="../analyses/Linode-FOCUS-Gap-Analysis.md">Linode</a><small>Akamai daily usage API</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell ov-a">Partially aligned</div>
-
-        <div class="name"><a href="../analyses/Anthropic-FOCUS-Gap-Analysis.md">Anthropic</a><small>AI API</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Confluent-FOCUS-Gap-Analysis.md">Confluent</a><small>data streaming</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/CoreWeave-FOCUS-Gap-Analysis.md">CoreWeave</a><small>GPU cloud</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Crusoe-FOCUS-Gap-Analysis.md">Crusoe</a><small>GPU cloud</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Datadog-FOCUS-Gap-Analysis.md">Datadog</a><small>observability</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Dynatrace-FOCUS-Gap-Analysis.md">Dynatrace</a><small>observability</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Exaion-FOCUS-Gap-Analysis.md">Exaion</a><small>cloud, GPU</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/HPE-FOCUS-Gap-Analysis.md">HPE</a><small>hybrid cloud</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Lambda-FOCUS-Gap-Analysis.md">Lambda</a><small>GPU cloud</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/OpenAI-FOCUS-Gap-Analysis.md">OpenAI</a><small>AI API</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/RunPod-FOCUS-Gap-Analysis.md">RunPod</a><small>GPU cloud</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Scaleway-FOCUS-Gap-Analysis.md">Scaleway</a><small>cloud</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Temporal-FOCUS-Gap-Analysis.md">Temporal</a><small>dev platform</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/TogetherAI-FOCUS-Gap-Analysis.md">Together AI</a><small>AI API</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Vultr-FOCUS-Gap-Analysis.md">Vultr</a><small>cloud</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/magalu-FOCUS-Gap-Analysis.md">Magalu</a><small>cloud</small></div>
-        <div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-
-        <div class="name"><a href="../analyses/NaverCloud-FOCUS-Gap-Analysis.md">Naver Cloud</a><small>sovereign cloud, Korea</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-
-        <div class="name"><a href="../analyses/MongoDB-FOCUS-Gap-Analysis.md">MongoDB</a><small>data platform</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-
-        <div class="name"><a href="../analyses/Cloudflare-FOCUS-Gap-Analysis.md">Cloudflare</a><small>edge / developer platform</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell ov-a">Partially aligned</div>
-
-        <div class="name"><a href="../analyses/Neo4j-FOCUS-Gap-Analysis.md">Neo4j</a><small>graph database (Aura)</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-
-        <div class="name"><a href="../analyses/CockroachLabs-FOCUS-Gap-Analysis.md">Cockroach Labs</a><small>database</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Elastic-FOCUS-Gap-Analysis.md">Elastic</a><small>observability</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Partially aligned</div>
-        <div class="name"><a href="../analyses/Kong-FOCUS-Gap-Analysis.md">Kong</a><small>AI Cost Management FOCUS export</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell ov-a">Partially aligned</div>
-
-        <div class="band-head">Not yet aligned (per public docs) (59)</div>
-        <div class="name"><a href="../analyses/Adobe-FOCUS-Gap-Analysis.md">Adobe</a><small>SaaS</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Atlassian-FOCUS-Gap-Analysis.md">Atlassian</a><small>SaaS, pipelines</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/GitLab-FOCUS-Gap-Analysis.md">GitLab</a><small>DevOps SaaS</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/JFrog-FOCUS-Gap-Analysis.md">JFrog</a><small>DevOps SaaS</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Microsoft365-FOCUS-Gap-Analysis.md">Microsoft 365</a><small>commerce billing, seats + Copilot license</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/NewRelic-FOCUS-Gap-Analysis.md">New Relic</a><small>observability</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Nutanix-FOCUS-Gap-Analysis.md">Nutanix</a><small>software subscription</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/SAP-FOCUS-Gap-Analysis.md">SAP</a><small>enterprise SaaS, BTP</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Salesforce-FOCUS-Gap-Analysis.md">Salesforce</a><small>SaaS</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/ServiceNow-FOCUS-Gap-Analysis.md">ServiceNow</a><small>SaaS</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Vantage-FOCUS-Gap-Analysis.md">Vantage</a><small>FinOps tool</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Vast-FOCUS-Gap-Analysis.md">Vast</a><small>GPU marketplace</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/VMware-FOCUS-Gap-Analysis.md">VMware</a><small>software, licenses</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Workday-FOCUS-Gap-Analysis.md">Workday</a><small>enterprise SaaS</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-
-        <div class="name"><a href="../analyses/DigitalOcean-FOCUS-Gap-Analysis.md">DigitalOcean</a><small>cloud</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Gcore-FOCUS-Gap-Analysis.md">Gcore</a><small>edge / GPU cloud</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Hyperstack-FOCUS-Gap-Analysis.md">Hyperstack</a><small>NexGen Cloud, GPU</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Shadeform-FOCUS-Gap-Analysis.md">Shadeform</a><small>GPU marketplace</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-
-        <div class="name"><a href="../analyses/PrimeIntellect-FOCUS-Gap-Analysis.md">Prime Intellect</a><small>GPU marketplace</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/CudoCompute-FOCUS-Gap-Analysis.md">Cudo Compute</a><small>GPU marketplace (closed Mar 2026)</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/AkashNetwork-FOCUS-Gap-Analysis.md">Akash Network</a><small>decentralized GPU</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Aethir-FOCUS-Gap-Analysis.md">Aethir</a><small>decentralized GPU</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Core42-FOCUS-Gap-Analysis.md">Core42</a><small>sovereign AI cloud, UAE (G42)</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-
-        <div class="name"><a href="../analyses/Snowflake-FOCUS-Gap-Analysis.md">Snowflake</a><small>data platform</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/DellAPEX-FOCUS-Gap-Analysis.md">Dell APEX</a><small>hybrid infrastructure</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-
-        <div class="name"><a href="../analyses/ExtendAI-FOCUS-Gap-Analysis.md">ExtendAI</a><small>document AI</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-
-        <div class="name"><a href="../analyses/CloudHealth-FOCUS-Gap-Analysis.md">CloudHealth</a><small>FinOps tool</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Linode-FOCUS-Gap-Analysis.md">Linode</a><small>self-service v4 invoices</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Nscale-FOCUS-Gap-Analysis.md">Nscale</a><small>GPU neocloud</small></div>
-        <div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Fluidstack-FOCUS-Gap-Analysis.md">Fluidstack</a><small>GPU cloud</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/GenesisCloud-FOCUS-Gap-Analysis.md">Genesis Cloud</a><small>GPU cloud</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Hyperbolic-FOCUS-Gap-Analysis.md">Hyperbolic</a><small>GPU / inference marketplace</small></div>
-        <div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Salad-FOCUS-Gap-Analysis.md">Salad</a><small>distributed GPU</small></div>
-        <div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/OlaKrutrim-FOCUS-Gap-Analysis.md">Ola Krutrim</a><small>sovereign AI cloud, India</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Yotta-FOCUS-Gap-Analysis.md">Yotta</a><small>sovereign cloud, India</small></div>
-        <div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/SakuraInternet-FOCUS-Gap-Analysis.md">Sakura Internet</a><small>sovereign cloud, Japan</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Evroc-FOCUS-Gap-Analysis.md">evroc</a><small>sovereign cloud, Europe</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/HappyRobot-FOCUS-Gap-Analysis.md">HappyRobot</a><small>AI voice agents, logistics</small></div>
-        <div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Docker-FOCUS-Gap-Analysis.md">Docker</a><small>dev platform</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Fastly-FOCUS-Gap-Analysis.md">Fastly</a><small>edge platform</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Harness-FOCUS-Gap-Analysis.md">Harness</a><small>dev platform</small></div>
-        <div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Heroku-FOCUS-Gap-Analysis.md">Heroku</a><small>PaaS</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/NVIDIA-FOCUS-Gap-Analysis.md">NVIDIA</a><small>AI infrastructure</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/PlanetScale-FOCUS-Gap-Analysis.md">PlanetScale</a><small>database</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Pulumi-FOCUS-Gap-Analysis.md">Pulumi</a><small>dev platform</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Redpanda-FOCUS-Gap-Analysis.md">Redpanda</a><small>data streaming</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Snyk-FOCUS-Gap-Analysis.md">Snyk</a><small>security</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Splunk-FOCUS-Gap-Analysis.md">Splunk</a><small>observability</small></div>
-        <div class="cell r">Gap</div><div class="cell g">Strong</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Supabase-FOCUS-Gap-Analysis.md">Supabase</a><small>database</small></div>
-        <div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Twilio-FOCUS-Gap-Analysis.md">Twilio</a><small>communications</small></div>
-        <div class="cell a">Partial</div><div class="cell g">Strong</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Zoom-FOCUS-Gap-Analysis.md">Zoom</a><small>SaaS</small></div>
-        <div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell a">Partial</div><div class="cell ov-a">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/EchoAI-FOCUS-Gap-Analysis.md">Echo</a><small>security</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/InfrOS-FOCUS-Gap-Analysis.md">InfrOS</a><small>AI platform</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Kong-FOCUS-Gap-Analysis.md">Kong</a><small>Konnect own charges</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell a">Partial</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/PerfectScale-FOCUS-Gap-Analysis.md">PerfectScale</a><small>Kubernetes optimization</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Postman-FOCUS-Gap-Analysis.md">Postman</a><small>dev platform</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Sedai-FOCUS-Gap-Analysis.md">Sedai</a><small>cloud optimization</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Tigris-FOCUS-Gap-Analysis.md">Tigris</a><small>object storage</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-        <div class="name"><a href="../analyses/Traversal-FOCUS-Gap-Analysis.md">Traversal</a><small>AI SRE</small></div>
-        <div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell r">Gap</div><div class="cell ov-r">Not yet aligned (per public docs)</div>
-
-        </div>
-    </div>
-  </section>
-
-  <section class="alt">
-    <div class="wrap">
-      <div class="kicker">How to read it</div>
-      <h2>Patterns worth noting</h2>
-      <p><strong>The common shape is "data exists, not yet FOCUS-shaped."</strong> Most Structured providers are green on cost, granularity, and coverage but amber on FOCUS shape: they emit usage data with the right substance under native field names, and need a transform layer, not new instrumentation.</p>
-      <p><strong>SaaS and license vendors cluster in Not yet aligned.</strong> Enterprise and subscription billers (Adobe, Salesforce, SAP, ServiceNow, VMware, Workday, Nutanix) tend to be monthly or annual, with list and contracted pricing off-system and little resource or tag attribution, so they share a Partial-and-Gap profile.</p>
-      <p><strong>A smaller set of providers already emit FOCUS-shaped output or are close.</strong> Vercel and IBM Cloud expose native FOCUS-shaped data; GitHub has the full cost trio and rich allocation and needs only the shaping step.</p>
-      <p><strong>Allocation is the most common weak spot.</strong> Tags rarely propagate into billing data, so even strong providers sit at Partial on allocation.</p>
-    </div>
-  </section>
-
-  <footer>
-    <div class="wrap">
-      <p>Scores are derived from the FOCUS gap analyses for each provider and reflect the data sources reviewed, not formal FinOps Foundation certification results. Ratings follow a fixed five-dimension rubric applied consistently across providers. AWS is shown as a certified-leader anchor.</p>
-      <aside class="unofficial-footer">
-  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community report based on public documentation. It is not a FOCUS or FinOps Foundation deliverable.</p>
-  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
-  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>.</p>
-  <p>Found something wrong? Open an issue or pull request in this repository. Vendors and others are welcome to correct a report.</p>
-</aside>
-</div>
-  </footer>
-
-<script>window.SITE_BASE="../";</script>
+<!--bf:footer-->
 </body>
 </html>

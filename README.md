@@ -8,13 +8,15 @@ There are 98 reports. Each one has an "Analysis run" date and is based on public
 
 The reports are published at https://beau-finopsorg.github.io/focus-gap-analyses/. The landing page is the readiness scorecard. The by-company index and an HTML page for each of the 98 reports are on the same site. The unofficial disclaimer is on every page.
 
-The site is GitHub Pages from the `main` branch, `/docs` folder. Everything in `docs/` is generated; do not edit it by hand. The markdown in `analyses/` stays the source of truth. After changing a report, the dashboard, the by-company index, `assets/site.css`, or `DISCLAIMER.md`, regenerate and commit `docs/`:
+The site is GitHub Pages from the `main` branch, `/docs` folder. Everything in `docs/` is generated; do not edit it by hand. The markdown in `analyses/` stays the source of truth. After changing a report, the dashboard, the by-company index, `design/`, or `DISCLAIMER.md`, regenerate and commit `docs/`:
 
 ```sh
 python3 scripts/build_pages.py
 ```
 
 The script needs Python 3.9+ and the `markdown` package. It rebuilds `docs/` from scratch and exits non-zero if a report is missing a page or an internal link is broken.
+
+Pages use the [bf design system](https://github.com/beau-finopsorg/bf-design-system) (v1.1). `design/bf.css` and `design/bf.js` are copies; update them from that repo, not here. The shared notice, nav, and footer live in `scripts/build_pages.py`; the dashboard and by-company sources in `index/` mark where they go with `<!--bf:...-->` comments. Each report's readiness band is read from the dashboard scorecard, so ratings are set in one place.
 
 ## What's in the repo
 
