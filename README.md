@@ -2,7 +2,8 @@
 
 [![Unofficial community project](https://img.shields.io/badge/unofficial-community%20project-c5f24a?labelColor=0a0a0b)](DISCLAIMER.md)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fbeau-finopsorg.github.io%2Ffocus-gap-analyses%2F&label=site)](https://beau-finopsorg.github.io/focus-gap-analyses/)
-[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-555)](LICENSE)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-555)](LICENSE)
+[![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-555)](LICENSE-DOCS)
 [![Last commit](https://img.shields.io/github/last-commit/beau-finopsorg/focus-gap-analyses)](https://github.com/beau-finopsorg/focus-gap-analyses/commits/main)
 [![Open issues](https://img.shields.io/github/issues/beau-finopsorg/focus-gap-analyses)](https://github.com/beau-finopsorg/focus-gap-analyses/issues)
 
@@ -70,7 +71,7 @@ Open a [new data generator issue](https://github.com/beau-finopsorg/focus-gap-an
 
 ## License
 
-The written analyses are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [LICENSE](LICENSE). Any code later added is MIT unless a file says otherwise.
+Code, scripts, and HTML/JS are under MIT ([LICENSE](LICENSE)). The written analyses and other documentation are under CC BY 4.0 ([LICENSE-DOCS](LICENSE-DOCS)). See [LICENSE-NOTES.md](LICENSE-NOTES.md).
 
 ## Sibling repos
 
