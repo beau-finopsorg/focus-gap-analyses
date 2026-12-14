@@ -271,7 +271,6 @@ class Builder:
             cur = ' aria-current="page"' if key == current else ""
             local.append(f'<li><a href="{base}{href}"{cur}>{label}</a></li>')
         local = "".join(local)
-        label_cur = ' aria-current="page"' if home else ""
         return (
             '<header class="bf-nav bf-nav--suite bf-nav--compact">\n'
             '  <nav class="bf-wrap bf-nav__in" aria-label="FOCUS community sites">\n'
@@ -283,7 +282,8 @@ class Builder:
             "</header>\n"
             '<nav class="bf-subnav" aria-label="Gap analyses">\n'
             '  <div class="bf-wrap bf-subnav__in">\n'
-            f'    <a class="bf-subnav__label" href="{base}index.html"{label_cur}>Gap analyses</a>\n'
+            # The scorecard is this section's home; its own link carries aria-current.
+            f'    <a class="bf-subnav__label" href="{base}index.html">Gap analyses</a>\n'
             f'    <ul class="bf-subnav__links">{local}</ul>\n'
             f'    <div class="bf-subnav__aside"><a href="{REPO_URL}">GitHub</a></div>\n'
             "  </div>\n"
