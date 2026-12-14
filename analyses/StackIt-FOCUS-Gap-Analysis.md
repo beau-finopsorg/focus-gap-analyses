@@ -1,8 +1,6 @@
-# STACKIT and FOCUS: Conformance Gap and Adoption Roadmap
+# STACKIT and FOCUS: Conformance Gap Analysis
 
-*Analysis run: July 6, 2026*
-
-> **Update, December 13, 2026.** focus.finops.org now lists STACKIT as a FOCUS data generator supporting FOCUS 1.2 (generally available). This report predates that listing, so its column findings may be out of date. The scorecard shows STACKIT as Supported.
+*Analysis run: December 14, 2026*
 
 
 > **About this report.** This is an unofficial community reading of public documentation on the "Analysis run" date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
@@ -10,158 +8,167 @@
 > It is not an official FOCUS, FinOps Foundation, or Linux Foundation publication.
 > To correct it, open an issue or pull request in this repository with public evidence. See [DISCLAIMER.md](../DISCLAIMER.md).
 
-Provider: STACKIT (Schwarz Digits, Schwarz Group), the European sovereign cloud.
-Product in scope: STACKIT native FOCUS report (Beta) exported to Object Storage, complemented by the Cost API (v3) and Invoice Exporter API (v1).
-Prepared: 2026-07-06.
-Source analyzed: STACKIT public documentation (Costs and billing, FOCUS report Beta, Resource labelling, Cost Dashboard) and the downloadable STACKIT example FOCUS report (CSV, 1,000 sample rows).
-FOCUS baseline for scoring: v1.2 (current certification baseline). Build target: v1.4 (latest).
+**Provider:** STACKIT (STACKIT GmbH & Co. KG, part of Schwarz Digits)
+**Product in scope:** STACKIT FOCUS report (generally available), a scheduled export delivered to the customer's Object Storage bucket
+**Prepared:** 2026-12-14
+**Source analyzed:** STACKIT public documentation (FOCUS report overview, FOCUS conformance gaps, report storage and invoice data, invoice reconciliation, export schedule setup, platform release notes) and the downloadable STACKIT example FOCUS report (CSV, 1,000 rows, 61 columns)
+**FOCUS baseline:** v1.2 (the version STACKIT ships, and the current certification baseline)
+**Status:** STACKIT is a Supported FOCUS data generator per the focus.finops.org provider directory (v1.2, Generally Available). This analysis assesses the completeness of that v1.2 export. Supported is distinct from FinOps Certified FOCUS Conformant, which is earned after submitting a Conformance Gap Report.
 
-STACKIT is not listed on focus.finops.org/get-started, so it is not a Supported (certified) provider. This report assesses readiness only.
+---
 
 ## Executive summary
 
-STACKIT already generates a native FOCUS report. The Beta export emits all 57 FOCUS v1.2 columns by column ID, plus four provider-specific `x_` extension columns for the STACKIT project and customer hierarchy. In the example dataset the four cost columns reconcile exactly (BilledCost = EffectiveCost = ListCost = ContractedCost), currency is EUR, enum values are valid, resource identity is present, and tags are emitted as a key-value object. This is a near-conformant dataset, not a from-scratch build.
+STACKIT ships a generally available FOCUS v1.2 export (announced September 18, 2026) that emits all 57 v1.2 columns by column ID, plus eight `x_` extension columns. The shape is right: valid enums, EUR currency, daily charge periods, resource-level rows, key-value tags, and an `InvoiceId` back-filled once the monthly invoice is issued. The biggest change since the Beta-era review is allocation: STACKIT now populates `SubAccountId` and `SubAccountName` with the STACKIT project and is deprecating its `x_ProjectId` and `x_ProjectName` workarounds. STACKIT also publishes its own conformance-gaps page, which is unusually candid and is the main source for this re-run.
 
-The remaining work is narrow: STACKIT states GA is planned for H1/2026 and lists FOCUS conformant report certification as a planned feature. The substantive gaps are two Conditional families that STACKIT does not yet populate but that the platform hierarchy could support (SubAccount attribution) and resource naming (ResourceName is documented as planned). None of the Mandatory columns is a substantive data gap: every Mandatory column is populated in the sample.
+That page also corrects the earlier, rosier reading. `ContractedCost` and `ContractedUnitPrice` carry list values even though STACKIT applies discounts (exposed in the new `x_DiscountValue` column), so the cost family is not fully conformant. Five Conditional columns ship empty although STACKIT's model triggers them (`ResourceName`, `ResourceType`, `SkuMeter`, `SkuPriceDetails`, `SkuPriceId`), and three of those breach MUST-level nullability rules. `ChargeDescription` is empty, availability zones are not reported, and taxes are excluded from the dataset. No Mandatory column is missing.
 
-Four-stat summary:
-- 57 FOCUS columns (v1.2)
-- 57 present (all emitted; some Conditional columns null pending data)
-- 0 of 21 Mandatory gaps are substantive (all 21 Mandatory columns populated)
-- 1 deviation to review (Tags representation, see 1.5)
+**Stat strip:** 57 FOCUS columns (v1.2). 42 present (4 of them with a deviation). 0 of 21 Mandatory columns missing. 4 deviations to fix.
 
-Readiness (data source reviewed, not a certification result):
-- Cost: Strong
-- Granularity: Strong
-- Allocation: Partial
-- Coverage: Strong
-- FOCUS shape: Strong
-- Overall band: Partially aligned
+**Recommendation:** Compute `ContractedCost` and `ContractedUnitPrice` from the discount STACKIT already knows, populate `ResourceType`, `SkuPriceId`, and `ResourceName`, then refresh the public sample and run a live export through the FOCUS Validator before applying for FinOps Certified FOCUS conformance.
 
-Recommendation: Run the example export and a live export through the FOCUS Validator, confirm the Tags representation against the Requirements Model, populate ResourceName and the SubAccount family (or document them as null-valid for the single-billing-account model), then pursue FinOps Certified FOCUS conformance.
+### Readiness (RAG)
+
+| Dimension | Rating |
+|---|---|
+| Cost | Partial |
+| Granularity | Strong |
+| Allocation | Strong |
+| Coverage | Partial |
+| FOCUS shape | Strong |
+| **Overall band** | **Partially aligned** |
 
 ---
 
 ## Part 1: The conformance gap
 
-STACKIT is unusual among the providers assessed in this series: it ships a native FOCUS report rather than a proprietary schema that must be mapped. The gap analysis therefore reads less like a mapping exercise and more like a conformance review of an existing FOCUS dataset.
+STACKIT already emits a native FOCUS dataset, so this is a conformance review of an existing export rather than a mapping exercise. This section walks what STACKIT exposes, how conformance is judged, and where the export sits column by column.
 
 ### 1.1 The data source
 
-STACKIT exposes cost and usage data through three mechanisms:
+The customer creates a FOCUS export schedule at customer-account level (Owner or Cost Management Cost Admin role). STACKIT writes the report to a bucket in the customer's own S3-compatible Object Storage at 12:00 UTC, using a service account and access key it provisions for that purpose. The report cannot be downloaded from the STACKIT Portal.
 
-- FOCUS report (Beta): a scheduled export in FOCUS format. STACKIT states it supports FOCUS versions 1.1 and 1.2, generates the report at billing-account level, supports all Mandatory (MUST) columns, and adds STACKIT-specific columns using the `x_` prefix. Reports are delivered daily at 12:00 UTC to the customer's own S3-compatible Object Storage bucket as compressed (gzip) CSV. The customer picks daily or monthly frequency and month-to-date or day-to-date reporting.
-- Cost Dashboard and Cost API (v3): a per-project, per-customer-account, and per-partner cost view with daily granularity (previous day available after 07:30 UTC), SKU-level breakdown, and quantity consumed. Data is UTC and may change during the month, so historical requests are recommended from the first of the month to the prior day.
-- Invoice Exporter API (v1): list-invoices and get-invoice-details endpoints returning dates, customer details, totals, and taxes.
+Characteristics relevant to FOCUS:
 
-Granularity: daily charge records with SKU-level and resource-level detail. This satisfies the FOCUS expectation of sub-monthly charge periods.
-
-Format: the FOCUS export is a gzip CSV keyed by billing period and creation timestamp. Currency is EUR throughout. Timestamps and periods follow the FOCUS conventions.
+- **Versions and status:** STACKIT states support for FOCUS 1.1 and 1.2. The platform release notes announced FOCUS 1.2 availability on September 18, 2026, and the overview page no longer carries a Beta label.
+- **Scope:** Billing-account level. Each customer account currently contains one billing account. Reseller customer accounts receive their end customers' costs alongside their own.
+- **Format and delivery:** Gzip-compressed CSV, split into a new part file every one million records. The customer chooses month-to-date or day-to-date reporting and daily or monthly frequency, with optional overwrite of older files.
+- **Granularity:** Daily charge periods, one row per resource component and SKU (for example, `<uuid>_flavor` and `<uuid>_storage` for a database instance).
+- **Invoice alignment:** Invoices are issued around the fifth of each month. STACKIT then recreates the month-to-date reports for that month to add `InvoiceId` and any applied credits. Day-to-date reports are not recreated. `BilledCost` carries up to 11 decimal places, while the invoice rounds per project and SKU, and STACKIT documents the rounding method needed to reconcile.
+- **Currency:** EUR in both `BillingCurrency` and `PricingCurrency`.
+- **Extension columns:** `x_CustomerAccountId`, `x_CustomerAccountName`, `x_ProjectId` and `x_ProjectName` (both deprecated in favor of the SubAccount columns), `x_DiscountValue`, `x_DiscountValueType`, `x_BillingSubAccountId`, and `x_BillingSubAccountName`.
+- **Published self-assessment:** STACKIT's conformance-gaps page lists columns without values, columns with deviating values, and support for each of the 16 v1.2 features.
 
 Key limitations observed:
-- Scope is a single billing account per customer account today, so multi-account roll-up is not yet exercised.
-- SubAccount columns are present but null in the sample; the project or folder hierarchy is carried in `x_` columns rather than the FOCUS SubAccount family.
-- ResourceName is present but empty in the sample; STACKIT documents it as a planned addition.
-- The Beta status means the schema may still change before GA.
+
+- The downloadable example report lags the documentation. It has 61 columns rather than 65 (the discount and billing sub-account `x_` columns are absent), leaves the SubAccount columns empty, populates `ResourceType` (which the gaps page says is empty), and pairs a May 2025 billing period with a November 2025 charge period.
+- Taxes are not in the dataset. STACKIT says so directly in its reconciliation guide.
+- STACKIT's folder hierarchy is not yet exposed; a folder path column is listed as planned.
 
 ### 1.2 How conformance is judged
 
-FOCUS assigns every column a feature level: Mandatory (must be present and populated where applicable), Conditional (required when the provider's model triggers the condition), Recommended (encouraged), or Optional. Conformance is judged column by column against the Content Constraints in the specification and, objectively, by the FOCUS Validator against the machine-readable Requirements Model.
+FOCUS assigns every column a feature level: Mandatory (must be present and populated where the spec requires), Conditional (required when the provider's business model triggers the condition), Recommended, or Optional. Conformance is judged column by column against the FOCUS Requirements Model. A dataset is conformant when every Mandatory column is present and correctly typed, every applicable Conditional column is populated, and values honor FOCUS allowed-value sets, formats, and nullability rules.
 
-Feature levels in this report were verified against the FOCUS v1.2 specification. Custom, provider-specific columns are permitted when prefixed `x_`, which STACKIT uses correctly.
+Feature levels in this report were taken from the verified v1.2 reference and spot-checked live against the FOCUS specification on 2026-12-14 (`ContractedCost` Mandatory, `ChargeDescription` Mandatory and nullable, `ResourceName`, `ResourceType`, `RegionName`, `SkuPriceId`, and `SubAccountType` Conditional). STACKIT's `x_` columns follow the custom-column prefix rule.
 
 ### 1.3 Column-by-column status
 
-Status legend:
-- Present: emitted and aligned.
-- Present, deviation to fix: emitted, wrong format or invalid value.
-- Missing: Mandatory: required and absent (blocks conformance).
-- Missing: Recommended: encouraged, absent (does not block conformance).
-- Missing: Conditional: required when the model triggers the condition, absent and the condition applies.
-- N/A: null valid: Conditional or Recommended column that does not apply to STACKIT's model; present and null.
-
-Feature levels verified against the FOCUS Specification v1.2.
+Legend: Present; Present, deviation to fix; Missing: Mandatory; Missing: Recommended; Missing: Conditional; N/A: null valid. A column that ships in the header but is always empty where the spec expects a value is classed as Missing.
 
 | FOCUS Column | Level | In the source? | Status |
 |---|---|---|---|
-| AvailabilityZone | Recommended | Present, null in sample (AZ-level billing exists) | N/A: null valid |
-| BilledCost | Mandatory | Yes (0.021783, EUR) | Present |
-| BillingAccountId | Mandatory | Yes | Present |
-| BillingAccountName | Mandatory | Yes | Present |
-| BillingAccountType | Conditional | Yes ("Billing Account") | Present |
-| BillingCurrency | Mandatory | Yes (EUR) | Present |
-| BillingPeriodEnd | Mandatory | Yes | Present |
-| BillingPeriodStart | Mandatory | Yes | Present |
-| CapacityReservationId | Conditional | Present, null (no capacity reservations) | N/A: null valid |
-| CapacityReservationStatus | Conditional | Present, null | N/A: null valid |
-| ChargeCategory | Mandatory | Yes ("Usage", valid enum) | Present |
-| ChargeClass | Mandatory | Present, null (correction-only) | Present |
-| ChargeDescription | Mandatory | Yes | Present |
-| ChargeFrequency | Recommended | Yes ("Usage-Based", valid enum) | Present |
-| ChargePeriodEnd | Mandatory | Yes | Present |
-| ChargePeriodStart | Mandatory | Yes | Present |
-| CommitmentDiscountCategory | Conditional | Present, null (no commitments) | N/A: null valid |
-| CommitmentDiscountId | Conditional | Present, null | N/A: null valid |
-| CommitmentDiscountName | Conditional | Present, null | N/A: null valid |
-| CommitmentDiscountQuantity | Conditional | Present, null | N/A: null valid |
-| CommitmentDiscountStatus | Conditional | Present, null | N/A: null valid |
-| CommitmentDiscountType | Conditional | Present, null | N/A: null valid |
-| CommitmentDiscountUnit | Conditional | Present, null | N/A: null valid |
-| ConsumedQuantity | Conditional | Yes (240, "Gigabyte Hours") | Present |
-| ConsumedUnit | Conditional | Yes ("Gigabyte Hours") | Present |
-| ContractedCost | Mandatory | Yes (0.021783) | Present |
-| ContractedUnitPrice | Conditional | Yes | Present |
-| EffectiveCost | Mandatory | Yes (0.021783) | Present |
-| InvoiceId | Recommended | Yes ("1004002901") | Present |
-| InvoiceIssuerName | Mandatory | Yes ("STACKIT GmbH & Co KG") | Present |
-| ListCost | Mandatory | Yes (0.021783) | Present |
-| ListUnitPrice | Conditional | Yes | Present |
-| PricingCategory | Conditional | Yes | Present |
-| PricingCurrency | Conditional | Yes (EUR) | Present |
-| PricingCurrencyContractedUnitPrice | Conditional | Yes | Present |
-| PricingCurrencyEffectiveCost | Conditional | Yes | Present |
-| PricingCurrencyListUnitPrice | Conditional | Yes | Present |
-| PricingQuantity | Mandatory | Yes (240, "Gigabyte Hours") | Present |
-| PricingUnit | Mandatory | Yes ("Gigabyte Hours") | Present |
-| ProviderName | Mandatory (deprecated v1.3, removed v1.4) | Yes ("STACKIT GmbH & Co KG") | Present |
-| PublisherName | Mandatory (deprecated v1.3, removed v1.4) | Yes ("STACKIT GmbH & Co KG") | Present |
-| RegionId | Conditional | Yes ("eu01") | Present |
-| RegionName | Conditional | Yes ("eu01") | Present |
-| ResourceId | Conditional | Yes (resource UUID + component) | Present |
-| ResourceName | Conditional | Present, empty in sample (documented as planned) | Missing: Conditional |
-| ResourceType | Conditional | Yes ("Storage") | Present |
-| ServiceCategory | Mandatory | Yes ("Storage", valid enum) | Present |
-| ServiceName | Mandatory | Yes | Present |
-| ServiceSubcategory | Recommended | Yes ("Block Storage") | Present |
-| SkuId | Conditional | Yes ("ST-0065901") | Present |
-| SkuMeter | Conditional | Present, empty in sample | Missing: Conditional |
-| SkuPriceDetails | Conditional | Present | Present |
-| SkuPriceId | Conditional | Present | Present |
-| SubAccountId | Conditional | Present, null in sample | Missing: Conditional |
-| SubAccountName | Conditional | Present, null in sample | Missing: Conditional |
-| SubAccountType | Conditional | Present, null in sample | Missing: Conditional |
-| Tags | Conditional | Yes (key-value object) | Present, deviation to review |
+| AvailabilityZone | R | Column present, empty for all services | Missing: Recommended |
+| BilledCost | M | `BilledCost` (EUR, 11 decimals) | Present |
+| BillingAccountId | M | `BillingAccountId` | Present |
+| BillingAccountName | M | `BillingAccountName` | Present |
+| BillingAccountType | C | `BillingAccountType` (`Billing Account`) | Present |
+| BillingCurrency | M | `BillingCurrency` (EUR) | Present |
+| BillingPeriodEnd | M | `BillingPeriodEnd` | Present |
+| BillingPeriodStart | M | `BillingPeriodStart` | Present |
+| CapacityReservationId | C | Column present, empty (no capacity reservations) | N/A: null valid |
+| CapacityReservationStatus | C | Column present, empty | N/A: null valid |
+| ChargeCategory | M | `ChargeCategory` (`Usage`; no `Tax` or `Adjustment`) | Present |
+| ChargeClass | M | Column present, null (corrections handled by reissued invoices) | Present |
+| ChargeDescription | M | Column present, empty for all services | Present, deviation to fix |
+| ChargeFrequency | R | `ChargeFrequency` (`Usage-Based`) | Present |
+| ChargePeriodEnd | M | `ChargePeriodEnd` (daily) | Present |
+| ChargePeriodStart | M | `ChargePeriodStart` (daily) | Present |
+| CommitmentDiscountCategory | C | Column present, empty | N/A: null valid |
+| CommitmentDiscountId | C | Column present, empty | N/A: null valid |
+| CommitmentDiscountName | C | Column present, empty | N/A: null valid |
+| CommitmentDiscountQuantity | C | Column present, empty | N/A: null valid |
+| CommitmentDiscountStatus | C | Column present, empty | N/A: null valid |
+| CommitmentDiscountType | C | Column present, empty | N/A: null valid |
+| CommitmentDiscountUnit | C | Column present, empty | N/A: null valid |
+| ConsumedQuantity | C | `ConsumedQuantity` | Present |
+| ConsumedUnit | C | `ConsumedUnit` (`Hours`, `Gigabyte Hours`) | Present |
+| ContractedCost | M | `ContractedCost` (carries list cost) | Present, deviation to fix |
+| ContractedUnitPrice | C | `ContractedUnitPrice` (carries list unit price) | Present, deviation to fix |
+| EffectiveCost | M | `EffectiveCost` | Present |
+| InvoiceId | R | `InvoiceId` (after invoice-driven recreation) | Present |
+| InvoiceIssuerName | M | `InvoiceIssuerName` (`STACKIT GmbH & Co KG`) | Present |
+| ListCost | M | `ListCost` | Present |
+| ListUnitPrice | C | `ListUnitPrice` | Present |
+| PricingCategory | C | `PricingCategory` (`Standard`) | Present |
+| PricingCurrency | C | `PricingCurrency` (EUR) | Present |
+| PricingCurrencyContractedUnitPrice | C | Mirrors `ContractedUnitPrice` (list value) | Present, deviation to fix |
+| PricingCurrencyEffectiveCost | C | `PricingCurrencyEffectiveCost` | Present |
+| PricingCurrencyListUnitPrice | C | `PricingCurrencyListUnitPrice` | Present |
+| PricingQuantity | M | `PricingQuantity` | Present |
+| PricingUnit | M | `PricingUnit` | Present |
+| ProviderName | M | `ProviderName` (`STACKIT GmbH & Co KG`) | Present |
+| PublisherName | M | `PublisherName` (`STACKIT GmbH & Co KG`) | Present |
+| RegionId | C | `RegionId` (`eu01`) | Present |
+| RegionName | C | `RegionName` (`eu01`) | Present |
+| ResourceId | C | `ResourceId` (resource UUID plus component) | Present |
+| ResourceName | C | Column present, empty (planned) | Missing: Conditional |
+| ResourceType | C | Column present, empty per gaps page | Missing: Conditional |
+| ServiceCategory | M | `ServiceCategory` (`Storage`, `Databases`) | Present |
+| ServiceName | M | `ServiceName` | Present |
+| ServiceSubcategory | R | `ServiceSubcategory` (`Block Storage`, `Relational Databases`, `Backup Storage`) | Present |
+| SkuId | C | `SkuId` (for example, `ST-0065901`) | Present |
+| SkuMeter | C | Column present, empty | Missing: Conditional |
+| SkuPriceDetails | C | Column present, empty | Missing: Conditional |
+| SkuPriceId | C | Column present, empty | Missing: Conditional |
+| SubAccountId | C | `SubAccountId` (STACKIT project ID) | Present |
+| SubAccountName | C | `SubAccountName` (STACKIT project name) | Present |
+| SubAccountType | C | `SubAccountType` (not listed as a gap) | Present |
+| Tags | C | `Tags` (JSON key-value object from resource labels) | Present |
 
-Reading the tally: all 21 Mandatory columns are present and populated, and none is a substantive data gap. All four Recommended columns (AvailabilityZone, ChargeFrequency, InvoiceId, ServiceSubcategory) are present, with AvailabilityZone null-valid for the sampled resource. Of the 32 Conditional columns, most are present and populated; the commitment-discount and capacity-reservation families are correctly null (STACKIT sells no commitment-based discounts or capacity reservations in this dataset); and a small set (ResourceName, SubAccount family, SkuMeter) is present but empty where the platform could supply data. One column, Tags, carries a representation worth confirming against the Requirements Model.
+**Reading the tally:** Of 57 v1.2 columns, all 57 are emitted. 42 are Present, 4 of them with a deviation (`ChargeDescription`, `ContractedCost`, `ContractedUnitPrice`, `PricingCurrencyContractedUnitPrice`). No Mandatory column is missing. 5 Conditional columns are Missing because STACKIT's model triggers them but they ship empty (`ResourceName`, `ResourceType`, `SkuMeter`, `SkuPriceDetails`, `SkuPriceId`). 1 Recommended column is Missing (`AvailabilityZone`). 9 Conditional columns are legitimately N/A (the seven-column commitment-discount family and the two capacity-reservation columns).
 
-### 1.4 What's solved, and what remains
+### 1.4 What is solved, and what remains
 
-Solved:
-- The cost columns. This is the finding that matters most. In the sample, BilledCost = EffectiveCost = ListCost = ContractedCost = 0.021783 EUR. STACKIT is pay-as-you-go with hourly metering and no commitment discounts, credits, or amortization in this dataset, so list, billed, effective, and contracted cost legitimately coincide. This is the benign case of equal cost columns, not the list-cost trap: there is no downstream invoice-time adjustment layer that the daily feed is failing to reconcile.
-- Granularity. Daily charge records at SKU and resource level.
-- FOCUS shape. Column IDs are correct, currency is ISO 4217 EUR, enum values sampled are valid (ChargeCategory "Usage", ChargeFrequency "Usage-Based", ServiceCategory "Storage"), and extension columns use the `x_` prefix.
-- Coverage. Every Mandatory column populated and most applicable Conditional columns populated.
+**Solved:**
 
-Remaining (all narrow, none blocking on cost):
-- ResourceName: present but empty; STACKIT documents it as planned. This is the clearest substantive-but-small gap: the data exists in the platform and simply is not yet mapped into the export.
-- SubAccount family (SubAccountId, SubAccountName, SubAccountType): present but null. STACKIT's allocation hierarchy (organization, folder, project) is currently carried in `x_ProjectId`, `x_ProjectName`, `x_CustomerAccountId`, and `x_CustomerAccountName` rather than in the FOCUS SubAccount columns. Deciding whether the STACKIT project maps to SubAccount is a modeling choice, not a missing-data problem.
-- SkuMeter: present but empty in the sample; populate where a meter distinguishes SKU price points.
+- **Schema and shape.** Every v1.2 column ships under its FOCUS column ID, enums are valid members (`ChargeCategory` `Usage`, `ChargeFrequency` `Usage-Based`, `ServiceCategory` `Storage` and `Databases`), timestamps are ISO 8601 UTC with daily inclusive-start, exclusive-end periods, and extensions use the `x_` prefix.
+- **Allocation.** `SubAccountId` and `SubAccountName` now carry the STACKIT project, which is the natural FOCUS sub-account. Combined with resource-level `ResourceId`, label-driven `Tags`, and the billing sub-account extension columns, costs can be allocated by project, label, and resource without leaning on proprietary columns. STACKIT is retiring `x_ProjectId` and `x_ProjectName` accordingly.
+- **Billed and effective cost.** `BilledCost` and `EffectiveCost` reflect what STACKIT charges, credits are added when month-to-date reports are recreated after invoicing, and STACKIT documents a rounding method that reconciles the export to the invoice net amount. This is not the list-cost trap: STACKIT reconciles invoice-time adjustments back into the usage rows.
+- **Invoice linkage.** `InvoiceId` is populated on recreated month-to-date reports.
 
-### 1.5 Deviations to review
+**What remains, ordered by weight:**
 
-- Tags: the export emits tags as a JSON object, correctly CSV-quoted, for example `{"team":"compliant-coders","department":"IT","product-id":"hello-world-app"}`. FOCUS represents tags as key-value pairs, and a JSON object of user labels is an accepted representation. Confirm against the Requirements Model that the serialization (a single JSON object string in the Tags column) matches the expected key-value structure, and that STACKIT-applied versus user-applied tag handling follows the current guidance. This is a representation check, not a known error.
+- **Contracted cost is list cost (substantive in effect, plumbing in fix).** STACKIT applies discounts and exposes them per row in `x_DiscountValue`, yet `ContractedCost`, `ContractedUnitPrice`, and by extension `PricingCurrencyContractedUnitPrice` carry list values. The spec defines `ContractedCost` as contracted unit price times pricing quantity, defaulting to list cost only when negotiated discounts do not apply. Any customer with a negotiated discount gets a wrong savings calculation from list versus contracted cost. The data to fix it already exists in STACKIT's pipeline.
+- **Three Conditional columns break MUST-level nullability rules.** `ResourceType` MUST NOT be null when `ResourceId` is not null; `SkuPriceId` MUST NOT be null on `Usage` and `Purchase` rows when the provider publishes price lists, which STACKIT does; `ResourceName` MUST NOT be null when the resource has a display name, and STACKIT resources do. STACKIT documents `ResourceName` as planned and tells users to look names up through each service API.
+- **SKU price detail.** `SkuMeter` and `SkuPriceDetails` are empty. Both are Conditional on the provider supporting unit pricing concepts, which STACKIT does.
+- **Taxes and adjustments.** The dataset excludes taxes, and STACKIT says `Tax` and `Adjustment` charge categories are not supported. Summed `BilledCost` therefore reconciles to the net, not gross, invoice amount, and credit rows' categorization is not documented.
+- **Commitments.** The commitment-discount family is empty, and STACKIT's gaps page says commitments are not integrated into the report. If STACKIT sells commitment-based discounts, these seven columns move from N/A to Missing: Conditional.
+- **Availability zone.** STACKIT runs zones (`eu01-1`, `eu01-2`, `eu01-3`, and the metro zone `eu01-m`), but `AvailabilityZone` is empty for every service. It is Recommended, so it does not block conformance.
 
-What is already done right: correct column IDs, EUR currency, valid enums, resource identity, daily periods, and disciplined use of the `x_` prefix for the four extension columns. This is the shape a conformant dataset should have.
+### 1.5 Deviations to fix
+
+- `ContractedCost`: Carries list cost. Compute it from the contracted unit price after negotiated discounts, so that `ListCost` minus `ContractedCost` equals the negotiated saving.
+- `ContractedUnitPrice`: Carries list unit price. Emit the discounted unit price so that `ContractedUnitPrice` times `PricingQuantity` equals `ContractedCost`, as the spec requires.
+- `PricingCurrencyContractedUnitPrice`: Mirrors `ContractedUnitPrice` in the sample, so it inherits the same list-price error. Fix it alongside.
+- `ChargeDescription`: Empty for all services. The column is nullable, but the spec says it SHOULD NOT be null; a short human-readable summary (service, SKU, and unit price) is expected.
+
+Observations worth reviewing, not counted as deviations:
+
+- `ServiceName` values read as SKU-level product names with a region suffix (for example, `Block Storage for SQLServer Premium-Capacity-EU01`). The spec frames a service as a purchasable offering; collapsing these to service-level names (for example, `Block Storage`) would make service-level analysis cleaner.
+- `RegionName` repeats `RegionId` (`eu01`). A display name such as "Germany South (EU01)" would be more useful, and STACKIT marks the v1.2 Location feature as unsupported.
+- The public example report predates the current documentation (see 1.1). Since public sample data is a certification deliverable, refresh it to the current 65-column layout with consistent billing and charge periods.
+
+**Already done right:** FOCUS column IDs throughout, all 21 Mandatory columns present, valid enum values, ISO 4217 currency, daily ISO 8601 periods, a populated SubAccount family, key-value tags, back-filled `InvoiceId`, disciplined `x_` extensions with a published deprecation path, and a public conformance-gaps page that states the export's limitations plainly.
 
 ---
 
@@ -169,81 +176,72 @@ What is already done right: correct column IDs, EUR currency, valid enums, resou
 
 ### 2.1 Which FOCUS version to target
 
-STACKIT supports v1.1 and v1.2 today and lists FOCUS 1.3 adoption as planned. Baseline conformance work against v1.2, which is the current certification baseline. Design toward v1.4: in v1.3 the ProviderName and Publisher columns are deprecated (removed in v1.4), and v1.4 adds Invoice Detail and billing-period datasets for reconciliation. Because STACKIT already ships InvoiceId in the export, the move to v1.4 reconciliation datasets is a natural next step rather than a rebuild.
+Baseline conformance against v1.2, which STACKIT ships and which anchors the current certification badge. STACKIT lists FOCUS 1.3 adoption as planned. Design forward with two changes in mind: v1.3 deprecates `ProviderName` and `PublisherName` (removed in v1.4), and v1.3 is the point at which STACKIT should drop `x_ProjectId` and `x_ProjectName` as announced. v1.4 adds Invoice Detail and billing-period datasets for reconciliation, a natural fit given that STACKIT already back-fills `InvoiceId` and documents invoice rounding. The FOCUS specification site now also lists v1.5 as the newest release.
 
 ### 2.2 What certification requires
 
-FOCUS conformance for data generators runs through the FinOps Foundation. The badge has historically been "FinOps Certified FOCUS v1.2 Conformant"; confirm the current badge version against the program page before finalizing. Contact member-cert@finops.org for the RFI. Membership is required for certification, though contributing to the spec is open and free. Deliverables are a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report (this analysis is its seed). Tooling: the FOCUS Validator (checks data against the Requirements Model), the FOCUS Converter, and the FOCUS Requirements Model. STACKIT already publishes a downloadable example FOCUS report, which covers part of the public-sample-data deliverable.
+FOCUS conformance for data generators runs through the FinOps Foundation. STACKIT is listed as a Supported data generator, and the directory shows a published conformance gap report but no conformance certificate. STACKIT lists FOCUS conformant report certification as a planned feature. The Conformant designation is earned by submitting a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report. Membership is required for certification; contributing to the spec is open and free. Contact `member-cert@finops.org` for the RFI. Validate output with the open-source FOCUS Validator against the Requirements Model.
 
 ### 2.3 Phased roadmap
 
-Phase 0: validate what exists. Run the published example export and a live export through the FOCUS Validator against v1.2. Confirm scope, version, and the Tags representation against the Requirements Model. This is low effort because the dataset is already FOCUS-shaped.
+**Phase 0: Validate what exists.** Run a current live export through the FOCUS Validator against v1.2 and record its findings. Refresh the public example report so it matches the documented 65-column layout and the live data.
 
-Phase 1: close the small Conditional gaps. Populate ResourceName (documented as planned), decide and implement the SubAccount mapping for the STACKIT project or folder hierarchy (or document those columns as null-valid for the single-billing-account model), and populate SkuMeter where applicable.
+**Phase 1: Fix the cost family.** Compute `ContractedCost`, `ContractedUnitPrice`, and `PricingCurrencyContractedUnitPrice` from the discount already applied per row. This clears the only MUST-level error in a Mandatory column.
 
-Phase 2: confirm and lock representations. Resolve the Tags serialization question, confirm enum coverage across all ServiceCategory and ChargeCategory values the catalog can emit, and validate that periods are inclusive-start, exclusive-end.
+**Phase 2: Close the MUST-level Conditional gaps.** Populate `ResourceType` for every row with a `ResourceId`, emit `SkuPriceId` (it may equal `SkuId` where a SKU has one price), and ship the planned `ResourceName`.
 
-Phase 3: exit Beta and certify. Reach GA (planned H1/2026), then pursue FinOps Certified FOCUS conformance with a conformant dataset, public sample, native-to-FOCUS mapping, and this gap report.
+**Phase 3: Round out coverage.** Populate `ChargeDescription`, `SkuMeter`, `SkuPriceDetails`, and `AvailabilityZone`. Add `Tax` rows so `BilledCost` reconciles to the gross invoice, document how credits are categorized, and ship the planned folder path for hierarchy-based allocation. If commitment-based discounts exist, bring them into the report.
 
-Phase 4: mature toward v1.4. Adopt v1.3 (dropping the deprecated ProviderName and Publisher path), then v1.4, adding the Invoice Detail and billing-period datasets for reconciliation. Re-certify against the then-current baseline.
+**Phase 4: Certify and mature.** Pursue FinOps Certified FOCUS conformance on v1.2, then adopt v1.3 (dropping the deprecated project extensions), and plan the v1.4 reconciliation datasets.
 
 ### 2.4 FOCUS Use Cases unlocked
 
-Available now, because daily, resource-level, SKU-level, EUR cost data with valid enums already exists:
-- Analyze costs by service name.
-- Analyze service costs by region.
-- Analyze service costs month over month.
-- Analyze resource costs by SKU.
-- Analyze costs of components of a resource (the STACKIT price-component model maps directly).
-- Compare resource usage month over month.
-- Identify anomalous daily spending (by resource or project, adapted for the single-account model).
-- Analyze tag coverage (once the Tags representation is confirmed).
-- Determine Effective Savings Rate (trivially zero today, since effective equals list; the query still runs).
-
-Unlocked by Phase 1 allocation work:
-- Analyze cost per compute service for a subaccount and Analyze service costs by subaccount, once the STACKIT project or folder hierarchy is mapped to the SubAccount family (today these run against the `x_Project` columns instead).
-- Compare billed cost per subaccount to budget.
-
-Out of scope for STACKIT's current model:
-- Commitment-discount coverage, effective-cost breakdown, and savings-rate-by-commitment use cases: STACKIT sells no commitment-based discounts in this dataset, so the commitment-discount family is null-valid.
-- Capacity-reservation analysis: no capacity reservations in this dataset.
-- Multi-currency allocation: STACKIT bills in EUR only.
+- **Available today:** `Analyze costs by service name`, `Analyze service costs by region`, `Analyze service costs month over month`, `Analyze resource costs by SKU`, `Analyze costs of components of a resource`, `Compare resource usage month over month`, `Identify anomalous daily spending by subaccount and region`, `Analyze tag coverage`, and `Analyze service costs by subaccount`, all supported by daily, resource-level rows, a populated SubAccount family, and label-driven tags.
+- **Unlocked by Phase 1:** negotiated-savings reporting that compares `ListCost` with `ContractedCost`, including `Determine effective savings rate`, which today understates savings for customers with negotiated discounts.
+- **Unlocked by Phase 2 and Phase 3:** unit-price verification and tracking through `SkuPriceId` and `SkuPriceDetails`, `Analyze the different metered costs for a particular SKU` through `SkuMeter`, readable resource-level reports through `ResourceName`, resource-type trend analysis through `ResourceType`, and gross invoice reconciliation once tax rows exist.
+- **Out of scope for this model:** capacity-reservation use cases (STACKIT offers no capacity reservations) and, unless STACKIT brings commitments into the report, commitment-discount coverage and utilization use cases. Multi-currency use cases do not apply, since STACKIT bills in EUR only.
 
 ---
 
 ## Part 3: Immediate next steps
 
-1. Run the published example FOCUS report and a live export through the FOCUS Validator against v1.2 and record the results.
-2. Confirm the Tags representation and the SubAccount versus `x_Project` modeling choice against the FOCUS Requirements Model.
-3. Populate ResourceName in the export (documented as planned) and decide the SubAccount mapping.
-4. On reaching GA, contact member-cert@finops.org for the FinOps Certified FOCUS RFI and assemble the four certification deliverables.
-5. Plan the v1.3 then v1.4 migration, retiring the deprecated ProviderName and Publisher path and adding the reconciliation datasets.
+1. Run a live v1.2 export through the FOCUS Validator and record the deviations it flags.
+2. Correct `ContractedCost`, `ContractedUnitPrice`, and `PricingCurrencyContractedUnitPrice` using the discount behind `x_DiscountValue`.
+3. Populate `ResourceType`, `SkuPriceId`, and `ResourceName`.
+4. Replace the public example report with a current, internally consistent sample.
+5. Populate `ChargeDescription`, decide on tax rows, and document credit categorization.
+6. Engage `member-cert@finops.org` on the Conformant RFI once the export validates clean.
 
 ---
 
 ## Confidence summary
 
-- STACKIT emits a native FOCUS report supporting v1.1 and v1.2, at billing-account level, delivered daily to Object Storage as gzip CSV: high confidence, from STACKIT documentation and the downloadable example export.
-- All 57 v1.2 columns present plus four `x_` extension columns; all 21 Mandatory columns populated in the sample: high confidence, verified directly against the example CSV header and sample rows.
-- Cost columns reconcile (BilledCost = EffectiveCost = ListCost = ContractedCost) and this is the benign equal-cost case, not the list-cost trap: high confidence for the sampled pay-as-you-go usage; medium confidence that no product line anywhere introduces credits or adjustments that would separate the cost columns, since the sample is limited to usage rows.
-- ResourceName, SubAccount family, and SkuMeter are present but empty in the sample: high confidence from the sample; ResourceName is documented by STACKIT as planned.
-- Tags representation (JSON object) is an accepted key-value form pending a Requirements Model confirmation: medium confidence, flagged for validation rather than asserted conformant.
-- Feature levels verified against the bundled v1.2 reference; the bundled table's SPEC_VERSIONS_AS_OF stamp (2026-06-23) was cross-checked against the live FOCUS spec pages (v1.2 current certification baseline, v1.4 latest, ratified 2026-06-04) and matched, so no refresh was required.
-- STACKIT is not a Supported (certified) provider on focus.finops.org/get-started as of the prepared date: high confidence.
-- Not a formal certification result. This score reflects the data source reviewed.
+- **Supported status and GA (high):** The focus.finops.org directory lists STACKIT as v1.2, Generally Available, with a conformance gap report and no certificate; STACKIT's release notes announce FOCUS 1.2 availability on September 18, 2026.
+- **Column presence (high):** All 57 v1.2 columns appear in the example CSV header, and STACKIT states that every Mandatory column is included.
+- **Empty and deviating columns (high):** Taken from STACKIT's own conformance-gaps page (updated November 16, 2026) and consistent with the example data, except where noted below.
+- **SubAccount population (medium):** STACKIT's documentation says `SubAccountId` and `SubAccountName` carry the project, and its reconciliation guide relies on them, but the public example report leaves them empty. `SubAccountType` is rated Present because the gaps page does not list it; this has not been seen populated in public data.
+- **`ResourceType` (medium):** The gaps page says it is empty, while the older example report populates it. This report follows the newer documentation.
+- **`PricingCurrencyContractedUnitPrice` deviation (medium):** Inferred from identical values in the sample and the documented `ContractedUnitPrice` deviation; STACKIT's page does not list it separately.
+- **Commitment family as N/A (medium):** STACKIT's wording ("we do not have commitments integrated into the FOCUS report") leaves open whether commitment-based discounts exist outside the report.
+- **Credit and tax handling (medium):** Credits are documented as added on recreation, but their `ChargeCategory` is not stated; taxes are documented as excluded.
+- **Feature levels (high):** Verified against the bundled v1.2 reference and spot-checked live against the FOCUS specification on 2026-12-14. The bundled reference (stamped 2026-06-23) names v1.4 as latest; the live specification now lists v1.5, which does not affect the v1.2 baseline used here.
+- **Not a certification result.** No FOCUS Validator run was performed for this report; ratings reflect public documentation and the published sample.
+
+---
 
 ## Sources
 
-- STACKIT docs, Understand cloud costs and billing: https://docs.stackit.cloud/platform/cost-and-billing/
-- STACKIT docs, FOCUS report (Beta): https://docs.stackit.cloud/platform/cost-and-billing/focus/
-- STACKIT example FOCUS report (CSV): https://docs.stackit.cloud/platform/cost-and-billing/focus/ (Example FOCUS report download)
-- STACKIT docs, Download FOCUS reports from Object Storage: https://docs.stackit.cloud/platform/cost-and-billing/how-tos/download-focus-report-from-object-storage/
-- STACKIT docs, Resource labelling: https://docs.stackit.cloud/platform/cost-and-billing/labels/
-- STACKIT docs, Cost Dashboard and Cost API (v3): https://docs.stackit.cloud/platform/cost-and-billing/cost-dashboard/
-- STACKIT docs, Retrieve invoices (Invoice Exporter API v1): https://docs.stackit.cloud/platform/cost-and-billing/how-tos/retrieve-stackit-invoices/
-- STACKIT pricing: https://stackit.com/en/prices/cloud
-- FOCUS Specification: https://focus.finops.org/focus-specification/
-- FinOps Foundation FOCUS: https://focus.finops.org/
+- STACKIT docs, FOCUS report: https://docs.stackit.cloud/platform/cost-and-billing/focus/
+- STACKIT docs, FOCUS conformance gaps: https://docs.stackit.cloud/platform/cost-and-billing/focus/conformance-gaps/
+- STACKIT docs, FOCUS report storage and invoice data: https://docs.stackit.cloud/platform/cost-and-billing/focus/report-storage-and-updates/
+- STACKIT docs, Reconcile FOCUS costs with your invoice: https://docs.stackit.cloud/platform/cost-and-billing/focus/reconcile-focus-costs-with-invoice/
+- STACKIT docs, Create a FOCUS export schedule: https://docs.stackit.cloud/platform/cost-and-billing/focus/create-focus-export-schedule/
+- STACKIT example FOCUS report (CSV, linked from the FOCUS report page): https://docs.stackit.cloud/platform/cost-and-billing/focus/
+- STACKIT platform release notes, "FOCUS 1.2. is available at STACKIT" (September 18, 2026): https://docs.stackit.cloud/platform/release-notes/
+- STACKIT docs, Regions and availability zones: https://docs.stackit.cloud/products/compute-engine/server/basics/regions-and-availability-zones/
+- FOCUS provider directory: https://focus.finops.org/docs/implementation/get-started/get-started-with-focus-datasets/
+- FOCUS Specification v1.2: https://focus.finops.org/docs/specification/v1-2/
+- FOCUS Validator and Requirements Model: https://focus.finops.org/
 
 ---
 

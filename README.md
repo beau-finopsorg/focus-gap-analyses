@@ -9,11 +9,11 @@
 
 Plain-language reports on how vendor billing and usage data lines up with the FinOps Open Cost and Usage Specification (FOCUS). The specification is published at https://focus.finops.org.
 
-There are 98 reports. Each one has an "Analysis run" date and is based on public documentation only.
+There are 99 reports. Each one has an "Analysis run" date and is based on public documentation only.
 
 ## Website
 
-The reports are published at https://beau-finopsorg.github.io/focus-gap-analyses/. The landing page is the readiness scorecard. The by-company index and an HTML page for each of the 98 reports are on the same site. The unofficial disclaimer is on every page.
+The reports are published at https://beau-finopsorg.github.io/focus-gap-analyses/. The landing page is the readiness scorecard. The by-company index and an HTML page for each of the 99 reports are on the same site. The unofficial disclaimer is on every page.
 
 Every page has a Human | Machine toggle (`assets/agent-toggle.js`) that shows its Markdown. Each report's Markdown twin sits beside its HTML page, and `llms.txt` lists them all for agents.
 
@@ -30,7 +30,7 @@ Pages use the [bf design system](https://github.com/beau-finopsorg/bf-design-sys
 ## What's in the repo
 
 - Written analyses, one markdown file per vendor, in [analyses/](analyses/).
-- The full red-amber-green readiness dashboard and a by-company index in [index/](index/), covering all 98 reports. Linode and Kong each appear twice on the scorecard, once per billing surface, so the scorecard has 100 rows.
+- The full red-amber-green readiness dashboard and a by-company index in [index/](index/), covering all 99 reports. Linode and Kong each appear twice on the scorecard, once per billing surface, so the scorecard has 100 rows.
 
 ## What this repo is
 

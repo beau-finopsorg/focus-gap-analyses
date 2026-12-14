@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Magalu Cloud &amp; FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)</title>
-<meta name="description" content="Magalu Cloud is a Brazilian cloud provider (Magazine Luiza Group) offering IaaS compute (virtual machines, bare metal), object storage, block storage…">
+<title>Magalu Cloud and FOCUS: Conformance Gap Analysis | Gap analyses | FOCUS community (unofficial)</title>
+<meta name="description" content="Magalu Cloud now ships a native FOCUS v1.0 dataset, which changes the picture from the previous report: there is no longer a native-to-FOCUS transform to…">
 <link rel="canonical" href="https://beau-finopsorg.github.io/focus-gap-analyses/analyses/magalu-FOCUS-Gap-Analysis.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FOCUS community (unofficial)">
-<meta property="og:title" content="Magalu Cloud &amp; FOCUS: Data Generator Gap Analysis">
-<meta property="og:description" content="Magalu Cloud is a Brazilian cloud provider (Magazine Luiza Group) offering IaaS compute (virtual machines, bare metal), object storage, block storage…">
+<meta property="og:title" content="Magalu Cloud and FOCUS: Conformance Gap Analysis">
+<meta property="og:description" content="Magalu Cloud now ships a native FOCUS v1.0 dataset, which changes the picture from the previous report: there is no longer a native-to-FOCUS transform to…">
 <meta property="og:url" content="https://beau-finopsorg.github.io/focus-gap-analyses/analyses/magalu-FOCUS-Gap-Analysis.html">
 <meta property="og:image" content="https://beau-finopsorg.github.io/assets/og-default.png">
 <meta property="og:image:width" content="1200">
@@ -46,446 +46,460 @@
 <div class="bf-doc">
 <main id="main" class="bf-doc__main">
 <header class="bf-doc__head">
-<nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://beau-finopsorg.github.io/">FOCUS community</a></li><li><a href="../index.html">Gap analyses</a></li><li><a href="../by-company.html">By company</a></li><li aria-current="page">Magalu Cloud &amp; FOCUS: Data Generator Gap Analysis</li></ol></nav>
+<nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://beau-finopsorg.github.io/">FOCUS community</a></li><li><a href="../index.html">Gap analyses</a></li><li><a href="../by-company.html">By company</a></li><li aria-current="page">Magalu Cloud and FOCUS: Conformance Gap Analysis</li></ol></nav>
 <span class="bf-eyebrow">Gap analysis</span>
-<h1 class="bf-doc__title">Magalu Cloud &amp; FOCUS: Data Generator Gap Analysis</h1>
-<dl class="bf-meta"><div><dt>Analysis run</dt><dd>June 25, 2026</dd></div><div><dt>Readiness band</dt><dd><span class="bf-status bf-status--info bf-status--dot">Supported v1.0</span></dd></div><div><dt>Source</dt><dd><a href="https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/magalu-FOCUS-Gap-Analysis.md">Markdown on GitHub</a></dd></div></dl>
+<h1 class="bf-doc__title">Magalu Cloud and FOCUS: Conformance Gap Analysis</h1>
+<dl class="bf-meta"><div><dt>Analysis run</dt><dd>December 14, 2026</dd></div><div><dt>Readiness band</dt><dd><span class="bf-status bf-status--info bf-status--dot">Supported v1.0</span></dd></div><div><dt>Source</dt><dd><a href="https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/magalu-FOCUS-Gap-Analysis.md">Markdown on GitHub</a></dd></div></dl>
 </header>
 <article class="bf-prose">
-<blockquote>
-<p><strong>Update, December 13, 2026.</strong> focus.finops.org now lists Magalu Cloud as a FOCUS data generator supporting FOCUS 1.0 (generally available). This report predates that listing, so its column findings may be out of date. The scorecard shows Magalu Cloud as Supported.</p>
-<p><strong>About this report.</strong> This is an unofficial community reading of public documentation on the &ldquo;Analysis run&rdquo; date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
+<div class="bf-callout bf-callout--note"><div class="bf-callout__body"><p><strong>About this report.</strong> This is an unofficial community reading of public documentation on the &ldquo;Analysis run&rdquo; date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
 Ratings use this scale: Aligned, Partially aligned, Not yet aligned (per public docs).
 It is not an official FOCUS, FinOps Foundation, or Linux Foundation publication.
-To correct it, open an issue or pull request in this repository with public evidence. See <a href="../DISCLAIMER.html">DISCLAIMER.md</a>.</p>
-</blockquote>
-<p><strong>Company:</strong> Magalu Cloud (magalu)<br>
-<strong>Prepared:</strong> June 25, 2026<br>
-<strong>Source:</strong> Magalu Cloud billing portal; Magalu Cloud API<br>
-<strong>Baseline:</strong> FOCUS v1.2 | <strong>Build target:</strong> FOCUS v1.4<br>
-<strong>Tally:</strong> 28 Present, 11 Deviation, 0 Missing Mandatory, 6 Missing Conditional, 1 Missing Recommended, 11 N/A</p>
+To correct it, open an issue or pull request in this repository with public evidence. See <a href="../DISCLAIMER.html">DISCLAIMER.md</a>.</p></div></div>
+<p><strong>Provider:</strong> Magalu Cloud (Magazine Luiza group)
+<strong>Product in scope:</strong> Magalu Cloud FOCUS cost and usage data (Consumption API <code>GET /consumption/usage</code> and the CSV download on the console&rsquo;s Invoices screen)
+<strong>Prepared:</strong> 2026-12-14
+<strong>Source analyzed:</strong> Magalu Cloud documentation, &ldquo;FinOps FOCUS,&rdquo; &ldquo;Glossário FOCUS&rdquo; (field-level availability table), &ldquo;API de Custo e Uso&rdquo; (with a full sample record), and the Consumption API (v1) reference
+<strong>FOCUS baseline:</strong> v1.0 (the version Magalu Cloud ships), with the distance to v1.2 (current certification baseline) assessed separately
+<strong>Status:</strong> Magalu Cloud is a Supported FOCUS data generator per the focus.finops.org provider directory (FOCUS v1.0, Generally Available). This analysis assesses the completeness of that v1.0 export. Supported is distinct from FinOps Certified FOCUS Conformant, which is earned after submitting a Conformance Gap Report.</p>
 <hr>
-<h2 id="executive-summary">Executive Summary</h2>
-<p>Magalu Cloud is a Brazilian cloud provider (Magazine Luiza Group) offering IaaS compute (virtual machines, bare metal), object storage, block storage, databases, Kubernetes, networking, and CDN services billed by the hour or GB-Month. Billing is in Brazilian Reais (BRL). Magalu Cloud operates from Brazilian data centers (São Paulo, BR-SE region). Projects provide a sub-account grouping. Public on-demand pricing covers all products. Magalu Cloud does not have a CommitmentDiscount construct. All 21 Mandatory columns have source data. Eleven columns are N/A: no CommitmentDiscount, no CapacityReservation, and no billing-layer tag exposure. The 11 Deviations cover PricingUnit normalization, BRL billing currency handling, and enum derivation.</p>
-<p><strong>Recommendation:</strong> Implement one FOCUS row per Magalu Cloud resource × billing period. ResourceId = instance ID. SubAccountId = Project ID. RegionId = &ldquo;br-se1&rdquo; (São Paulo). BillingCurrency = &ldquo;BRL&rdquo;. PricingUnit = &ldquo;Instance-Hours&rdquo; for compute; &ldquo;GB&rdquo; for storage.</p>
+<h2 id="executive-summary">Executive summary</h2>
+<p>Magalu Cloud now ships a native FOCUS v1.0 dataset, which changes the picture from the previous report: there is no longer a native-to-FOCUS transform to build. The Consumption API returns daily records with FOCUS column IDs, and all 21 v1.0 Mandatory columns are present, including the full cost family (<code>ListCost</code>, <code>ContractedCost</code>, <code>BilledCost</code>, <code>EffectiveCost</code>). Records carry <code>SkuId</code>, <code>ResourceId</code>, <code>ListUnitPrice</code>, consumed and pricing quantities, and a valid <code>ChargeFrequency</code>.</p>
+<p>The gaps are in value correctness and allocation, not in column presence. The published sample emits invalid enum values (<code>ChargeClass: "Standard"</code>, <code>PricingCategory: "On-Demand"</code>), local-time timestamps with a <code>-03:00</code> offset instead of UTC, a zero-length charge period, an empty-string <code>ChargeDescription</code>, and a region code in <code>RegionName</code> with <code>RegionId</code> null. Allocation is the weakest area: <code>Tags</code>, <code>SubAccountId</code>, <code>SubAccountName</code>, <code>ResourceName</code>, and <code>ResourceType</code> are all documented as &ldquo;coming soon&rdquo; and return null, even though Magalu Cloud has tags (for virtual machines) and parent and sub-account billing groups. Credits are applied at the invoice, and the documented <code>ChargeCategory</code> set does not include <code>Credit</code>.</p>
+<p><strong>Stat strip:</strong> 43 FOCUS columns (v1.0, as shipped). 31 present (18 clean, 13 carrying a deviation to fix). 0 of 21 Mandatory columns missing. 7 Conditional columns missing (allocation, region ID, and SKU price ID). 14 columns added by v1.1 and v1.2: 4 to add, 2 to evaluate, 8 N/A.</p>
+<p><strong>Recommendation:</strong> Fix the enum and timestamp deviations, ship the &ldquo;coming soon&rdquo; allocation columns (<code>Tags</code>, <code>SubAccountId</code>, <code>SubAccountName</code>, <code>ResourceName</code>, <code>ResourceType</code>) and <code>SkuPriceId</code>, and emit invoice-level credits as <code>Credit</code> rows. That yields a clean v1.0 dataset; the step to v1.2 after that is small.</p>
+<h3 id="readiness-rag">Readiness (RAG)</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Rating</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>Granularity</td>
+<td>Strong</td>
+</tr>
+<tr>
+<td>Allocation</td>
+<td>Gap</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>FOCUS shape</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td><strong>Overall band</strong></td>
+<td><strong>Structured</strong></td>
+</tr>
+</tbody>
+</table>
 <hr>
-<h2 id="part-1-the-conformance-gap">Part 1: The Conformance Gap</h2>
-<h3 id="11-the-data-source">1.1 The Data Source</h3>
-<p><strong>Magalu Cloud Billing API and Portal</strong>: Magalu Cloud billing managed through customer portal and API. Key fields: resource ID, resource type, region, project ID, hours, unit price (BRL), total (BRL), billing period.</p>
-<p>Key characteristics:
-- <strong>Virtual machines:</strong> General purpose and GPU-enabled instances billed per hour in BRL.
-- <strong>Bare metal:</strong> Dedicated physical servers.
-- <strong>Object storage:</strong> S3-compatible object storage billed per GB-Month and per request.
-- <strong>Block storage:</strong> Persistent block volumes billed per GB-Month.
-- <strong>Managed databases:</strong> PostgreSQL and other managed database services.
-- <strong>Kubernetes:</strong> MKE (Magalu Kubernetes Engine) managed Kubernetes.
-- <strong>Networking:</strong> Load balancers, VPC, and CDN.
-- <strong>BRL billing:</strong> All Magalu Cloud billing is in Brazilian Reais. BillingCurrency = &ldquo;BRL&rdquo;.
-- <strong>Brazilian data centers:</strong> Magalu Cloud operates from São Paulo and other Brazilian regions. RegionId from Magalu region codes.
-- <strong>Projects:</strong> Magalu Cloud Projects organize resources within an account. Project ID → SubAccountId.
-- <strong>Public pricing:</strong> Magalu Cloud publishes per-unit pricing in BRL. ListUnitPrice derivable.
-- <strong>No CommitmentDiscount:</strong> Magalu Cloud does not offer reserved instances or savings plans.
-- <strong>Brazilian tax considerations:</strong> Brazilian invoices may include ICMS and ISS tax components. These generate separate ChargeCategory = &ldquo;Tax&rdquo; rows.</p>
-<h3 id="12-how-conformance-is-judged">1.2 How Conformance Is Judged</h3>
-<p>FOCUS conformance is column-driven. Magalu Cloud has no CommitmentDiscount constructs. Brazilian tax rows (ICMS, ISS) are separate FOCUS rows with ChargeCategory = &ldquo;Tax&rdquo;.</p>
-<h3 id="13-column-by-column-status-all-57-focus-v12-columns">1.3 Column-by-Column Status: All 57 FOCUS v1.2 Columns</h3>
+<h2 id="part-1-the-conformance-gap">Part 1: The conformance gap</h2>
+<p>Magalu Cloud already emits a FOCUS-shaped dataset. This section walks what it exposes, how conformance is judged, and where the export sits column by column.</p>
+<h3 id="11-the-data-source">1.1 The data source</h3>
+<p>Magalu Cloud publishes cost and usage data &ldquo;in FOCUS v1.0 format&rdquo; through two channels: the Consumption API and a CSV download from the Invoices screen in the console. The API is <code>GET https://api.magalu.cloud/consumption/usage</code>, authenticated with an API key scoped to the <code>tally-consumption-api</code> application, filtered by <code>start_date</code> and <code>end_date</code> (the older <code>accrual_period</code> parameter is deprecated), and paginated up to 1,000 records per page. An <code>include_sub_accounts</code> flag returns the consolidated consumption of all sub-accounts when the caller is the parent account of a billing group.</p>
+<p>Characteristics relevant to FOCUS:</p>
+<ul>
+<li><strong>FOCUS-native field names:</strong> Records use FOCUS column IDs directly. No renaming transform is needed.</li>
+<li><strong>Granularity and freshness:</strong> The documentation says the API returns data aggregated by day. D-1 is the last complete day; the current day can appear with partial data. There is no fixed refresh time. The API reference sample shows a one-hour charge period, and the glossary calls <code>ChargePeriodStart</code> the time axis for hourly charts, so hourly records may also occur.</li>
+<li><strong>Currency:</strong> BRL only (<code>BillingCurrency: "BRL"</code>). Pricing and billing currency are the same.</li>
+<li><strong>Billing model:</strong> Pay-as-you-go with a monthly cycle. Taxes appear as their own <code>ChargeCategory</code> (the glossary lists usage, tax, and correction rows).</li>
+<li><strong>Discounts and credits:</strong> Magalu Cloud has contractual discounts and account credits (promotional, onboarding, and contract-negotiated). Credits are deducted automatically from the invoice before payment. The documentation says a full-month query shows the billing composition &ldquo;including applicable credits and discounts,&rdquo; but the glossary&rsquo;s <code>ChargeCategory</code> description does not list credits.</li>
+<li><strong>Tags and sub-accounts:</strong> Tags (key and value) exist but currently apply only to virtual machines. Billing groups have parent and sub-accounts. Both are documented as &ldquo;coming soon&rdquo; in the FOCUS data.</li>
+<li><strong>Extra columns:</strong> The export also emits <code>ServiceProviderName</code> and <code>HostProviderName</code>, which are not v1.0 columns.</li>
+</ul>
+<p>Sample record (from the &ldquo;API de Custo e Uso&rdquo; page), abridged:</p>
+<pre><code class="language-json">{
+  &quot;SkuId&quot;: &quot;BRSE10500102MD&quot;, &quot;SkuPriceId&quot;: null,
+  &quot;ConsumedQuantity&quot;: &quot;1.000000000000000&quot;, &quot;ConsumedUnit&quot;: &quot;InstanceSeconds&quot;,
+  &quot;ListUnitPrice&quot;: &quot;0.000068489346&quot;, &quot;PricingQuantity&quot;: &quot;1.000000000000000&quot;,
+  &quot;PricingUnit&quot;: &quot;InstanceSeconds&quot;, &quot;ListCost&quot;: &quot;0.000068489346000&quot;,
+  &quot;BilledCost&quot;: &quot;0.000068489346000&quot;, &quot;EffectiveCost&quot;: &quot;0.000068489346000&quot;,
+  &quot;ContractedCost&quot;: &quot;0.000068489346000&quot;, &quot;ContractedUnitPrice&quot;: null,
+  &quot;BillingCurrency&quot;: &quot;BRL&quot;,
+  &quot;BillingPeriodStart&quot;: &quot;2026-07-31T00:00:00-03:00&quot;, &quot;BillingPeriodEnd&quot;: &quot;2026-08-31T00:00:00-03:00&quot;,
+  &quot;ChargePeriodStart&quot;: &quot;2026-08-21T00:00:00-03:00&quot;, &quot;ChargePeriodEnd&quot;: &quot;2026-08-21T00:00:00-03:00&quot;,
+  &quot;ChargeCategory&quot;: &quot;Usage&quot;, &quot;ChargeClass&quot;: &quot;Standard&quot;, &quot;ChargeFrequency&quot;: &quot;Usage-Based&quot;,
+  &quot;ChargeDescription&quot;: &quot;&quot;, &quot;PricingCategory&quot;: &quot;On-Demand&quot;,
+  &quot;ServiceCategory&quot;: &quot;Compute&quot;, &quot;ServiceName&quot;: &quot;Containers&quot;,
+  &quot;ProviderName&quot;: &quot;Magalu Cloud&quot;, &quot;PublisherName&quot;: &quot;Magalu Cloud LTDA&quot;,
+  &quot;InvoiceIssuerName&quot;: &quot;Magalu Cloud LTDA&quot;,
+  &quot;RegionName&quot;: &quot;br-se1&quot;, &quot;RegionId&quot;: null, &quot;AvailabilityZone&quot;: &quot;br-se1&quot;,
+  &quot;BillingAccountName&quot;: null, &quot;ResourceName&quot;: null, &quot;ResourceType&quot;: null,
+  &quot;SubAccountId&quot;: null, &quot;SubAccountName&quot;: null, &quot;Tags&quot;: null
+}
+</code></pre>
+<h3 id="12-how-conformance-is-judged">1.2 How conformance is judged</h3>
+<p>FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the provider&rsquo;s business model triggers the condition), Recommended, or Optional. Conformance is judged column by column against the FOCUS Requirements Model. A dataset is conformant when every Mandatory column is present and correctly typed, every applicable Conditional column is populated, and values honor FOCUS allowed-value sets and formats.</p>
+<p>The bundled skill reference is anchored to v1.2, so the v1.0 feature levels in this report were pulled live from each of the 43 v1.0 column pages on focus.finops.org on 2026-12-14 (21 Mandatory, 20 Conditional, 2 Recommended). The v1.2 levels used in Part 2 match the bundled reference and were spot-checked live (<code>ServiceSubcategory</code> Recommended; <code>BillingAccountType</code>, <code>PricingCurrency</code>, <code>SkuMeter</code>, and <code>SkuPriceDetails</code> Conditional). The live specification now lists v1.5 as its newest release; the certification baseline remains v1.2.</p>
+<h3 id="13-column-by-column-status">1.3 Column-by-column status</h3>
+<p>Legend: Present; Present, deviation to fix; Missing: Mandatory; Missing: Recommended; Missing: Conditional; N/A: null valid.</p>
 <table>
 <thead>
 <tr>
 <th>FOCUS Column</th>
-<th>Level (v1.2)</th>
-<th>Magalu Cloud source</th>
+<th>Level (v1.0)</th>
+<th>In the source?</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>AvailabilityZone</td>
+<td>R</td>
+<td><code>AvailabilityZone</code> (<code>br-se1</code>, the region code)</td>
+<td>Present, deviation to fix</td>
+</tr>
+<tr>
 <td>BilledCost</td>
-<td>Mandatory</td>
-<td>Invoice amount per resource per billing period in BRL</td>
+<td>M</td>
+<td><code>BilledCost</code></td>
 <td>Present</td>
-</tr>
-<tr>
-<td>EffectiveCost</td>
-<td>Mandatory</td>
-<td>= BilledCost</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>ListCost</td>
-<td>Mandatory</td>
-<td>On-demand rate in BRL × quantity from Magalu pricing page</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>ContractedCost</td>
-<td>Mandatory</td>
-<td>= ListCost for direct customers; enterprise rates require supplementary data</td>
-<td>Deviation</td>
 </tr>
 <tr>
 <td>BillingAccountId</td>
-<td>Mandatory</td>
-<td>Magalu Cloud account ID</td>
+<td>M</td>
+<td><code>BillingAccountId</code></td>
 <td>Present</td>
 </tr>
 <tr>
 <td>BillingAccountName</td>
-<td>Mandatory</td>
-<td>Customer organization name</td>
+<td>M</td>
+<td><code>BillingAccountName</code> (null in sample)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>BillingCurrency</td>
-<td>Mandatory</td>
-<td>&ldquo;BRL&rdquo;</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>BillingPeriodStart</td>
-<td>Mandatory</td>
-<td>First day of billing month</td>
+<td>M</td>
+<td><code>BillingCurrency</code> (BRL)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>BillingPeriodEnd</td>
-<td>Mandatory</td>
-<td>Last day of billing month</td>
-<td>Present</td>
+<td>M</td>
+<td><code>BillingPeriodEnd</code> (<code>-03:00</code> offset)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
-<td>ChargePeriodStart</td>
-<td>Mandatory</td>
-<td>Resource start time</td>
+<td>BillingPeriodStart</td>
+<td>M</td>
+<td><code>BillingPeriodStart</code> (<code>-03:00</code> offset)</td>
+<td>Present, deviation to fix</td>
+</tr>
+<tr>
+<td>ChargeCategory</td>
+<td>M</td>
+<td><code>ChargeCategory</code> (usage, tax, correction; no <code>Credit</code>)</td>
+<td>Present, deviation to fix</td>
+</tr>
+<tr>
+<td>ChargeClass</td>
+<td>M</td>
+<td><code>ChargeClass</code> (<code>Standard</code>)</td>
+<td>Present, deviation to fix</td>
+</tr>
+<tr>
+<td>ChargeDescription</td>
+<td>M</td>
+<td><code>ChargeDescription</code> (empty string)</td>
+<td>Present, deviation to fix</td>
+</tr>
+<tr>
+<td>ChargeFrequency</td>
+<td>R</td>
+<td><code>ChargeFrequency</code> (<code>Usage-Based</code>)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>ChargePeriodEnd</td>
-<td>Mandatory</td>
-<td>Resource stop time or period end</td>
-<td>Present</td>
+<td>M</td>
+<td><code>ChargePeriodEnd</code> (equals start; <code>-03:00</code> offset)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
-<td>ChargeDescription</td>
-<td>Mandatory</td>
-<td>Derive: instance type + resource name (e.g., &ldquo;Magalu Cloud VM Standard 4 vCPU · my-vm&rdquo;)</td>
-<td>Deviation</td>
+<td>ChargePeriodStart</td>
+<td>M</td>
+<td><code>ChargePeriodStart</code> (<code>-03:00</code> offset)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
-<td>ChargeCategory</td>
-<td>Mandatory</td>
-<td>Derive: &ldquo;Usage&rdquo; for compute/storage/network; &ldquo;Tax&rdquo; for ICMS/ISS tax rows</td>
-<td>Deviation</td>
+<td>CommitmentDiscountCategory</td>
+<td>C</td>
+<td>null (&ldquo;not applicable at the moment&rdquo;)</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
-<td>ChargeClass</td>
-<td>Mandatory (nullable)</td>
-<td>null except for corrections</td>
-<td>Present</td>
+<td>CommitmentDiscountId</td>
+<td>C</td>
+<td>null</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
-<td>InvoiceIssuerName</td>
-<td>Mandatory</td>
-<td>&ldquo;Magazine Luiza S.A.&rdquo; or &ldquo;Magalu Cloud Tecnologia&rdquo;</td>
-<td>Present</td>
+<td>CommitmentDiscountName</td>
+<td>C</td>
+<td>null</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
-<td>ProviderName</td>
-<td>Mandatory (dep. v1.3)</td>
-<td>&ldquo;Magalu Cloud&rdquo;</td>
-<td>Present</td>
+<td>CommitmentDiscountStatus</td>
+<td>C</td>
+<td>null</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
-<td>PublisherName</td>
-<td>Mandatory (dep. v1.3)</td>
-<td>&ldquo;Magalu Cloud&rdquo;</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>ServiceName</td>
-<td>Mandatory</td>
-<td>&ldquo;Magalu Cloud Virtual Machines&rdquo;, &ldquo;Magalu Cloud Object Storage&rdquo;, &ldquo;Magalu Cloud Block Storage&rdquo;, &ldquo;Magalu Cloud Managed Database&rdquo;</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>ServiceCategory</td>
-<td>Mandatory</td>
-<td>Derive: &ldquo;Compute&rdquo; for VMs; &ldquo;Storage&rdquo; for object/block storage; &ldquo;Databases&rdquo; for managed DBs; &ldquo;Networking&rdquo; for LB/CDN</td>
-<td>Deviation</td>
-</tr>
-<tr>
-<td>PricingQuantity</td>
-<td>Mandatory</td>
-<td>Hours for compute; GB for storage; GB for egress</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>PricingUnit</td>
-<td>Mandatory</td>
-<td>&ldquo;Instance-Hours&rdquo; for VMs; &ldquo;GB&rdquo; for storage and egress; &ldquo;GB-Month&rdquo; for block storage</td>
-<td>Deviation</td>
+<td>CommitmentDiscountType</td>
+<td>C</td>
+<td>null</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>ConsumedQuantity</td>
-<td>Conditional</td>
-<td>= PricingQuantity</td>
+<td>C</td>
+<td><code>ConsumedQuantity</code></td>
 <td>Present</td>
 </tr>
 <tr>
 <td>ConsumedUnit</td>
-<td>Conditional</td>
-<td>= PricingUnit</td>
-<td>Present</td>
+<td>C</td>
+<td><code>ConsumedUnit</code> (<code>InstanceSeconds</code>)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
-<td>ListUnitPrice</td>
-<td>Conditional</td>
-<td>On-demand rate in BRL from Magalu pricing page</td>
+<td>ContractedCost</td>
+<td>M</td>
+<td><code>ContractedCost</code></td>
 <td>Present</td>
 </tr>
 <tr>
 <td>ContractedUnitPrice</td>
-<td>Conditional</td>
-<td>= ListUnitPrice for direct customers; enterprise rates require supplementary data</td>
-<td>Deviation</td>
+<td>C</td>
+<td><code>ContractedUnitPrice</code> (null in sample)</td>
+<td>Present, deviation to fix</td>
+</tr>
+<tr>
+<td>EffectiveCost</td>
+<td>M</td>
+<td><code>EffectiveCost</code></td>
+<td>Present</td>
+</tr>
+<tr>
+<td>InvoiceIssuerName</td>
+<td>M</td>
+<td><code>InvoiceIssuerName</code> (<code>Magalu Cloud LTDA</code>)</td>
+<td>Present</td>
+</tr>
+<tr>
+<td>ListCost</td>
+<td>M</td>
+<td><code>ListCost</code></td>
+<td>Present</td>
+</tr>
+<tr>
+<td>ListUnitPrice</td>
+<td>C</td>
+<td><code>ListUnitPrice</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>PricingCategory</td>
-<td>Conditional</td>
-<td>&ldquo;Standard&rdquo; (no commitment pricing)</td>
-<td>Deviation</td>
+<td>C</td>
+<td><code>PricingCategory</code> (<code>On-Demand</code>)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
-<td>ChargeFrequency</td>
-<td>Conditional</td>
-<td>&ldquo;Usage-Based&rdquo; for hourly compute; &ldquo;Recurring&rdquo; for monthly storage</td>
-<td>Deviation</td>
-</tr>
-<tr>
-<td>BillingAccountType</td>
-<td>Conditional</td>
-<td>&ldquo;Enterprise&rdquo; or &ldquo;Direct&rdquo;</td>
+<td>PricingQuantity</td>
+<td>M</td>
+<td><code>PricingQuantity</code></td>
 <td>Present</td>
 </tr>
 <tr>
-<td>SubAccountId</td>
-<td>Conditional</td>
-<td>Magalu Cloud Project ID</td>
+<td>PricingUnit</td>
+<td>M</td>
+<td><code>PricingUnit</code> (<code>InstanceSeconds</code>)</td>
+<td>Present, deviation to fix</td>
+</tr>
+<tr>
+<td>ProviderName</td>
+<td>M</td>
+<td><code>ProviderName</code> (<code>Magalu Cloud</code>)</td>
 <td>Present</td>
 </tr>
 <tr>
-<td>SubAccountName</td>
-<td>Conditional</td>
-<td>Project name</td>
+<td>PublisherName</td>
+<td>M</td>
+<td><code>PublisherName</code> (<code>Magalu Cloud LTDA</code>)</td>
 <td>Present</td>
 </tr>
 <tr>
-<td>SubAccountType</td>
-<td>Conditional</td>
-<td>&ldquo;Project&rdquo;</td>
-<td>Present</td>
+<td>RegionId</td>
+<td>C</td>
+<td>null (&ldquo;not applicable at the moment&rdquo;)</td>
+<td>Missing: Conditional</td>
+</tr>
+<tr>
+<td>RegionName</td>
+<td>C</td>
+<td><code>RegionName</code> (<code>br-se1</code>, a region code)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
 <td>ResourceId</td>
-<td>Conditional</td>
-<td>Magalu Cloud resource ID (VM ID, volume ID, bucket name)</td>
+<td>C</td>
+<td><code>ResourceId</code></td>
 <td>Present</td>
 </tr>
 <tr>
 <td>ResourceName</td>
-<td>Conditional</td>
-<td>Resource name as set in portal</td>
-<td>Present</td>
+<td>C</td>
+<td>null (&ldquo;coming soon&rdquo;)</td>
+<td>Missing: Conditional</td>
 </tr>
 <tr>
 <td>ResourceType</td>
-<td>Conditional</td>
-<td>VM configuration, &ldquo;Object Storage Bucket&rdquo;, &ldquo;Block Storage Volume&rdquo;, &ldquo;Managed PostgreSQL&rdquo;</td>
+<td>C</td>
+<td>null (&ldquo;coming soon&rdquo;)</td>
+<td>Missing: Conditional</td>
+</tr>
+<tr>
+<td>ServiceCategory</td>
+<td>M</td>
+<td><code>ServiceCategory</code> (<code>Compute</code>)</td>
+<td>Present</td>
+</tr>
+<tr>
+<td>ServiceName</td>
+<td>M</td>
+<td><code>ServiceName</code> (<code>Containers</code>)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>SkuId</td>
-<td>Conditional</td>
-<td>Magalu Cloud product code</td>
+<td>C</td>
+<td><code>SkuId</code></td>
 <td>Present</td>
-</tr>
-<tr>
-<td>Tags</td>
-<td>Conditional</td>
-<td>N/A: Magalu Cloud billing does not expose resource tags at the billing layer</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>PricingCurrency</td>
-<td>Conditional</td>
-<td>&ldquo;BRL&rdquo;</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>PricingCurrencyListUnitPrice</td>
-<td>Conditional</td>
-<td>= ListUnitPrice in BRL</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>PricingCurrencyContractedUnitPrice</td>
-<td>Conditional</td>
-<td>= ContractedUnitPrice; Deviation for enterprise</td>
-<td>Deviation</td>
-</tr>
-<tr>
-<td>PricingCurrencyEffectiveCost</td>
-<td>Conditional</td>
-<td>= EffectiveCost in BRL</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>SkuMeter</td>
-<td>Conditional</td>
-<td>Product label (e.g., &ldquo;Standard VM Instance-Hours&rdquo;, &ldquo;Object Storage GB&rdquo;)</td>
-<td>Deviation</td>
 </tr>
 <tr>
 <td>SkuPriceId</td>
-<td>Conditional</td>
-<td>Not in billing API</td>
+<td>C</td>
+<td>null (&ldquo;coming soon&rdquo;)</td>
 <td>Missing: Conditional</td>
 </tr>
 <tr>
-<td>SkuPriceDetails</td>
-<td>Conditional</td>
-<td>Not applicable</td>
+<td>SubAccountId</td>
+<td>C</td>
+<td>null (&ldquo;coming soon&rdquo;)</td>
 <td>Missing: Conditional</td>
 </tr>
 <tr>
-<td>RegionId</td>
-<td>Conditional</td>
-<td>Magalu Cloud region code (e.g., &ldquo;br-se1&rdquo; for São Paulo)</td>
-<td>Present</td>
+<td>SubAccountName</td>
+<td>C</td>
+<td>null (&ldquo;coming soon&rdquo;)</td>
+<td>Missing: Conditional</td>
 </tr>
 <tr>
-<td>RegionName</td>
-<td>Conditional</td>
-<td>Region name (e.g., &ldquo;Brazil - São Paulo&rdquo;)</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>CommitmentDiscountId</td>
-<td>Conditional</td>
-<td>N/A: no CommitmentDiscount construct</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>CommitmentDiscountName</td>
-<td>Conditional</td>
-<td>N/A</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>CommitmentDiscountType</td>
-<td>Conditional</td>
-<td>N/A</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>CommitmentDiscountCategory</td>
-<td>Conditional</td>
-<td>N/A</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>CommitmentDiscountStatus</td>
-<td>Conditional</td>
-<td>N/A</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>CommitmentDiscountQuantity</td>
-<td>Conditional</td>
-<td>N/A</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>CommitmentDiscountUnit</td>
-<td>Conditional</td>
-<td>N/A</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>CapacityReservationId</td>
-<td>Conditional</td>
-<td>N/A</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>CapacityReservationStatus</td>
-<td>Conditional</td>
-<td>N/A</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>InvoiceId</td>
-<td>Recommended</td>
-<td>Invoice number (nota fiscal number) from Magalu billing portal</td>
-<td>Present</td>
-</tr>
-<tr>
-<td>ServiceSubcategory</td>
-<td>Recommended</td>
-<td>&ldquo;Virtual Machines&rdquo;, &ldquo;Object Storage&rdquo;, &ldquo;Block Storage&rdquo;, &ldquo;Managed Databases&rdquo;, &ldquo;Kubernetes&rdquo;</td>
-<td>Missing: Recommended</td>
-</tr>
-<tr>
-<td>AvailabilityZone</td>
-<td>Recommended</td>
-<td>N/A: Magalu Cloud locations are single-zone</td>
-<td>N/A</td>
+<td>Tags</td>
+<td>C</td>
+<td>null (&ldquo;coming soon&rdquo;)</td>
+<td>Missing: Conditional</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Tally:</strong> 28 Present, 11 Deviation, 0 Missing Mandatory, 6 Missing Conditional, 1 Missing Recommended, 11 N/A</p>
-<h3 id="14-what-is-solved-and-what-remains">1.4 What Is Solved, and What Remains</h3>
-<p><strong>Solved:</strong> Resource IDs, project hierarchy, Brazilian region, BRL pricing, invoice numbers. All 21 Mandatory columns have source data.</p>
-<p><strong>Remaining:</strong> Enterprise ContractedCost requires supplementary data. SkuPriceId absent. Brazilian tax rows require ChargeCategory = &ldquo;Tax&rdquo; handling.</p>
-<h3 id="15-deviations-to-fix">1.5 Deviations to Fix</h3>
-<p><strong>PricingUnit:</strong> &ldquo;Instance-Hours&rdquo; for VMs; &ldquo;GB&rdquo; for object storage and egress; &ldquo;GB-Month&rdquo; for block storage.</p>
-<p><strong>ChargeCategory:</strong> &ldquo;Usage&rdquo; for compute/storage/network; &ldquo;Tax&rdquo; for ICMS and ISS tax line items on Brazilian invoices (nota fiscal).</p>
-<p><strong>BillingCurrency:</strong> BRL. Ensure all cost fields use BRL values. No FX conversion at the FOCUS level; report in the billing currency.</p>
+<p><strong>Reading the tally:</strong> Of 43 v1.0 columns, 31 are Present (13 of them carrying a deviation), 0 Mandatory are missing, 0 Recommended are missing, 7 Conditional are missing where the model triggers them (region ID, resource name and type, SKU price ID, sub-account, and tags), and 5 Conditional are legitimately N/A (the commitment-discount family, since Magalu Cloud sells no commitment-based discounts today).</p>
+<h3 id="14-what-is-solved-and-what-remains">1.4 What is solved, and what remains</h3>
+<p><strong>Solved:</strong> Every v1.0 Mandatory column is in the export, and the cost family is emitted as four columns with distinct definitions: <code>ListCost</code> at list price, <code>ContractedCost</code> reflecting contractual conditions, <code>BilledCost</code> as the invoiced amount, and <code>EffectiveCost</code> equal to <code>BilledCost</code> for on-demand items. SKU, resource, service, and quantity columns are populated, <code>ListUnitPrice</code> multiplied by <code>PricingQuantity</code> equals <code>ListCost</code> in the sample, and <code>ChargeFrequency</code> uses a valid value. Daily, resource-level records with D-1 freshness are a solid base for most FinOps reporting.</p>
+<p><strong>Substantive gaps:</strong></p>
+<ul>
+<li><strong>Credits are not visible as rows.</strong> Credits are deducted from the invoice before payment, and the documented <code>ChargeCategory</code> values cover usage, tax, and correction only. FOCUS v1.0 requires the sum of <code>BilledCost</code> for a billing period to match the invoice. If credits live only at invoice time, that reconciliation fails for any account with credits. Emitting credits as <code>ChargeCategory: Credit</code> rows (negative <code>BilledCost</code>) closes it.</li>
+<li><strong>Allocation dimensions are absent.</strong> <code>Tags</code>, <code>SubAccountId</code>, <code>SubAccountName</code>, <code>ResourceName</code>, and <code>ResourceType</code> are all &ldquo;coming soon.&rdquo; Tags (for virtual machines) and billing-group sub-accounts both exist in the product, so these Conditional columns are triggered. Until they ship, allocation rests on <code>ResourceId</code> alone. The tags overview already tells customers they can view costs by tag &ldquo;directly in the FOCUS invoice,&rdquo; which conflicts with the glossary and the sample.</li>
+<li><strong><code>SkuPriceId</code> is null.</strong> Magalu Cloud publishes a price list and a pricing API, so v1.0 requires <code>SkuPriceId</code> to be non-null on usage and purchase rows. The glossary lists it as &ldquo;coming soon.&rdquo;</li>
+</ul>
+<p><strong>Trivial or plumbing gaps:</strong> <code>RegionId</code> is a move, not new data: the region code <code>br-se1</code> currently sits in <code>RegionName</code>. <code>ContractedUnitPrice</code> should equal <code>ContractedCost</code> divided by <code>PricingQuantity</code>, which is already computable.</p>
+<h3 id="15-deviations-to-fix">1.5 Deviations to fix</h3>
+<ul>
+<li><code>ChargeClass</code>: The sample emits <code>Standard</code>. FOCUS v1.0 allows only <code>Correction</code>, and the column must be null on regular charges and on corrections within the current billing period.</li>
+<li><code>PricingCategory</code>: The sample emits <code>On-Demand</code>, and the glossary describes <code>OnDemand</code> and <code>Commitment</code>. The allowed values are <code>Standard</code>, <code>Dynamic</code>, <code>Committed</code>, and <code>Other</code>; pay-as-you-go list pricing is <code>Standard</code>.</li>
+<li><code>ChargeCategory</code>: Add <code>Credit</code> for invoice credits. The glossary also describes &ldquo;correction&rdquo; rows under <code>ChargeCategory</code>; a correction is flagged by <code>ChargeClass: Correction</code>, and the category should be the nature of the row (<code>Usage</code>, <code>Adjustment</code>, and so on).</li>
+<li>Date and time columns: <code>BillingPeriodStart</code>, <code>BillingPeriodEnd</code>, <code>ChargePeriodStart</code>, and <code>ChargePeriodEnd</code> use a <code>-03:00</code> offset (the API reference sample uses <code>+00:00</code>). FOCUS v1.0 requires UTC in the form <code>YYYY-MM-DDTHH:mm:ssZ</code>. Convert to UTC with a <code>Z</code> suffix, and confirm the billing period boundaries (the sample runs July 31 to August 31 local time for an August charge) after conversion.</li>
+<li><code>ChargePeriodEnd</code>: The sample shows the same timestamp as <code>ChargePeriodStart</code>. The end is exclusive, so a daily record for August 21 should end at the start of August 22.</li>
+<li><code>ChargeDescription</code>: Emitted as an empty string. FOCUS null handling forbids empty strings in place of values, and the column should not be null. Populate a readable description (for example, the SKU&rsquo;s display name).</li>
+<li><code>RegionName</code> and <code>AvailabilityZone</code>: Both carry <code>br-se1</code>. Move the code to <code>RegionId</code>, give <code>RegionName</code> a readable display name, and emit the actual zone in <code>AvailabilityZone</code> or leave it null when a charge is not zone-specific.</li>
+<li><code>ConsumedUnit</code> and <code>PricingUnit</code>: <code>InstanceSeconds</code> (and <code>instances*seconds</code> in the API reference) does not follow the FOCUS Unit Format. The format <code>&lt;singular-unit&gt;-&lt;plural-time-units&gt;</code> gives <code>Instance-Seconds</code>; use that one form across documentation and data.</li>
+<li><code>ContractedUnitPrice</code>: Null in the sample. Because Magalu Cloud supports negotiated discounts, v1.0 requires it to be non-null on usage and purchase rows, with <code>ContractedUnitPrice</code> times <code>PricingQuantity</code> equal to <code>ContractedCost</code>.</li>
+<li>Extra columns: <code>ServiceProviderName</code> and <code>HostProviderName</code> are not v1.0 columns and must carry the <code>x_</code> prefix in a v1.0 or v1.2 dataset. They become standard columns in v1.3, so the values are useful later.</li>
+<li>Numeric values arrive as JSON strings (for example, <code>"0.000068489346000"</code>). This is harmless in the CSV download, but JSON consumers must cast them; publishing the precision and scale in the data definition would help.</li>
+</ul>
+<p><strong>Already done right:</strong> FOCUS column IDs used natively, the full cost family as distinct columns, ISO 4217 currency, a valid <code>ServiceCategory</code>, a valid <code>ChargeFrequency</code>, <code>SkuId</code> and <code>ResourceId</code> on usage rows, <code>InvoiceIssuerName</code> and <code>PublisherName</code> set to the legal entity, and daily records available D-1.</p>
 <hr>
-<h2 id="part-2-the-path-forward">Part 2: The Path Forward</h2>
-<h3 id="21-which-focus-version-to-target">2.1 Which FOCUS Version to Target</h3>
-<p>Build to FOCUS v1.4 (June 4, 2026); certify at FOCUS v1.2.</p>
-<h3 id="22-what-certification-requires">2.2 What Certification Requires</h3>
-<p>Contact <code>member-cert@finops.org</code> for the RFI. Document BRL billing and Brazilian tax row handling. Confirm ChargeCategory = &ldquo;Tax&rdquo; is the correct mapping for nota fiscal tax components.</p>
-<h3 id="23-phased-roadmap">2.3 Phased Roadmap</h3>
-<p><strong>Phase 0:</strong> Enable Magalu Cloud billing API access. Pull one month of per-resource billing data.</p>
-<p><strong>Phase 1: VM compute.</strong> Map VM rows. Derive ChargeCategory, ServiceCategory, PricingUnit = &ldquo;Instance-Hours&rdquo;, ResourceId, SubAccount = Project, RegionId = &ldquo;br-se1&rdquo;.</p>
-<p><strong>Phase 2: Storage, databases, and networking.</strong> Add object storage, block storage, managed databases, and networking rows.</p>
-<p><strong>Phase 3: Tax rows.</strong> Add ICMS/ISS tax rows with ChargeCategory = &ldquo;Tax&rdquo;.</p>
-<p><strong>Phase 4: Certify.</strong> Add ServiceSubcategory. Drop ProviderName, PublisherName (v1.4). Validate and certify.</p>
+<h2 id="part-2-the-path-forward">Part 2: The path forward</h2>
+<h3 id="21-which-focus-version-to-target">2.1 Which FOCUS version to target</h3>
+<p>Finish v1.0 first, then move to v1.2, the current certification baseline. The step from v1.0 to v1.2 adds 14 columns:</p>
+<ul>
+<li><strong>To add (4):</strong> <code>SkuMeter</code> and <code>SkuPriceDetails</code> (Conditional; triggered because Magalu Cloud publishes price lists), <code>ServiceSubcategory</code> (Recommended), and <code>InvoiceId</code> (Recommended; Magalu Cloud issues monthly invoices).</li>
+<li><strong>To evaluate (2):</strong> <code>BillingAccountType</code> and <code>SubAccountType</code> (Conditional; required only if Magalu Cloud has more than one account type, which billing groups may trigger).</li>
+<li><strong>N/A (8):</strong> <code>CapacityReservationId</code>, <code>CapacityReservationStatus</code>, <code>CommitmentDiscountQuantity</code>, <code>CommitmentDiscountUnit</code> (no reservations or commitments), and <code>PricingCurrency</code>, <code>PricingCurrencyContractedUnitPrice</code>, <code>PricingCurrencyEffectiveCost</code>, <code>PricingCurrencyListUnitPrice</code> (pricing and billing are both BRL).</li>
+</ul>
+<p><code>SkuPriceDetails</code> must be null whenever <code>SkuPriceId</code> is null, so it depends on shipping <code>SkuPriceId</code> first. For v1.3 and later, <code>ServiceProviderName</code> and <code>HostProviderName</code> become Mandatory and the export already carries them; <code>ProviderName</code> and <code>PublisherName</code> are deprecated in v1.3 and removed in v1.4.</p>
+<h3 id="22-what-certification-requires">2.2 What certification requires</h3>
+<p>FOCUS conformance for data generators runs through the FinOps Foundation. Magalu Cloud is already listed as a Supported data generator; the Conformant designation is earned by submitting a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report (this analysis is its seed). The certification badge is anchored to v1.2, so a v1.0 dataset must first move to v1.2. Membership is required for certification; contributing to the spec is open and free. Contact <code>member-cert@finops.org</code> for the RFI. Validate output with the open-source FOCUS Validator against the Requirements Model.</p>
+<h3 id="23-phased-roadmap">2.3 Phased roadmap</h3>
+<p><strong>Phase 0: Validate what exists.</strong> Run a month of Consumption API output and a console CSV through the FOCUS Validator at v1.0. Confirm record granularity (daily or hourly), whether credits and discounts appear as rows in full-month queries, and whether the CSV and API carry the same values.</p>
+<p><strong>Phase 1: Close the substantive gaps.</strong> Emit invoice credits as <code>ChargeCategory: Credit</code> rows so <code>BilledCost</code> reconciles to the invoice. Ship <code>SkuPriceId</code>, <code>Tags</code>, <code>SubAccountId</code>, <code>SubAccountName</code>, <code>ResourceName</code>, and <code>ResourceType</code>.</p>
+<p><strong>Phase 2: Fix the deviations.</strong> Correct <code>ChargeClass</code> (null unless a prior-period correction) and <code>PricingCategory</code> (<code>Standard</code>). Convert all timestamps to UTC with exclusive period ends. Move <code>br-se1</code> into <code>RegionId</code> and add a display <code>RegionName</code>. Populate <code>ChargeDescription</code> and <code>ContractedUnitPrice</code>. Normalize units. Prefix <code>ServiceProviderName</code> and <code>HostProviderName</code> with <code>x_</code> while on v1.0 or v1.2.</p>
+<p><strong>Phase 3: Move to v1.2.</strong> Add <code>SkuMeter</code>, <code>SkuPriceDetails</code>, <code>ServiceSubcategory</code>, and <code>InvoiceId</code>; decide on <code>BillingAccountType</code> and <code>SubAccountType</code>; add the N/A columns as null.</p>
+<p><strong>Phase 4: Mature toward the latest version and certify.</strong> Submit the v1.2 Conformance Gap Report, then track v1.3 and later, where <code>ServiceProviderName</code> and <code>HostProviderName</code> drop their prefix and <code>ProviderName</code> and <code>PublisherName</code> are retired.</p>
+<h3 id="24-focus-use-cases-unlocked">2.4 FOCUS Use Cases unlocked</h3>
+<ul>
+<li><strong>Available today:</strong> spend by service, SKU, region, and resource; daily cost trends and anomaly detection on D-1 data; list versus contracted cost comparison; and tax visibility as separate rows.</li>
+<li><strong>Unlocked by Phase 1:</strong> invoice reconciliation and credit reporting once <code>Credit</code> rows exist; tag-based and sub-account chargeback and showback once <code>Tags</code> and the sub-account columns ship; unit-price tracking once <code>SkuPriceId</code> is populated.</li>
+<li><strong>Unlocked by Phase 2:</strong> corrections reporting for previously invoiced periods once <code>ChargeClass</code> is used correctly; reliable cross-provider time alignment once timestamps are UTC; cross-provider region analysis once <code>RegionId</code> is populated.</li>
+<li><strong>Out of scope for this model:</strong> commitment-discount and capacity-reservation use cases; Magalu Cloud sells neither today, so those column families are correctly N/A.</li>
+</ul>
 <hr>
-<h2 id="part-3-immediate-next-steps">Part 3: Immediate Next Steps</h2>
+<h2 id="part-3-immediate-next-steps">Part 3: Immediate next steps</h2>
 <ol>
-<li>Enable Magalu Cloud billing API access and pull one month of per-resource billing data.</li>
-<li>Implement Phase 1 VM compute transform and run through FOCUS Validator.</li>
-<li>Clarify Brazilian tax row handling (ChargeCategory = &ldquo;Tax&rdquo;) with the FOCUS community.</li>
-<li>Open the RFI with <code>member-cert@finops.org</code>.</li>
+<li>Run a month of Consumption API output through the FOCUS Validator at v1.0 and record what it flags.</li>
+<li>Fix the invalid enum values: <code>ChargeClass</code> (null, or <code>Correction</code>) and <code>PricingCategory</code> (<code>Standard</code>).</li>
+<li>Convert all date and time columns to UTC and make <code>ChargePeriodEnd</code> exclusive.</li>
+<li>Emit invoice credits as <code>ChargeCategory: Credit</code> rows.</li>
+<li>Ship the &ldquo;coming soon&rdquo; columns: <code>Tags</code>, <code>SubAccountId</code>, <code>SubAccountName</code>, <code>ResourceName</code>, <code>ResourceType</code>, and <code>SkuPriceId</code>; move <code>br-se1</code> to <code>RegionId</code>.</li>
+<li>Plan the v1.2 additions and engage <code>member-cert@finops.org</code> on the Conformant RFI when the dataset validates clean.</li>
 </ol>
 <hr>
-<h2 id="confidence-summary">Confidence Summary</h2>
+<h2 id="confidence-summary">Confidence summary</h2>
 <ul>
-<li><strong>High:</strong> Magalu Cloud billing provides resource-level data with project hierarchy and Brazilian region. All 28 Present columns are grounded in billing fields.</li>
-<li><strong>High:</strong> Project ID maps to SubAccountId. BRL currency is straightforward.</li>
-<li><strong>Moderate:</strong> Brazilian tax row handling. ChargeCategory = &ldquo;Tax&rdquo; is the FOCUS mechanism; confirm nota fiscal component mapping.</li>
-<li><strong>Low:</strong> Enterprise ContractedCost. Custom pricing requires supplementary data.</li>
+<li><strong>Data source (high):</strong> Magalu Cloud publishes a field-level availability table and a full sample record, so the column mapping rests on published schema and data rather than inference. Documentation is in Portuguese and was translated for this report.</li>
+<li><strong>Mandatory columns present (high):</strong> All 21 v1.0 Mandatory columns appear in the sample record and the glossary.</li>
+<li><strong>Enum and format deviations (high):</strong> <code>ChargeClass: "Standard"</code>, <code>PricingCategory: "On-Demand"</code>, the <code>-03:00</code> offsets, the zero-length charge period, and the empty <code>ChargeDescription</code> are visible in the published sample. The API reference sample uses <code>+00:00</code> and an hourly period, so the live output may differ from either sample; a Validator run should settle it.</li>
+<li><strong>Credits as a substantive gap (moderate):</strong> Credits are documented as applied at the invoice, and <code>Credit</code> is not among the documented <code>ChargeCategory</code> values. The consumption page says full-month queries include applicable credits and discounts, so credit rows may exist in some form not shown in the sample.</li>
+<li><strong>Allocation columns missing (high):</strong> The glossary marks them &ldquo;coming soon&rdquo; and the sample returns null. The tags overview&rsquo;s statement that tag costs appear in the FOCUS invoice conflicts with this and may reflect a rollout in progress.</li>
+<li><strong><code>BillingAccountName</code> (moderate):</strong> Null in the sample and described as &ldquo;when available.&rdquo; Classified as Present because the column is nullable when no display name is supported; confirm whether accounts carry display names.</li>
+<li><strong>v1.2 distance (moderate):</strong> Column additions are certain; whether <code>BillingAccountType</code> and <code>SubAccountType</code> are triggered depends on account-type details not in the public docs.</li>
+<li><strong>Feature levels (high):</strong> v1.0 levels were read from all 43 v1.0 column pages on focus.finops.org on 2026-12-14; v1.2 levels come from the bundled reference and were spot-checked live the same day. The directory listing (v1.0, Generally Available) was confirmed through the FOCUS provider record.</li>
 </ul>
 <hr>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Magalu Cloud Documentation: <a href="https://docs.magalu.cloud">docs.magalu.cloud</a></li>
-<li>Magalu Cloud Pricing: <a href="https://magalu.cloud/precos">magalu.cloud/precos</a></li>
-<li>FOCUS Specification v1.2: <a href="https://focus.finops.org/focus-specification/v1-2/">focus.finops.org</a></li>
-<li>FinOps Certified FOCUS v1.2 Conformant: <a href="https://www.finops.org/certification-for-organizations/finops-certified-focus-conformant/">finops.org/certification</a></li>
+<li>Magalu Cloud, &ldquo;FinOps FOCUS&rdquo;: https://docs.magalu.cloud/docs/finops/bss/billing-info/focus-invoice</li>
+<li>Magalu Cloud, &ldquo;Glossário FOCUS&rdquo;: https://docs.magalu.cloud/docs/finops/bss/billing-info/glossary-focus</li>
+<li>Magalu Cloud, &ldquo;API de Custo e Uso&rdquo;: https://docs.magalu.cloud/docs/finops/bss/billing-info/consumption-api</li>
+<li>Magalu Cloud, Consumption API (v1) reference: https://docs.magalu.cloud/docs/devops-tools/apis/consumption</li>
+<li>Magalu Cloud, &ldquo;Créditos&rdquo;: https://docs.magalu.cloud/docs/finops/bss/benefits/credits</li>
+<li>Magalu Cloud, &ldquo;Visão Geral de Tags&rdquo;: https://docs.magalu.cloud/docs/finops/bss/tags/tags-overview</li>
+<li>Magalu Cloud, FinOps overview: https://docs.magalu.cloud/docs/finops/bss/overview</li>
+<li>FOCUS provider directory: https://focus.finops.org/docs/implementation/get-started/get-started-with-focus-datasets/</li>
+<li>FOCUS Specification v1.0: https://focus.finops.org/docs/specification/v1-0/</li>
+<li>FOCUS Specification v1.2: https://focus.finops.org/docs/specification/v1-2/</li>
+<li>FOCUS Validator and Requirements Model: https://focus.finops.org/</li>
 </ul>
 <hr>
 <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community report based on public documentation. It is not a FOCUS or FinOps Foundation deliverable.</p>
@@ -495,7 +509,7 @@ To correct it, open an issue or pull request in this repository with public evid
 </article>
 <nav class="bf-pager" aria-label="Previous and next report"><a class="bf-pager__prev" href="Linode-FOCUS-Gap-Analysis.html"><small>Previous</small><b>Linode (Akamai)</b></a><a class="bf-pager__next" href="Microsoft365-FOCUS-Gap-Analysis.html"><small>Next</small><b>Microsoft 365</b></a></nav>
 </main>
-<nav class="bf-toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#executive-summary">Executive Summary</a></li><li><a href="#part-1-the-conformance-gap">Part 1: The Conformance Gap</a><ol><li><a href="#11-the-data-source">1.1 The Data Source</a></li><li><a href="#12-how-conformance-is-judged">1.2 How Conformance Is Judged</a></li><li><a href="#13-column-by-column-status-all-57-focus-v12-columns">1.3 Column-by-Column Status: All 57 FOCUS v1.2 Columns</a></li><li><a href="#14-what-is-solved-and-what-remains">1.4 What Is Solved, and What Remains</a></li><li><a href="#15-deviations-to-fix">1.5 Deviations to Fix</a></li></ol></li><li><a href="#part-2-the-path-forward">Part 2: The Path Forward</a><ol><li><a href="#21-which-focus-version-to-target">2.1 Which FOCUS Version to Target</a></li><li><a href="#22-what-certification-requires">2.2 What Certification Requires</a></li><li><a href="#23-phased-roadmap">2.3 Phased Roadmap</a></li></ol></li><li><a href="#part-3-immediate-next-steps">Part 3: Immediate Next Steps</a></li><li><a href="#confidence-summary">Confidence Summary</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<nav class="bf-toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#executive-summary">Executive summary</a><ol><li><a href="#readiness-rag">Readiness (RAG)</a></li></ol></li><li><a href="#part-1-the-conformance-gap">Part 1: The conformance gap</a><ol><li><a href="#11-the-data-source">1.1 The data source</a></li><li><a href="#12-how-conformance-is-judged">1.2 How conformance is judged</a></li><li><a href="#13-column-by-column-status">1.3 Column-by-column status</a></li><li><a href="#14-what-is-solved-and-what-remains">1.4 What is solved, and what remains</a></li><li><a href="#15-deviations-to-fix">1.5 Deviations to fix</a></li></ol></li><li><a href="#part-2-the-path-forward">Part 2: The path forward</a><ol><li><a href="#21-which-focus-version-to-target">2.1 Which FOCUS version to target</a></li><li><a href="#22-what-certification-requires">2.2 What certification requires</a></li><li><a href="#23-phased-roadmap">2.3 Phased roadmap</a></li><li><a href="#24-focus-use-cases-unlocked">2.4 FOCUS Use Cases unlocked</a></li></ol></li><li><a href="#part-3-immediate-next-steps">Part 3: Immediate next steps</a></li><li><a href="#confidence-summary">Confidence summary</a></li><li><a href="#sources">Sources</a></li></ol></nav>
 </div>
 </div>
 <footer class="bf-footer">

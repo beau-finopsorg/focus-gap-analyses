@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snowflake and FOCUS: Compliance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)</title>
-<meta name="description" content="Snowflake exposes a rich, queryable billing and usage layer, but it does so as a set of relational views a customer joins together, not as a single…">
+<title>Snowflake and FOCUS: Conformance Gap Analysis | Gap analyses | FOCUS community (unofficial)</title>
+<meta name="description" content="Snowflake now ships a native FOCUS v1.3 dataset, and it changes the picture from the previous run of this report.">
 <link rel="canonical" href="https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Snowflake-FOCUS-Gap-Analysis.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FOCUS community (unofficial)">
-<meta property="og:title" content="Snowflake and FOCUS: Compliance Gap and Adoption Roadmap">
-<meta property="og:description" content="Snowflake exposes a rich, queryable billing and usage layer, but it does so as a set of relational views a customer joins together, not as a single…">
+<meta property="og:title" content="Snowflake and FOCUS: Conformance Gap Analysis">
+<meta property="og:description" content="Snowflake now ships a native FOCUS v1.3 dataset, and it changes the picture from the previous run of this report.">
 <meta property="og:url" content="https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Snowflake-FOCUS-Gap-Analysis.html">
 <meta property="og:image" content="https://beau-finopsorg.github.io/assets/og-default.png">
 <meta property="og:image:width" content="1200">
@@ -46,53 +46,84 @@
 <div class="bf-doc">
 <main id="main" class="bf-doc__main">
 <header class="bf-doc__head">
-<nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://beau-finopsorg.github.io/">FOCUS community</a></li><li><a href="../index.html">Gap analyses</a></li><li><a href="../by-company.html">By company</a></li><li aria-current="page">Snowflake and FOCUS: Compliance Gap and Adoption Roadmap</li></ol></nav>
+<nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://beau-finopsorg.github.io/">FOCUS community</a></li><li><a href="../index.html">Gap analyses</a></li><li><a href="../by-company.html">By company</a></li><li aria-current="page">Snowflake and FOCUS: Conformance Gap Analysis</li></ol></nav>
 <span class="bf-eyebrow">Gap analysis</span>
-<h1 class="bf-doc__title">Snowflake and FOCUS: Compliance Gap and Adoption Roadmap</h1>
-<dl class="bf-meta"><div><dt>Analysis run</dt><dd>July 6, 2026</dd></div><div><dt>Readiness band</dt><dd><span class="bf-status bf-status--info bf-status--dot">Supported v1.3</span></dd></div><div><dt>Source</dt><dd><a href="https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Snowflake-FOCUS-Gap-Analysis.md">Markdown on GitHub</a></dd></div></dl>
+<h1 class="bf-doc__title">Snowflake and FOCUS: Conformance Gap Analysis</h1>
+<dl class="bf-meta"><div><dt>Analysis run</dt><dd>December 14, 2026</dd></div><div><dt>Readiness band</dt><dd><span class="bf-status bf-status--info bf-status--dot">Supported v1.3</span></dd></div><div><dt>Source</dt><dd><a href="https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Snowflake-FOCUS-Gap-Analysis.md">Markdown on GitHub</a></dd></div></dl>
 </header>
 <article class="bf-prose">
-<blockquote>
-<p><strong>Update, December 13, 2026.</strong> focus.finops.org now lists Snowflake as a FOCUS data generator supporting FOCUS 1.3 (in public preview). This report predates that listing, so its column findings may be out of date. The scorecard shows Snowflake as Supported.</p>
-<p><strong>About this report.</strong> This is an unofficial community reading of public documentation on the &ldquo;Analysis run&rdquo; date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
+<div class="bf-callout bf-callout--note"><div class="bf-callout__body"><p><strong>About this report.</strong> This is an unofficial community reading of public documentation on the &ldquo;Analysis run&rdquo; date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
 Ratings use this scale: Aligned, Partially aligned, Not yet aligned (per public docs).
 It is not an official FOCUS, FinOps Foundation, or Linux Foundation publication.
-To correct it, open an issue or pull request in this repository with public evidence. See <a href="../DISCLAIMER.html">DISCLAIMER.md</a>.</p>
-</blockquote>
-<p><strong>Provider and product in scope:</strong> Snowflake, Inc. (the Snowflake Data Cloud), consumption-based credit billing.
-<strong>Prepared:</strong> 2026-07-06.
-<strong>Source analyzed:</strong> Snowflake <code>ORGANIZATION_USAGE</code> and <code>ACCOUNT_USAGE</code> schemas in the shared <code>SNOWFLAKE</code> database, primarily the <code>USAGE_IN_CURRENCY_DAILY</code> and <code>METERING_DAILY_HISTORY</code> views, with <code>WAREHOUSE_METERING_HISTORY</code>, <code>QUERY_ATTRIBUTION_HISTORY</code>, <code>TAG_REFERENCES</code>, and <code>RATE_SHEET_DAILY</code> as supporting sources.
-<strong>FOCUS baseline:</strong> v1.2 (current certification baseline). <strong>Build target:</strong> v1.4 (latest ratified, 2026-06-04).</p>
+To correct it, open an issue or pull request in this repository with public evidence. See <a href="../DISCLAIMER.html">DISCLAIMER.md</a>.</p></div></div>
+<p><strong>Provider:</strong> Snowflake, Inc. (the Snowflake AI Data Cloud)
+<strong>Product in scope:</strong> Snowflake FOCUS cost and usage view (<code>SNOWFLAKE.BILLING.FOCUS_COST_USAGE_V1_3</code>, preview)
+<strong>Prepared:</strong> 2026-12-14
+<strong>Source analyzed:</strong> Snowflake documentation, &ldquo;FOCUS_COST_USAGE_V1_3 view&rdquo; (field-level schema, cost relationships, known limitations, usage notes), with the <code>USAGE_IN_CURRENCY_DAILY</code> view reference for balance sources and billing types
+<strong>FOCUS baseline:</strong> v1.3 (the version Snowflake ships; 65 Cost and Usage columns). Certification baseline: v1.2.
+<strong>Status:</strong> Snowflake is a Supported FOCUS data generator per the focus.finops.org provider directory (FOCUS v1.3, Public Preview). This analysis assesses the completeness of that v1.3 view. Supported is distinct from FinOps Certified FOCUS Conformant, which is earned after submitting a Conformance Gap Report.</p>
+<hr>
 <h2 id="executive-summary">Executive summary</h2>
-<p>Snowflake exposes a rich, queryable billing and usage layer, but it does so as a set of relational views a customer joins together, not as a single FOCUS-shaped record. The strongest asset is genuine daily currency data: <code>USAGE_IN_CURRENCY_DAILY</code> reports the amount charged per account, per service type, in a stated currency, alongside the credit quantity. Snowflake also carries the mechanics FOCUS cares about: an organization-and-account hierarchy, object tags and query tags as key-value pairs, capacity commitments with a documented drawdown order, and cloud-services adjustments. What it lacks natively is a normalized single dataset that resolves list, contracted, and effective cost onto each usage line, plus FOCUS column names, enums, and a consistent charge grain.</p>
-<p>Snowflake is not listed on the FOCUS &ldquo;get started&rdquo; provider page, so it holds no FinOps Certified FOCUS designation. This analysis assesses readiness only; it reflects the data source reviewed, not a formal certification result.</p>
-<ul>
-<li>FOCUS columns (v1.2 baseline): 57.</li>
-<li>Already present (mappable from existing views, some with a transform): 24.</li>
-<li>Substantive Mandatory gaps: 3 of 6 missing Mandatory columns are substantive (<code>ContractedCost</code>, <code>EffectiveCost</code>, and reconciling <code>ListCost</code> to the usage line); the other 3 are trivial plumbing.</li>
-<li>Deviations to fix: 5.</li>
-</ul>
-<p><strong>RAG readiness:</strong> Cost Partial, Granularity Strong, Allocation Partial, Coverage Partial, FOCUS shape Gap. <strong>Overall band: Not yet aligned (per public docs).</strong></p>
-<p><strong>Recommendation:</strong> Treat Snowflake as a strong usage-and-currency source that needs a FOCUS transformation layer. Build a consolidation view that pins the account/organization hierarchy, joins the daily currency data to the rate sheet for list and contracted rates, and emits FOCUS column IDs, key-value <code>Tags</code>, and valid enums. The cost reconciliation (capacity drawdown, cloud-services adjustments, and per-line list-to-effective) is the substantive work; the rest is naming and shaping.</p>
+<p>Snowflake now ships a native FOCUS v1.3 dataset, and it changes the picture from the previous run of this report. The earlier analysis rated Snowflake &ldquo;Not yet aligned&rdquo; because customers had to join several native billing views and build the FOCUS shape themselves. The new <code>FOCUS_COST_USAGE_V1_3</code> view does that work: it emits FOCUS column IDs directly, carries the full cost family (<code>ListCost</code>, <code>ContractedCost</code>, <code>EffectiveCost</code>, <code>BilledCost</code>) with list and contracted unit prices, uses daily charge periods, maps Snowflake accounts to the FOCUS sub-account columns, and adopts the v1.3 <code>HostProviderName</code> and <code>ContractApplied</code> columns. Custom fields are correctly prefixed <code>x_</code>.</p>
+<p>The remaining gaps fall into three groups. First, three Mandatory columns are not documented (<code>ServiceProviderName</code>, plus the deprecated but still Mandatory <code>ProviderName</code> and <code>PublisherName</code>); all three are fixed literals. Second, the view stops at the sub-account and service grain: no <code>ResourceId</code>, no <code>Tags</code>, and no SKU columns, even though Snowflake supports object tags and bills identifiable resources such as warehouses. Third, the cost semantics for capacity customers need attention: Snowflake defines <code>BilledCost</code> as the amount drawn from the prepaid capacity balance, equal to <code>EffectiveCost</code>, which is not the invoice basis FOCUS requires, and it also routes capacity-contract data into the <code>CapacityReservation</code> columns.</p>
+<p><strong>Stat strip:</strong> 65 FOCUS Cost and Usage columns (v1.3). 35 present, 7 of them with a deviation. 3 of 3 Mandatory gaps are trivial (fixed literals). 8 Conditional columns missing, led by resource identity and tags.</p>
+<p><strong>Recommendation:</strong> Treat the view as a strong, near-conformant base for account- and service-level FinOps work. Add the three provider-name literals, correct the capacity-contract modeling (<code>BilledCost</code> for prepaid capacity, <code>ContractApplied</code> structure, <code>CapacityReservation</code> misuse), add <code>Credit</code> rows for rebates, and then push the grain down to the resource level with <code>Tags</code>. That sequence moves the view from Supported toward a credible Conformance Gap Report submission.</p>
+<h3 id="readiness-rag">Readiness (RAG)</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Rating</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>Granularity</td>
+<td>Strong</td>
+</tr>
+<tr>
+<td>Allocation</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>FOCUS shape</td>
+<td>Strong</td>
+</tr>
+<tr>
+<td><strong>Overall band</strong></td>
+<td><strong>Partially aligned</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
 <h2 id="part-1-the-conformance-gap">Part 1: The conformance gap</h2>
+<p>Snowflake already emits a FOCUS-shaped dataset. This section walks what it exposes, how conformance is judged, and where the view sits column by column.</p>
 <h3 id="11-the-data-source">1.1 The data source</h3>
-<p>Snowflake bills on consumption of credits. A credit is the unit of compute; storage and data transfer are rated in their own units and converted to currency. Customers read their consumption from views in the shared, read-only <code>SNOWFLAKE</code> database, in two relevant schemas:</p>
+<p><code>FOCUS_COST_USAGE_V1_3</code> is a view in the <code>BILLING</code> schema of the shared <code>SNOWFLAKE</code> database. It requires an organization-enabled account and the <code>SNOWFLAKE.ORGANIZATION_BILLING_VIEWER</code> database role. Snowflake marks it as a preview feature, open to all accounts.</p>
+<p>Characteristics relevant to FOCUS:</p>
 <ul>
-<li><code>ORGANIZATION_USAGE</code>: organization-wide rollups, queryable from the organization account. <code>USAGE_IN_CURRENCY_DAILY</code> is the anchor: one row per organization, account, usage date, usage type, service type, rating type, and adjustment flag, carrying <code>USAGE</code> (the rated quantity, in credits for compute or terabytes for storage/transfer), <code>CURRENCY</code>, <code>USAGE_IN_CURRENCY</code> (the charged amount), plus <code>BALANCE_SOURCE</code> (capacity, rollover, free usage, overage, rebate) and <code>BILLING_TYPE</code> (consumption, rebate, priority support, and so on). <code>METERING_DAILY_HISTORY</code> gives daily credits per account and service type, including <code>CREDITS_USED_COMPUTE</code>, <code>CREDITS_USED_CLOUD_SERVICES</code>, <code>CREDITS_ADJUSTMENT_CLOUD_SERVICES</code> (a negative cloud-services rebate), and <code>CREDITS_BILLED</code>.</li>
-<li><code>ACCOUNT_USAGE</code>: per-account detail. <code>WAREHOUSE_METERING_HISTORY</code> gives credits per warehouse (with <code>warehouse_id</code>), <code>QUERY_ATTRIBUTION_HISTORY</code> attributes compute credits per query and user, and <code>TAG_REFERENCES</code> resolves object and user tags. <code>RATE_SHEET_DAILY</code> exposes the effective per-credit and per-unit rates for the account.</li>
-</ul>
-<p>Key characteristics and limits:</p>
-<ul>
-<li>Daily granularity: <code>USAGE_DATE</code> is a UTC calendar day. This is finer than monthly and satisfies the sub-monthly charge-record expectation. Finer-than-daily attribution (per warehouse, per query) exists but only in <code>ACCOUNT_USAGE</code>, one account at a time.</li>
-<li>Currency present, list and contracted rates separate: the currency view gives the amount actually charged and the fund source, but list price and the negotiated contract rate live in <code>RATE_SHEET_DAILY</code>, not on the usage line.</li>
-<li>Discounts and commitments exist: capacity commitments draw down credits at a negotiated rate, cloud-services usage under 10% of daily warehouse credits is rebated, and data-sharing rebates apply. These are real discounts and adjustments, applied through balance sources and adjustment columns rather than as a single effective-cost figure per line.</li>
-<li>No native resource identity or tags on the currency view: <code>USAGE_IN_CURRENCY_DAILY</code> has no warehouse, database, or tag column. Resource-level and tag-level attribution requires joining <code>ACCOUNT_USAGE</code> views, and query-level attribution is single-account only.</li>
-<li>Late-arriving data: currency data can change until month close for adjustments, amendments, and account transfers; latency up to 72 hours.</li>
+<li><strong>FOCUS-native field names:</strong> The view lists 35 &ldquo;FOCUS standard columns&rdquo; by column ID, plus custom columns <code>x_UpdatedAt</code>, <code>x_OrganizationName</code>, and <code>x_ServiceLevel</code>, and custom <code>ContractApplied</code> properties <code>x_BalanceSource</code> and <code>x_ContractCommitCostBalance</code>. No renaming transform is needed.</li>
+<li><strong>Grain:</strong> One row per daily charge line item per sub-account, service, and charge type. Charge periods are 24-hour, inclusive start and exclusive end; billing periods are calendar months. There is no resource-level grain.</li>
+<li><strong>Account hierarchy:</strong> The Snowflake organization is the billing account (<code>BillingAccountId</code>, <code>BillingAccountName</code>); each Snowflake account is a sub-account (<code>SubAccountId</code>, <code>SubAccountName</code>, <code>SubAccountType</code> with values <code>Regular</code> and <code>Reader</code>).</li>
+<li><strong>Cost columns:</strong> <code>ListCost</code> is <code>ListUnitPrice</code> times <code>PricingQuantity</code>. <code>ContractedCost</code> is <code>ContractedUnitPrice</code> (rounded to 2 decimals) times <code>PricingQuantity</code>. <code>EffectiveCost</code> is the amortized amount drawn from the customer balance. <code>BilledCost</code> is &ldquo;actual cost drawn from the customer&rsquo;s capacity balance&rdquo; and is documented as the same as <code>EffectiveCost</code>, matching the usage statement.</li>
+<li><strong>Quantities:</strong> <code>ConsumedQuantity</code> and <code>PricingQuantity</code> can differ in unit (storage is metered in TiB-days and priced in TiB-months); for compute both are credits.</li>
+<li><strong>Currency:</strong> <code>BillingCurrency</code> is documented as USD.</li>
+<li><strong>Freshness and history:</strong> Refreshed hourly, with up to 72 hours of latency for late usage. Rows can change until month close. History starts January 1, 2026.</li>
+<li><strong>Known limitations (Snowflake&rsquo;s own list):</strong> <code>InvoiceId</code> is empty for capacity-contract customers and populated only after month end for on-demand customers. The <code>CommitmentDiscount*</code>, <code>Sku*</code>, <code>PricingCurrency*</code>, <code>ResourceId</code>/<code>ResourceName</code>/<code>ResourceType</code>, <code>AllocatedTags</code>, and <code>AllocatedMethodDetails</code> columns are not populated.</li>
 </ul>
 <h3 id="12-how-conformance-is-judged">1.2 How conformance is judged</h3>
-<p>FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the provider&rsquo;s model triggers the condition), Recommended (encouraged), or Optional. Conformance is judged column by column against the Requirements Model. A dataset conforms when every Mandatory column is present and correctly populated, every applicable Conditional column is handled, tags are key-value pairs, enumerated columns carry valid members, and types and currency and date formats follow the spec. Feature levels for this report were verified against the FOCUS v1.2 specification content-constraint tables.</p>
+<p>FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the provider&rsquo;s business model triggers the condition), Recommended, or Optional. Conformance is judged column by column against the FOCUS Requirements Model. A dataset is conformant when every Mandatory column is present and correctly typed, every applicable Conditional column is populated, and values honor FOCUS allowed-value sets and formats.</p>
+<p>Feature levels in this report come from the bundled v1.2 reference, extended to the v1.3 Cost and Usage dataset and checked live against the FOCUS specification on 2026-12-14. The live check confirmed the v1.3 set of 65 Cost and Usage columns and the levels of the v1.3 additions: <code>ServiceProviderName</code> Mandatory, <code>HostProviderName</code> Mandatory (nullable in narrow cases), <code>ContractApplied</code> Conditional, and the five <code>Allocated*</code> columns Conditional. It also confirmed that <code>ProviderName</code> and <code>PublisherName</code> remain Mandatory in v1.3 despite being deprecated, and spot-checked <code>BilledCost</code> (Mandatory), <code>Tags</code> and <code>CapacityReservationId</code> (Conditional), <code>InvoiceId</code> and <code>ServiceSubcategory</code> (Recommended), and <code>BillingAccountType</code> (Conditional).</p>
 <h3 id="13-column-by-column-status">1.3 Column-by-column status</h3>
-<p>Status legend: Present (emitted and aligned, allowing a documented transform from native views); Present, deviation to fix (emitted, wrong format or invalid enum); Missing: Mandatory (required and absent, blocks conformance); Missing: Recommended (encouraged, absent); Missing: Conditional (required when the model triggers it, absent); N/A: null valid (Conditional or Recommended column that does not apply, should exist and be null).</p>
+<p>Legend: Present; Present, deviation to fix; Missing: Mandatory; Missing: Recommended; Missing: Conditional; N/A: null valid.</p>
 <table>
 <thead>
 <tr>
@@ -104,291 +135,339 @@ To correct it, open an issue or pull request in this repository with public evid
 </thead>
 <tbody>
 <tr>
+<td>AllocatedMethodDetails</td>
+<td>C</td>
+<td>No</td>
+<td>N/A: null valid</td>
+</tr>
+<tr>
+<td>AllocatedMethodId</td>
+<td>C</td>
+<td>No</td>
+<td>N/A: null valid</td>
+</tr>
+<tr>
+<td>AllocatedResourceId</td>
+<td>C</td>
+<td>No</td>
+<td>N/A: null valid</td>
+</tr>
+<tr>
+<td>AllocatedResourceName</td>
+<td>C</td>
+<td>No</td>
+<td>N/A: null valid</td>
+</tr>
+<tr>
+<td>AllocatedTags</td>
+<td>C</td>
+<td>No</td>
+<td>N/A: null valid</td>
+</tr>
+<tr>
 <td>AvailabilityZone</td>
 <td>R</td>
-<td>No (region only, no zone)</td>
+<td>No</td>
 <td>N/A: null valid</td>
 </tr>
 <tr>
 <td>BilledCost</td>
 <td>M</td>
-<td>Partial (USAGE_IN_CURRENCY, needs reconciliation)</td>
+<td><code>BilledCost</code> (capacity drawdown, equals <code>EffectiveCost</code>)</td>
 <td>Present, deviation to fix</td>
 </tr>
 <tr>
 <td>BillingAccountId</td>
 <td>M</td>
-<td>Yes (ACCOUNT_LOCATOR / account name)</td>
+<td><code>BillingAccountId</code> (organization)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>BillingAccountName</td>
 <td>M</td>
-<td>Yes (ACCOUNT_NAME)</td>
+<td><code>BillingAccountName</code></td>
 <td>Present</td>
 </tr>
 <tr>
 <td>BillingAccountType</td>
 <td>C</td>
 <td>No</td>
-<td>Missing: Conditional</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>BillingCurrency</td>
 <td>M</td>
-<td>Yes (CURRENCY)</td>
+<td><code>BillingCurrency</code> (USD)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>BillingPeriodEnd</td>
 <td>M</td>
-<td>No (daily usage, no billing period bounds)</td>
-<td>Missing: Mandatory</td>
+<td><code>BillingPeriodEnd</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>BillingPeriodStart</td>
 <td>M</td>
-<td>No (daily usage, no billing period bounds)</td>
-<td>Missing: Mandatory</td>
+<td><code>BillingPeriodStart</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>CapacityReservationId</td>
 <td>C</td>
-<td>No</td>
-<td>N/A: null valid</td>
+<td><code>CapacityReservationId</code> (NUMBER, capacity contract)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
 <td>CapacityReservationStatus</td>
 <td>C</td>
-<td>No</td>
-<td>N/A: null valid</td>
+<td><code>CapacityReservationStatus</code> (capacity contract)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
 <td>ChargeCategory</td>
 <td>M</td>
-<td>No (derivable from BILLING_TYPE / IS_ADJUSTMENT)</td>
-<td>Missing: Mandatory</td>
+<td><code>ChargeCategory</code> (Usage, Purchase, Adjustment; no <code>Credit</code>)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
 <td>ChargeClass</td>
 <td>M</td>
-<td>Partial (IS_ADJUSTMENT flags adjustments)</td>
-<td>Present, deviation to fix</td>
+<td><code>ChargeClass</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>ChargeDescription</td>
 <td>M</td>
-<td>No (derivable from SERVICE_TYPE)</td>
-<td>Missing: Mandatory</td>
+<td><code>ChargeDescription</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>ChargeFrequency</td>
 <td>R</td>
-<td>No</td>
-<td>Missing: Recommended</td>
+<td><code>ChargeFrequency</code> (always <code>Usage-Based</code>)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
 <td>ChargePeriodEnd</td>
 <td>M</td>
-<td>Yes (USAGE_DATE + 1 day)</td>
+<td><code>ChargePeriodEnd</code> (daily)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>ChargePeriodStart</td>
 <td>M</td>
-<td>Yes (USAGE_DATE)</td>
+<td><code>ChargePeriodStart</code> (daily)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>CommitmentDiscountCategory</td>
 <td>C</td>
-<td>Partial (capacity commitments exist)</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>CommitmentDiscountId</td>
 <td>C</td>
-<td>Partial (CONTRACT_NUMBER)</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>CommitmentDiscountName</td>
 <td>C</td>
-<td>Partial</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>CommitmentDiscountQuantity</td>
 <td>C</td>
-<td>Partial (credits from capacity balance)</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>CommitmentDiscountStatus</td>
 <td>C</td>
-<td>Partial (BALANCE_SOURCE)</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>CommitmentDiscountType</td>
 <td>C</td>
-<td>Partial (capacity commitment)</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>CommitmentDiscountUnit</td>
 <td>C</td>
-<td>Partial (credits)</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>ConsumedQuantity</td>
 <td>C</td>
-<td>Yes (USAGE)</td>
+<td><code>ConsumedQuantity</code></td>
 <td>Present</td>
 </tr>
 <tr>
 <td>ConsumedUnit</td>
 <td>C</td>
-<td>Partial (implied by RATING_TYPE)</td>
+<td><code>ConsumedUnit</code></td>
+<td>Present</td>
+</tr>
+<tr>
+<td>ContractApplied</td>
+<td>C</td>
+<td><code>ContractApplied</code> (custom <code>x_</code> properties documented only)</td>
 <td>Present, deviation to fix</td>
 </tr>
 <tr>
 <td>ContractedCost</td>
 <td>M</td>
-<td>No (rate sheet separate, not on line)</td>
-<td>Missing: Mandatory</td>
+<td><code>ContractedCost</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>ContractedUnitPrice</td>
 <td>C</td>
-<td>Partial (RATE_SHEET_DAILY)</td>
-<td>Missing: Conditional</td>
+<td><code>ContractedUnitPrice</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>EffectiveCost</td>
 <td>M</td>
-<td>No (no amortized effective per line)</td>
-<td>Missing: Mandatory</td>
+<td><code>EffectiveCost</code></td>
+<td>Present</td>
+</tr>
+<tr>
+<td>HostProviderName</td>
+<td>M</td>
+<td><code>HostProviderName</code> (Aws, Azure, Gcp)</td>
+<td>Present</td>
 </tr>
 <tr>
 <td>InvoiceId</td>
 <td>R</td>
-<td>No</td>
-<td>Missing: Recommended</td>
+<td><code>InvoiceId</code> (partially populated)</td>
+<td>Present</td>
 </tr>
 <tr>
 <td>InvoiceIssuerName</td>
 <td>M</td>
-<td>No (constant &ldquo;Snowflake&rdquo;)</td>
-<td>Missing: Mandatory</td>
+<td><code>InvoiceIssuerName</code> (Snowflake)</td>
+<td>Present</td>
 </tr>
 <tr>
 <td>ListCost</td>
 <td>M</td>
-<td>No (list rate in rate sheet, not on line)</td>
-<td>Missing: Mandatory</td>
+<td><code>ListCost</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>ListUnitPrice</td>
 <td>C</td>
-<td>Partial (RATE_SHEET_DAILY)</td>
-<td>Missing: Conditional</td>
+<td><code>ListUnitPrice</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>PricingCategory</td>
 <td>C</td>
-<td>No (On-Demand vs Committed derivable)</td>
-<td>Missing: Conditional</td>
+<td><code>PricingCategory</code> (Standard)</td>
+<td>Present</td>
 </tr>
 <tr>
 <td>PricingCurrency</td>
 <td>C</td>
-<td>Yes (CURRENCY)</td>
-<td>Present</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>PricingCurrencyContractedUnitPrice</td>
 <td>C</td>
-<td>Partial (RATE_SHEET_DAILY)</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>PricingCurrencyEffectiveCost</td>
 <td>C</td>
 <td>No</td>
-<td>Missing: Conditional</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>PricingCurrencyListUnitPrice</td>
 <td>C</td>
-<td>Partial (RATE_SHEET_DAILY)</td>
-<td>Missing: Conditional</td>
+<td>No</td>
+<td>N/A: null valid</td>
 </tr>
 <tr>
 <td>PricingQuantity</td>
 <td>M</td>
-<td>Partial (USAGE, flat-rate only)</td>
-<td>Present, deviation to fix</td>
+<td><code>PricingQuantity</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>PricingUnit</td>
 <td>M</td>
-<td>Partial (credits/TB by RATING_TYPE)</td>
-<td>Present, deviation to fix</td>
+<td><code>PricingUnit</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>ProviderName</td>
-<td>M (removed v1.4)</td>
-<td>No (constant &ldquo;Snowflake&rdquo;)</td>
+<td>M (deprecated)</td>
+<td>No</td>
 <td>Missing: Mandatory</td>
 </tr>
 <tr>
 <td>PublisherName</td>
-<td>M (removed v1.4)</td>
-<td>No (constant &ldquo;Snowflake&rdquo;)</td>
+<td>M (deprecated)</td>
+<td>No</td>
 <td>Missing: Mandatory</td>
 </tr>
 <tr>
 <td>RegionId</td>
 <td>C</td>
-<td>Yes (REGION)</td>
+<td><code>RegionId</code> (for example, <code>AWS_US_WEST_2</code>)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>RegionName</td>
 <td>C</td>
-<td>Yes (REGION)</td>
-<td>Present</td>
+<td><code>RegionName</code> (repeats the ID)</td>
+<td>Present, deviation to fix</td>
 </tr>
 <tr>
 <td>ResourceId</td>
 <td>C</td>
-<td>Partial (warehouse_id in ACCOUNT_USAGE only)</td>
+<td>No</td>
 <td>Missing: Conditional</td>
 </tr>
 <tr>
 <td>ResourceName</td>
 <td>C</td>
-<td>Partial (warehouse name in ACCOUNT_USAGE only)</td>
+<td>No</td>
 <td>Missing: Conditional</td>
 </tr>
 <tr>
 <td>ResourceType</td>
 <td>C</td>
-<td>Partial (derivable from SERVICE_TYPE)</td>
+<td>No</td>
 <td>Missing: Conditional</td>
 </tr>
 <tr>
 <td>ServiceCategory</td>
 <td>M</td>
-<td>No (derivable from SERVICE_TYPE)</td>
-<td>Missing: Mandatory</td>
+<td><code>ServiceCategory</code></td>
+<td>Present</td>
 </tr>
 <tr>
 <td>ServiceName</td>
 <td>M</td>
-<td>No (constant &ldquo;Snowflake&rdquo; or by SERVICE_TYPE)</td>
+<td><code>ServiceName</code> (Snowflake service type)</td>
+<td>Present</td>
+</tr>
+<tr>
+<td>ServiceProviderName</td>
+<td>M</td>
+<td>No</td>
 <td>Missing: Mandatory</td>
 </tr>
 <tr>
@@ -400,19 +479,19 @@ To correct it, open an issue or pull request in this repository with public evid
 <tr>
 <td>SkuId</td>
 <td>C</td>
-<td>Partial (SERVICE_TYPE as a proxy)</td>
+<td>No</td>
 <td>Missing: Conditional</td>
 </tr>
 <tr>
 <td>SkuMeter</td>
 <td>C</td>
-<td>Partial (RATING_TYPE)</td>
+<td>No</td>
 <td>Missing: Conditional</td>
 </tr>
 <tr>
 <td>SkuPriceDetails</td>
 <td>C</td>
-<td>Partial (RATE_SHEET_DAILY)</td>
+<td>No</td>
 <td>Missing: Conditional</td>
 </tr>
 <tr>
@@ -424,96 +503,106 @@ To correct it, open an issue or pull request in this repository with public evid
 <tr>
 <td>SubAccountId</td>
 <td>C</td>
-<td>Yes (account within organization)</td>
+<td><code>SubAccountId</code> (Snowflake account)</td>
 <td>Present</td>
 </tr>
 <tr>
 <td>SubAccountName</td>
 <td>C</td>
-<td>Yes (ACCOUNT_NAME)</td>
+<td><code>SubAccountName</code></td>
 <td>Present</td>
 </tr>
 <tr>
 <td>SubAccountType</td>
 <td>C</td>
-<td>No</td>
-<td>Missing: Conditional</td>
+<td><code>SubAccountType</code> (Regular, Reader)</td>
+<td>Present</td>
 </tr>
 <tr>
 <td>Tags</td>
 <td>C</td>
-<td>Partial (object/query tags, not on usage line)</td>
-<td>Present, deviation to fix</td>
+<td>No</td>
+<td>Missing: Conditional</td>
 </tr>
 </tbody>
 </table>
-<h3 id="14-whats-solved-and-what-remains">1.4 What&rsquo;s solved, and what remains</h3>
-<p><strong>Solved or near-solved.</strong> The organization-and-account hierarchy is clean: organization maps to the billing account, each account maps to a sub-account, and both carry a stable ID and a name. Daily charge periods are directly available from <code>USAGE_DATE</code>. Currency and consumed quantity are present. Region is present. Object tags and query tags are native key-value constructs. The credit-based consumption model is well documented, and the fund-source and adjustment columns describe the discount mechanics precisely.</p>
-<p><strong>Substantive gaps (real data or real reconciliation work).</strong></p>
+<p><strong>Reading the tally:</strong> Of 65 v1.3 Cost and Usage columns, 35 are Present (7 of them carrying a deviation), 3 Mandatory are missing, 1 Recommended is missing, 8 Conditional are missing where Snowflake&rsquo;s model triggers them (resource identity, SKU detail, and tags), and 18 are legitimately N/A: the five split-cost-allocation columns (the view does not offer data-generator split allocation), <code>AvailabilityZone</code> (Snowflake does not expose zones), <code>BillingAccountType</code> (one billing-account construct, the organization), the commitment-discount family (Snowflake&rsquo;s capacity contracts are modeled through <code>ContractApplied</code> in v1.3, and negotiated rates already land in <code>ContractedUnitPrice</code>), and the four pricing-currency columns (pricing and billing are both USD).</p>
+<p>Against the v1.2 certification baseline (57 columns), the picture is similar: <code>ServiceProviderName</code>, <code>HostProviderName</code>, <code>ContractApplied</code>, and the five <code>Allocated*</code> columns fall away, leaving 33 present and 2 Mandatory gaps (<code>ProviderName</code>, <code>PublisherName</code>).</p>
+<h3 id="14-what-is-solved-and-what-remains">1.4 What is solved, and what remains</h3>
+<p><strong>Solved (the substantive work):</strong> The view resolves list, contracted, and effective cost onto each daily line as distinct values, which the previous report identified as the main work Snowflake customers had to do themselves. Account hierarchy, region, host provider, consumed and pricing quantities with separate units, and a correction flag (<code>ChargeClass</code>) are all present. The view also adopts v1.3 constructs early (<code>HostProviderName</code>, <code>ContractApplied</code>) and follows the <code>x_</code> convention for its extensions.</p>
+<p><strong>The three Mandatory gaps are trivial, not substantive:</strong></p>
 <ul>
-<li>Cost columns: <code>ListCost</code>, <code>ContractedCost</code>, and <code>EffectiveCost</code> are the core substantive gap. <code>USAGE_IN_CURRENCY_DAILY</code> gives the charged amount, but that amount already reflects the balance source (capacity, rollover, free, overage). Producing a clean FOCUS cost quartet means joining the rate sheet for list and contracted rates, applying the capacity drawdown and cloud-services adjustment to derive effective cost per line, and reconciling all four so they tie back to the invoice. This is the classic list-cost trap: discounts, commitments, and adjustments exist and are applied through balance sources rather than a single per-line effective figure, so the cost columns are substantive, not a trivial copy.</li>
-<li>Billing period bounds: <code>BillingPeriodStart</code> and <code>BillingPeriodEnd</code> are not in the daily usage feed. Snowflake bills monthly, so these are derivable from the calendar month, but the value must be supplied because the source omits it.</li>
+<li><code>ServiceProviderName</code>: a fixed literal (Snowflake), new and Mandatory in v1.3.</li>
+<li><code>ProviderName</code> and <code>PublisherName</code>: deprecated in v1.3 but still Mandatory until their removal in v1.4. Both are the same fixed literal.</li>
 </ul>
-<p><strong>Trivial gaps (plumbing, derivable from data already present).</strong></p>
+<p>No missing Mandatory column represents data that does not exist in the source.</p>
+<p><strong>Substantive gaps (not Mandatory, but they limit what the data can do):</strong></p>
 <ul>
-<li><code>ChargeCategory</code>: derivable from <code>BILLING_TYPE</code> and <code>IS_ADJUSTMENT</code> (consumption maps to Usage, adjustments to Adjustment or Credit).</li>
-<li><code>ChargeDescription</code>, <code>ServiceCategory</code>, <code>ServiceName</code>: derivable from <code>SERVICE_TYPE</code> with a lookup table.</li>
-<li><code>InvoiceIssuerName</code>, <code>ProviderName</code>, <code>PublisherName</code>: constants (&ldquo;Snowflake&rdquo;).</li>
-<li><code>PricingQuantity</code> and <code>PricingUnit</code>: equal <code>USAGE</code> and its unit for flat-rate credit consumption; tiered or blended rates (for example capacity-tier pricing) must be computed against the rate basis, not copied.</li>
+<li><strong>Prepaid capacity semantics in <code>BilledCost</code>.</strong> FOCUS defines <code>BilledCost</code> as the basis for invoicing, excluding amortization of prepaid purchases, and requires the sum of <code>BilledCost</code> per <code>InvoiceId</code> to match the invoice. Snowflake defines <code>BilledCost</code> as the amount drawn from the capacity balance and sets it equal to <code>EffectiveCost</code>. For on-demand customers that is consistent with FOCUS. For capacity customers, whose commitment is invoiced up front, usage rows should carry a <code>BilledCost</code> of zero, with the prepayment on a <code>Purchase</code> row and the drawdown in <code>EffectiveCost</code>. Snowflake&rsquo;s own note that <code>InvoiceId</code> is empty for capacity customers points at the same mismatch. Fixing this requires modeling the capacity purchase in the dataset, not a rename.</li>
+<li><strong>Resource-level grain and tags.</strong> Snowflake supports object tags and bills identifiable resources (warehouses, for example), so <code>ResourceId</code>, <code>ResourceName</code>, <code>ResourceType</code>, and <code>Tags</code> are triggered. Adding them requires a finer row grain than sub-account, service, and charge type.</li>
+<li><strong>SKU detail.</strong> <code>SkuId</code>, <code>SkuPriceId</code>, <code>SkuMeter</code>, and <code>SkuPriceDetails</code> are not populated. Snowflake publishes rates per service type and edition (<code>x_ServiceLevel</code>), so a SKU and SKU-price identifier is derivable from data Snowflake already holds.</li>
 </ul>
-<p>Of the 6 missing Mandatory columns, 3 are substantive (<code>ListCost</code>, <code>ContractedCost</code>, <code>EffectiveCost</code>, treated as one reconciliation) and 3 are trivial (<code>ServiceCategory</code>, <code>ServiceName</code>, <code>ChargeCategory</code>), with <code>ChargeDescription</code>, the invoice/provider constants, and the billing-period bounds as additional trivial adds.</p>
 <h3 id="15-deviations-to-fix">1.5 Deviations to fix</h3>
 <ul>
-<li><code>Tags</code>: Snowflake tags are true key-value pairs, which matches FOCUS shape, but they live in <code>TAG_REFERENCES</code> and are not attached to the currency view. The deviation is join-and-attach, not reformat.</li>
-<li><code>ChargeClass</code>: FOCUS uses <code>ChargeClass</code> = &ldquo;Correction&rdquo; (or null) for corrections. Snowflake&rsquo;s <code>IS_ADJUSTMENT</code> boolean must be mapped to that enum, not passed through as a boolean.</li>
-<li><code>ConsumedUnit</code> and <code>PricingUnit</code>: the unit is implied by <code>RATING_TYPE</code> (credits for compute, terabytes for storage and transfer) rather than stated explicitly, so a lookup is needed to emit an explicit unit string.</li>
-<li><code>PricingQuantity</code>: correct for flat-rate credit usage; flag tiered and capacity-tier SKUs for computation against the rate basis.</li>
-<li><code>BilledCost</code>: <code>USAGE_IN_CURRENCY</code> is close to billed cost but must be reconciled against the balance source so overage-versus-committed and rebate lines are represented correctly.</li>
+<li><code>BilledCost</code>: For capacity-contract customers, it carries the drawdown amount rather than the invoice basis (see 1.4).</li>
+<li><code>CapacityReservationId</code> and <code>CapacityReservationStatus</code>: FOCUS capacity reservations are reserved infrastructure capacity. Snowflake uses these columns for its capacity contract (a prepaid spend commitment) and marks <code>Unused</code> when that commitment is not fully used. That information belongs in <code>ContractApplied</code> and the v1.3 Contract Commitment dataset. <code>CapacityReservationId</code> is also typed NUMBER, where FOCUS requires String.</li>
+<li><code>ContractApplied</code>: FOCUS requires a top-level <code>Elements</code> array whose objects carry <code>ContractCommitmentID</code>, <code>ContractCommitmentAppliedCost</code>, <code>ContractCommitmentAppliedQuantity</code>, and <code>ContractCommitmentAppliedUnit</code>. The documentation shows only the custom properties <code>x_BalanceSource</code> and <code>x_ContractCommitCostBalance</code>. Document, and if necessary add, the required structure.</li>
+<li><code>ChargeCategory</code>: The documented set is <code>Usage</code>, <code>Purchase</code>, <code>Adjustment</code>. Snowflake&rsquo;s own <code>USAGE_IN_CURRENCY_DAILY</code> view lists <code>rebate</code> and <code>support_credit</code> billing types and a <code>rebate</code> balance source; those rows should carry <code>ChargeCategory: Credit</code>.</li>
+<li><code>ChargeFrequency</code>: Hardwired to <code>Usage-Based</code>, yet the view emits <code>Purchase</code> rows and Snowflake bills non-usage items such as priority support. Purchases should carry <code>One-Time</code> or <code>Recurring</code>.</li>
+<li><code>RegionName</code>: Documented with the same value as <code>RegionId</code> (for example, <code>AWS_US_WEST_2</code>). FOCUS expects a readable display name.</li>
 </ul>
-<p>Already done right: key-value tags, ISO-style daily dates, an explicit currency code, a stable account and organization hierarchy, and a documented service and rating taxonomy.</p>
+<p><strong>Already done right:</strong> FOCUS column IDs used natively, <code>x_</code>-prefixed extensions, ISO 8601 inclusive-start and exclusive-end periods, daily charge periods, ISO 4217 currency, distinct list, contracted, and effective cost, separate consumed and pricing units, <code>ChargeClass</code> for corrections, a valid <code>ServiceCategory</code> set (Compute, Storage, AI and Machine Learning), and <code>InvoiceId</code> left null when no invoice exists, as FOCUS requires.</p>
+<hr>
 <h2 id="part-2-the-path-forward">Part 2: The path forward</h2>
 <h3 id="21-which-focus-version-to-target">2.1 Which FOCUS version to target</h3>
-<p>Baseline the current certification version, v1.2, for any conformance conversation, and build toward v1.4 (ratified 2026-06-04). Building to v1.4 means dropping <code>ProviderName</code> and <code>PublisherName</code> (removed in v1.4) and adopting the Invoice Detail and billing-period datasets, which suit Snowflake&rsquo;s monthly invoice and its month-close adjustment behavior well. A practical path is to construct the transformation against v1.2 semantics, then layer the v1.3 and v1.4 additions.</p>
+<p>Snowflake builds against v1.3, which is the right call: v1.3&rsquo;s <code>ContractApplied</code> and Contract Commitment dataset are the natural home for Snowflake&rsquo;s capacity contracts. For a v1.3 dataset, <code>ProviderName</code> and <code>PublisherName</code> must still be emitted alongside <code>ServiceProviderName</code>. The current certification badge is anchored to v1.2, where the same two literals are the only Mandatory gaps. Moving to v1.4 drops <code>ProviderName</code> and <code>PublisherName</code> and adds Invoice Detail and billing-period datasets that would address the invoice-reconciliation gap for capacity customers. v1.5 has since been published; it is a later target, not a prerequisite.</p>
 <h3 id="22-what-certification-requires">2.2 What certification requires</h3>
-<p>FinOps Certified FOCUS conformance for data generators runs through the FinOps Foundation. The historical badge is &ldquo;FinOps Certified FOCUS v1.2 Conformant&rdquo;; confirm the current badge version on the program page. Contact <code>member-cert@finops.org</code> for the RFI. Membership is required for certification, though contributing to the spec is open and free. Deliverables are a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report, which this analysis seeds. Open-source tooling includes the FOCUS Validator (checks data against the Requirements Model), the FOCUS Converter (provider-native to FOCUS), and the FOCUS Requirements Model (machine-readable MUST/SHOULD/MAY rules).</p>
+<p>FOCUS conformance for data generators runs through the FinOps Foundation. Snowflake is listed as a Supported data generator (v1.3, Public Preview); the directory records no Conformance Gap Report and no conformance certificate. The Conformant designation is earned by submitting a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report (this analysis is its seed). Membership is required for certification; contributing to the spec is open and free. Contact <code>member-cert@finops.org</code> for the RFI. Validate output with the open-source FOCUS Validator against the Requirements Model.</p>
 <h3 id="23-phased-roadmap">2.3 Phased roadmap</h3>
-<p><strong>Phase 0: Validate and scope.</strong> Build a single consolidation view over <code>USAGE_IN_CURRENCY_DAILY</code> (or <code>METERING_DAILY_HISTORY</code> where credits are the grain), run a sample through the FOCUS Validator to establish a baseline, and confirm the v1.2 baseline and v1.4 build target.</p>
-<p><strong>Phase 1: Close the substantive and trivial Mandatory gaps.</strong> Join the rate sheet to derive <code>ListCost</code> and <code>ContractedCost</code>; compute <code>EffectiveCost</code> by applying capacity drawdown and cloud-services adjustments per line; reconcile <code>BilledCost</code> against balance source. Add the trivial constants and lookups (<code>ServiceCategory</code>, <code>ServiceName</code>, <code>ChargeCategory</code>, <code>ChargeDescription</code>, <code>InvoiceIssuerName</code>) and derive <code>BillingPeriodStart</code>/<code>End</code> from the calendar month.</p>
-<p><strong>Phase 2: Fix deviations.</strong> Attach key-value <code>Tags</code> from <code>TAG_REFERENCES</code>, map <code>IS_ADJUSTMENT</code> to <code>ChargeClass</code>, emit explicit <code>ConsumedUnit</code> and <code>PricingUnit</code>, and flag tiered SKUs for <code>PricingQuantity</code> computation.</p>
-<p><strong>Phase 3: Round out Conditional and Recommended columns.</strong> Populate the CommitmentDiscount family from capacity-commitment data, the SKU family from service and rate-sheet detail, <code>ResourceId</code>/<code>ResourceName</code>/<code>ResourceType</code> by joining warehouse-level <code>ACCOUNT_USAGE</code> views, <code>PricingCategory</code> (On-Demand versus Committed from balance source), and the pricing-currency columns. Add Recommended <code>ChargeFrequency</code>, <code>InvoiceId</code>, <code>ServiceSubcategory</code>.</p>
-<p><strong>Phase 4: Mature to the target version.</strong> Adopt v1.3 and v1.4 additions, drop <code>ProviderName</code>/<code>PublisherName</code>, wire in the Invoice Detail dataset for month-close reconciliation, and pursue certification.</p>
+<p><strong>Phase 0: Validate what exists.</strong> Run a real extract of the view, for both an on-demand and a capacity-contract organization, through the FOCUS Validator. Confirm the <code>ContractApplied</code> JSON structure and whether rebates, support credits, and priority support appear in the view.</p>
+<p><strong>Phase 1: Close the trivial Mandatory gaps.</strong> Add <code>ServiceProviderName</code>, <code>ProviderName</code>, and <code>PublisherName</code> as literals. This clears the Mandatory column requirement for v1.3 and v1.2.</p>
+<p><strong>Phase 2: Fix the deviations.</strong> Model the capacity purchase as a <code>Purchase</code> row and set usage-row <code>BilledCost</code> to the invoice basis for capacity customers; move capacity-contract data out of the <code>CapacityReservation</code> columns and into a conformant <code>ContractApplied</code>; emit <code>Credit</code> for rebates and support credits; map <code>ChargeFrequency</code> correctly; and give <code>RegionName</code> a display value.</p>
+<p><strong>Phase 3: Round out Conditional and Recommended columns.</strong> Add <code>ResourceId</code>, <code>ResourceName</code>, <code>ResourceType</code>, and <code>Tags</code> at a resource-level grain; add <code>SkuId</code>, <code>SkuPriceId</code>, <code>SkuMeter</code>, and <code>SkuPriceDetails</code>; add <code>ServiceSubcategory</code>; and publish the Contract Commitment dataset.</p>
+<p><strong>Phase 4: Mature toward the latest version.</strong> Move to v1.4 (drop <code>ProviderName</code>/<code>PublisherName</code>, add Invoice Detail), take the view to general availability, and pursue the Conformant designation.</p>
 <h3 id="24-focus-use-cases-unlocked">2.4 FOCUS Use Cases unlocked</h3>
 <ul>
-<li>Unlocked once the consolidation view and daily grain exist (Phases 0 to 1): account-level and organization-level cost reporting and showback, service-level spend analysis, day-level trend and anomaly detection.</li>
-<li>Unlocked with the cost quartet (Phase 1): effective-cost reconciliation, committed-versus-on-demand analysis, invoice reconciliation, actuals-based budgeting.</li>
-<li>Unlocked with tags and resource identity (Phases 2 to 3): tag-based chargeback and showback (by cost center), resource-level cost allocation (by warehouse), shared-warehouse and query-level cost attribution (single-account scope).</li>
-<li>Out of scope for now: capacity-reservation use cases in the cloud sense do not apply; Snowflake&rsquo;s commitments are prepaid capacity credits, better modeled through the CommitmentDiscount family than the CapacityReservation columns.</li>
+<li><strong>Available today:</strong> spend by service, sub-account, region, and host cloud; daily trend and anomaly detection; negotiated-discount savings (<code>ListCost</code> minus <code>ContractedCost</code>, which Snowflake documents); on-demand invoice reconciliation once <code>InvoiceId</code> populates after month end.</li>
+<li><strong>Unlocked by Phase 1/2:</strong> cash-basis reporting and invoice reconciliation for capacity customers, commitment burn-down tracking through <code>ContractApplied</code>, and accurate credit reporting.</li>
+<li><strong>Unlocked by Phase 3:</strong> tag-based chargeback and showback, resource-level allocation (by warehouse and other billable objects), and SKU-level unit-price analysis.</li>
+<li><strong>Out of scope for this model:</strong> availability-zone analysis and pricing-currency conversion, which Snowflake&rsquo;s model does not trigger.</li>
 </ul>
+<hr>
 <h2 id="part-3-immediate-next-steps">Part 3: Immediate next steps</h2>
 <ol>
-<li>Stand up the consolidation view over <code>USAGE_IN_CURRENCY_DAILY</code> from the organization account and confirm the account/organization hierarchy maps to billing account and sub-account.</li>
-<li>Model the cost quartet: join <code>RATE_SHEET_DAILY</code>, apply capacity drawdown and cloud-services adjustment, and reconcile <code>Billed</code>, <code>List</code>, <code>Contracted</code>, and <code>Effective</code> cost against a known invoice.</li>
-<li>Add the trivial Mandatory constants and <code>SERVICE_TYPE</code> lookups, and derive billing-period bounds.</li>
-<li>Attach key-value <code>Tags</code> and resource identity by joining <code>TAG_REFERENCES</code> and warehouse-level views.</li>
-<li>Run the transformed sample through the FOCUS Validator and iterate.</li>
+<li>Run on-demand and capacity-contract extracts through the FOCUS Validator and record what it flags.</li>
+<li>Add <code>ServiceProviderName</code>, <code>ProviderName</code>, and <code>PublisherName</code> literals.</li>
+<li>Rework capacity-contract handling: <code>Purchase</code> rows, invoice-basis <code>BilledCost</code>, a conformant <code>ContractApplied</code>, and empty <code>CapacityReservation</code> columns.</li>
+<li>Emit <code>ChargeCategory: Credit</code> for rebates and support credits, and correct <code>ChargeFrequency</code> and <code>RegionName</code>.</li>
+<li>Plan a resource-level grain with <code>ResourceId</code> and <code>Tags</code>, then the SKU columns.</li>
+<li>Engage <code>member-cert@finops.org</code> on the Conformant RFI once the view validates clean and leaves preview.</li>
 </ol>
+<hr>
 <h2 id="confidence-summary">Confidence summary</h2>
 <ul>
-<li>Data source structure (views, columns, daily grain, hierarchy): high confidence, taken from current Snowflake documentation for <code>USAGE_IN_CURRENCY_DAILY</code>, <code>METERING_DAILY_HISTORY</code>, and the cost-attribution and object-tagging guides.</li>
-<li>Feature-level classifications: high confidence. Levels were checked against the FOCUS v1.2 content-constraint reference; the bundled table was cache-validated on 2026-07-06 against the live spec index, which confirmed v1.2 exists and v1.4 (2026-06-04) is the latest ratified version, with no refresh needed.</li>
-<li>Cost reconciliation as substantive: high confidence. Capacity commitments, cloud-services adjustments, and data-sharing rebates are documented discounts and adjustments applied through balance sources, so list, contracted, and effective cost require reconciliation, not a copy.</li>
-<li>Overall readiness band (Emerging): moderate to high confidence. Snowflake has strong daily currency data and the right allocation primitives, but no FOCUS-shaped dataset, no consolidated cost quartet per line, and native names and enums throughout.</li>
-<li>Certification status: Snowflake is not on the FOCUS provider &ldquo;get started&rdquo; page and holds no FinOps Certified FOCUS designation; this report assesses readiness only and is not a certification result.</li>
-<li>Items to confirm on a live run: exact reconciliation of <code>USAGE_IN_CURRENCY</code> to a billing statement including overage lines, and the current certification badge version on the program page.</li>
+<li><strong>Data source (high):</strong> Snowflake documents the view field by field, with cost formulas, grain, and known limitations, so the per-column mapping rests on published schema. The provider directory entry (v1.3, Public Preview, docs link to this view) was confirmed through the FOCUS site on 2026-12-14.</li>
+<li><strong>Feature levels (high):</strong> Taken from the bundled v1.2 reference and checked live against the v1.3 specification on 2026-12-14, including every v1.3 addition. The bundled table&rsquo;s version list is stale (it predates v1.5), so v1.3 levels were drawn from the live spec rather than the cache.</li>
+<li><strong>Missing Mandatory columns are trivial (high):</strong> All three are fixed literals.</li>
+<li><strong><code>BilledCost</code> deviation for capacity customers (moderate):</strong> Snowflake&rsquo;s definition and its <code>InvoiceId</code> limitation point to drawdown-basis billed cost, but whether a capacity <code>Purchase</code> row also appears, and how the two reconcile, needs a live extract.</li>
+<li><strong><code>ContractApplied</code> structure (moderate):</strong> The documentation shows only custom properties; the FOCUS-required <code>Elements</code> keys may exist without being documented.</li>
+<li><strong><code>ChargeCategory</code> Credit gap (moderate):</strong> Rebate and support-credit billing types exist in Snowflake&rsquo;s native views; whether they flow into this view, and under which category, is not documented.</li>
+<li><strong>N/A classifications (moderate):</strong> Treating Snowflake capacity contracts as contract commitments rather than commitment discounts, and <code>BillingAccountType</code> as single-valued, are judgment calls on the business model. Reseller-billed organizations, if present in the view, would also affect <code>InvoiceIssuerName</code>.</li>
+<li><strong>Coverage (moderate):</strong> Non-USD billing contracts and tax lines are not addressed in the view documentation.</li>
+<li><strong>Certification baseline (moderate):</strong> The badge has historically been v1.2; confirm the current version on the program page.</li>
 </ul>
+<hr>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Snowflake, USAGE_IN_CURRENCY_DAILY view: https://docs.snowflake.com/en/sql-reference/organization-usage/usage_in_currency_daily</li>
-<li>Snowflake, METERING_DAILY_HISTORY view: https://docs.snowflake.com/en/sql-reference/organization-usage/metering_daily_history</li>
-<li>Snowflake, Attributing cost (object tags, query tags, WAREHOUSE_METERING_HISTORY, QUERY_ATTRIBUTION_HISTORY, TAG_REFERENCES): https://docs.snowflake.com/en/user-guide/cost-attributing</li>
-<li>Snowflake, Introduction to object tagging: https://docs.snowflake.com/en/user-guide/object-tagging/introduction</li>
-<li>FOCUS Specification: https://focus.finops.org/focus-specification/</li>
-<li>FOCUS tooling: FOCUS Validator, FOCUS Converter, FOCUS Requirements Model.</li>
+<li>Snowflake, &ldquo;FOCUS_COST_USAGE_V1_3 view&rdquo;: https://docs.snowflake.com/en/sql-reference/billing/focus_cost_usage_v1_3</li>
+<li>Snowflake, &ldquo;USAGE_IN_CURRENCY_DAILY view&rdquo;: https://docs.snowflake.com/en/sql-reference/organization-usage/usage_in_currency_daily</li>
+<li>FOCUS, &ldquo;Get started with FOCUS datasets&rdquo; (provider directory): https://focus.finops.org/docs/implementation/get-started/get-started-with-focus-datasets/</li>
+<li>FOCUS Specification v1.3: https://focus.finops.org/docs/specification/v1-3/</li>
+<li>FOCUS column library: https://focus.finops.org/focus-columns/</li>
+<li>FOCUS Validator and Requirements Model: https://focus.finops.org/</li>
 </ul>
 <hr>
 <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community report based on public documentation. It is not a FOCUS or FinOps Foundation deliverable.</p>
@@ -523,7 +612,7 @@ To correct it, open an issue or pull request in this repository with public evid
 </article>
 <nav class="bf-pager" aria-label="Previous and next report"><a class="bf-pager__prev" href="Shadeform-FOCUS-Gap-Analysis.html"><small>Previous</small><b>Shadeform</b></a><a class="bf-pager__next" href="Snyk-FOCUS-Gap-Analysis.html"><small>Next</small><b>Snyk</b></a></nav>
 </main>
-<nav class="bf-toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#part-1-the-conformance-gap">Part 1: The conformance gap</a><ol><li><a href="#11-the-data-source">1.1 The data source</a></li><li><a href="#12-how-conformance-is-judged">1.2 How conformance is judged</a></li><li><a href="#13-column-by-column-status">1.3 Column-by-column status</a></li><li><a href="#14-whats-solved-and-what-remains">1.4 What&rsquo;s solved, and what remains</a></li><li><a href="#15-deviations-to-fix">1.5 Deviations to fix</a></li></ol></li><li><a href="#part-2-the-path-forward">Part 2: The path forward</a><ol><li><a href="#21-which-focus-version-to-target">2.1 Which FOCUS version to target</a></li><li><a href="#22-what-certification-requires">2.2 What certification requires</a></li><li><a href="#23-phased-roadmap">2.3 Phased roadmap</a></li><li><a href="#24-focus-use-cases-unlocked">2.4 FOCUS Use Cases unlocked</a></li></ol></li><li><a href="#part-3-immediate-next-steps">Part 3: Immediate next steps</a></li><li><a href="#confidence-summary">Confidence summary</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<nav class="bf-toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#executive-summary">Executive summary</a><ol><li><a href="#readiness-rag">Readiness (RAG)</a></li></ol></li><li><a href="#part-1-the-conformance-gap">Part 1: The conformance gap</a><ol><li><a href="#11-the-data-source">1.1 The data source</a></li><li><a href="#12-how-conformance-is-judged">1.2 How conformance is judged</a></li><li><a href="#13-column-by-column-status">1.3 Column-by-column status</a></li><li><a href="#14-what-is-solved-and-what-remains">1.4 What is solved, and what remains</a></li><li><a href="#15-deviations-to-fix">1.5 Deviations to fix</a></li></ol></li><li><a href="#part-2-the-path-forward">Part 2: The path forward</a><ol><li><a href="#21-which-focus-version-to-target">2.1 Which FOCUS version to target</a></li><li><a href="#22-what-certification-requires">2.2 What certification requires</a></li><li><a href="#23-phased-roadmap">2.3 Phased roadmap</a></li><li><a href="#24-focus-use-cases-unlocked">2.4 FOCUS Use Cases unlocked</a></li></ol></li><li><a href="#part-3-immediate-next-steps">Part 3: Immediate next steps</a></li><li><a href="#confidence-summary">Confidence summary</a></li><li><a href="#sources">Sources</a></li></ol></nav>
 </div>
 </div>
 <footer class="bf-footer">

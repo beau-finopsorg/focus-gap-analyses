@@ -1,8 +1,6 @@
-# CoreWeave & FOCUS: Data Generator Gap Analysis
+# CoreWeave and FOCUS: Conformance Gap Analysis
 
-*Analysis run: June 25, 2026*
-
-> **Update, December 13, 2026.** focus.finops.org now lists CoreWeave as a FOCUS data generator supporting FOCUS 1.0 (in public preview). This report predates that listing, so its column findings may be out of date. The scorecard shows CoreWeave as Supported.
+*Analysis run: December 14, 2026*
 
 
 > **About this report.** This is an unofficial community reading of public documentation on the "Analysis run" date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
@@ -10,171 +8,218 @@
 > It is not an official FOCUS, FinOps Foundation, or Linux Foundation publication.
 > To correct it, open an issue or pull request in this repository with public evidence. See [DISCLAIMER.md](../DISCLAIMER.md).
 
-**Company:** CoreWeave  
-**Prepared:** June 25, 2026  
-**Source:** CoreWeave billing API; CoreWeave invoice portal  
-**Baseline:** FOCUS v1.2 | **Build target:** FOCUS v1.4  
-**Tally:** 33 Present, 11 Deviation, 0 Missing Mandatory, 5 Missing Conditional, 1 Missing Recommended, 7 N/A
+**Provider:** CoreWeave
+**Product in scope:** CoreWeave FOCUS Billing Export API (`GET https://api.coreweave.com/v1/billing/focus`), covering CoreWeave Kubernetes Service (CKS) usage
+**Prepared:** 2026-12-14
+**Source analyzed:** CoreWeave documentation, "FOCUS usage export API (Public Preview)" (row schema, data grain, query parameters, and scope statement)
+**FOCUS baseline:** v1.0 (the version CoreWeave ships), with the distance to the v1.2 certification baseline assessed in Part 2
+**Status:** CoreWeave is a Supported FOCUS data generator per the focus.finops.org directory (FOCUS v1.0, Public Preview). This analysis assesses the completeness of that v1.0 export. Supported is distinct from FinOps Certified FOCUS Conformant, which is earned after submitting a Conformance Gap Report.
 
 ---
 
-## Executive Summary
+## Executive summary
 
-CoreWeave is a specialized GPU cloud provider offering NVIDIA H100, A100, H200, and other GPU instances billed per hour. CoreWeave also provides CPU instances, networking, storage (block and object), and Kubernetes-as-a-service. Instance IDs are available as ResourceId. Namespaces provide a sub-account grouping. CoreWeave offers reserved instances (monthly/quarterly/annual) that map to FOCUS CommitmentDiscount columns. All 21 Mandatory columns have source data. Seven columns are N/A: single-region billing rows do not split by availability zone, and tags are not exposed at the billing layer. The 11 Deviations cover enum derivation, ContractedCost enrichment, and CommitmentDiscount field population.
+CoreWeave now ships a real FOCUS export, and it is a usage export, not a cost export. The FOCUS Billing Export API returns hourly CKS usage using FOCUS v1.0 column names, with CoreWeave-specific columns correctly prefixed `x_`, schema metadata in every response, and clean JSON and CSV output. Time grain is excellent: one row per hour, SKU, zone, and cluster, with valid `ChargeCategory`, `ChargeFrequency`, `ServiceCategory`, and `PricingCategory` values.
 
-**Recommendation:** Implement one FOCUS row per CoreWeave resource type × instance × billing period. ResourceId = instance/pod ID. CommitmentDiscountType = "Reserved" for reserved GPU instances. PricingUnit = "GPU-Hours" for GPU instances; "CPU-Hours" for CPU; "GB" for storage.
+The gap is the one that matters most. CoreWeave's own documentation states that this preview returns "usage quantities only," and that cost fields "are planned for a later release on the same schema." As a result, five Mandatory columns are absent: `BilledCost`, `EffectiveCost`, `ListCost`, `ContractedCost`, and `BillingCurrency`. Four of them are substantive, because CoreWeave sells reservations, spot, and negotiated rates, so cost cannot be produced by copying a list price. Allocation is also thin: rows are aggregated across nodes, with no `ResourceId`, tags, or sub-account columns, and cluster identity is the finest allocation key.
+
+This replaces the June 2026 report, which predated CoreWeave's export and rated a hypothetical mapping of CoreWeave billing data rather than a published FOCUS dataset.
+
+**Stat strip:** 43 FOCUS columns (v1.0). 24 present (2 with a deviation). 4 of 5 Mandatory gaps are substantive (the four cost columns). 14 Conditional columns missing where the model applies.
+
+**Recommendation:** Ship the planned cost columns (`BilledCost`, `EffectiveCost`, `ListCost`, `ContractedCost`) with `BillingCurrency`, and populate `PricingCategory` in the default view. Those changes close every Mandatory gap and turn a usage feed into a cost dataset. Then add resource-level rows, tags, and the commitment-discount columns for reservations, and move the schema to v1.2 before pursuing certification.
+
+### Readiness (RAG)
+
+| Dimension | Rating |
+|---|---|
+| Cost | Gap |
+| Granularity | Strong |
+| Allocation | Gap |
+| Coverage | Partial |
+| FOCUS shape | Partial |
+| **Overall band** | **Partially aligned** |
 
 ---
 
-## Part 1: The Conformance Gap
+## Part 1: The conformance gap
 
-### 1.1 The Data Source
+CoreWeave already emits FOCUS-named rows. This section covers what the export contains, how conformance is judged, and where each v1.0 column stands.
 
-**CoreWeave Billing API and Invoice Portal**: CoreWeave provides billing data via API and invoice exports. Key fields: instance type, GPU model, hours used, hourly rate, reservation ID, namespace, billing period, total amount.
+### 1.1 The data source
 
-Key characteristics:
-- **GPU-first compute:** NVIDIA H100, H200, A100, A40, RTX A6000 instances billed per GPU-Hour. Instance families have different GPU counts per instance.
-- **CPU and general compute:** CPU-only instances for non-GPU workloads.
-- **Networking:** Egress and load balancer costs.
-- **Storage:** Block storage (SSD) and object storage (compatible with S3 API).
-- **Kubernetes-as-a-service:** Managed Kubernetes clusters billed for control plane and node hours.
-- **Reserved instances:** CoreWeave offers 1-month, 3-month, and 12-month GPU reservations at discounted rates. These are FOCUS CommitmentDiscount constructs.
-- **Namespace hierarchy:** CoreWeave namespaces group resources within an account and map to SubAccountId.
-- **Regional:** CoreWeave operates in multiple US regions (LAS1, ORD1, EWR1). RegionId is available.
-- **Public pricing:** CoreWeave publishes per-GPU-Hour pricing for on-demand instances. ListUnitPrice derivable.
+The FOCUS Billing Export API is a single paginated `GET` endpoint authenticated with an organization-scoped API token that holds the Billing Viewer role. FOCUS export must be enabled for the organization.
 
-### 1.2 How Conformance Is Judged
+Characteristics relevant to FOCUS:
 
-FOCUS conformance is column-driven. CoreWeave reserved instances are true CommitmentDiscount constructs (reserved capacity with a commitment period). This differs from Datadog annual plans (pricing tiers only). CoreWeave reservations generate both the reserved row and usage rows that reference CommitmentDiscountId.
+- **Scope:** CKS only in this preview (GPU and CPU instances, storage, and public IP addresses). Other CoreWeave products are not yet included.
+- **Usage, not cost:** The documentation lists "Cost or dollar amounts" as excluded from the preview. Third-party tools that ingest the feed, such as Vantage, compute cost by multiplying usage by public list prices or customer-entered negotiated rates.
+- **Time grain:** Hourly `[start, end)` charge periods in UTC. History begins 2025-12-31T22:00:00Z (the January 2026 invoice month). Each request covers at most 90 days.
+- **Two mutually exclusive views:** `group_by=location` (the default) returns one row per hour, zone, cluster, and SKU, with `PricingCategory` and `x_CapacityPlan` null. `group_by=capacity_plan` returns one row per hour, SKU, and capacity plan (On-Demand, Reservation, Spot, Flex-Usage), with zone, region, and cluster null. Total `PricingQuantity` reconciles across the two.
+- **Aggregation:** Usage is summed across all nodes and resources in a bucket. The API never emits per-node or per-resource rows.
+- **Schema:** 29 columns: 25 FOCUS v1.0 columns and 4 extensions (`x_CapacityPlan`, `x_ClusterId`, `x_ClusterName`, `x_ProductFamily`). CSV headers use exact FOCUS column names, and inapplicable columns are left empty rather than dropped.
+- **Constants:** `InvoiceIssuerName` is `CoreWeave, Inc.`; `ProviderName` and `PublisherName` are `CoreWeave`.
+- **Excluded from the preview:** cost amounts, project-level attribution, resource tags, and per-resource rows. `ChargeClass`, `ChargeDescription`, and `ResourceType` are null in this release.
 
-### 1.3 Column-by-Column Status: All 57 FOCUS v1.2 Columns
+### 1.2 How conformance is judged
 
-| FOCUS Column | Level (v1.2) | CoreWeave source | Status |
+FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the provider's business model triggers the condition), Recommended, or Optional. Conformance is judged column by column against the FOCUS Requirements Model. A dataset is conformant when every Mandatory column is present and correctly typed, every applicable Conditional column is populated, and values honor FOCUS allowed-value sets and formats.
+
+Feature levels in this report come from the bundled v1.2 reference, adjusted to the 43-column v1.0 set, and were spot-checked live against the FOCUS v1.0 specification on 2026-12-14 (`BillingCurrency` and `ContractedCost` Mandatory, `ChargeDescription` Mandatory and nullable, `ChargeFrequency` Recommended, `ConsumedQuantity`, `PricingCategory`, and `ResourceId` Conditional). The live spec now lists v1.5 as the latest release; the certification badge remains anchored to v1.2.
+
+### 1.3 Column-by-column status
+
+Legend: Present; Present, deviation to fix; Missing: Mandatory; Missing: Recommended; Missing: Conditional; N/A: null valid.
+
+| FOCUS Column | Level | In the source? | Status |
 |---|---|---|---|
-| BilledCost | Mandatory | Invoice amount per resource per billing period | Present |
-| EffectiveCost | Mandatory | On-demand: = BilledCost; reserved: amortize reservation fee across commitment period | Deviation |
-| ListCost | Mandatory | On-demand hourly rate × hours from CoreWeave pricing page | Present |
-| ContractedCost | Mandatory | Reserved rate × hours; enterprise contract rate × usage | Deviation |
-| BillingAccountId | Mandatory | CoreWeave account ID | Present |
-| BillingAccountName | Mandatory | Account name | Present |
-| BillingCurrency | Mandatory | USD | Present |
-| BillingPeriodStart | Mandatory | First day of billing month | Present |
-| BillingPeriodEnd | Mandatory | Last day of billing month | Present |
-| ChargePeriodStart | Mandatory | Start of usage period | Present |
-| ChargePeriodEnd | Mandatory | End of usage period | Present |
-| ChargeDescription | Mandatory | Derive: instance type + GPU model (e.g., "CoreWeave H100 SXM5 · 8 GPU Instance") | Deviation |
-| ChargeCategory | Mandatory | Derive: "Usage" for compute/storage/network; "Purchase" for reserved instance upfront fees | Deviation |
-| ChargeClass | Mandatory (nullable) | null except for corrections | Present |
-| InvoiceIssuerName | Mandatory | "CoreWeave, Inc." | Present |
-| ProviderName | Mandatory (dep. v1.3) | "CoreWeave" | Present |
-| PublisherName | Mandatory (dep. v1.3) | "CoreWeave" | Present |
-| ServiceName | Mandatory | "CoreWeave GPU Compute", "CoreWeave CPU Compute", "CoreWeave Block Storage", "CoreWeave Object Storage", "CoreWeave Networking" | Present |
-| ServiceCategory | Mandatory | Derive: "Compute" for GPU/CPU; "Storage" for block/object; "Networking" for egress/LB | Deviation |
-| PricingQuantity | Mandatory | Hours for compute; GB for storage; GB for egress | Present |
-| PricingUnit | Mandatory | "GPU-Hours" for GPU instances; "CPU-Hours" for CPU instances; "GB" for storage and egress | Deviation |
-| ConsumedQuantity | Conditional | = PricingQuantity | Present |
-| ConsumedUnit | Conditional | = PricingUnit | Present |
-| ListUnitPrice | Conditional | On-demand hourly rate per instance type from CoreWeave pricing page | Present |
-| ContractedUnitPrice | Conditional | Reserved instance rate per GPU-Hour; enterprise contract rate | Deviation |
-| PricingCategory | Conditional | "Standard" for on-demand; "Committed" for reserved instances | Deviation |
-| ChargeFrequency | Conditional | "Usage-Based" for on-demand; "Recurring" for reserved | Deviation |
-| BillingAccountType | Conditional | "Enterprise" or "Direct" | Present |
-| SubAccountId | Conditional | CoreWeave namespace ID | Present |
-| SubAccountName | Conditional | Namespace name | Present |
-| SubAccountType | Conditional | "Namespace" | Present |
-| ResourceId | Conditional | Instance ID or pod ID | Present |
-| ResourceName | Conditional | Instance or pod name | Present |
-| ResourceType | Conditional | GPU instance family (e.g., "H100 SXM5 80GB × 8") or "Block Storage Volume" | Present |
-| SkuId | Conditional | CoreWeave instance type code | Present |
-| Tags | Conditional | N/A: CoreWeave billing does not expose Kubernetes labels at the billing layer | N/A |
-| PricingCurrency | Conditional | USD | Present |
-| PricingCurrencyListUnitPrice | Conditional | = ListUnitPrice | Present |
-| PricingCurrencyContractedUnitPrice | Conditional | = ContractedUnitPrice; Deviation for enterprise | Deviation |
-| PricingCurrencyEffectiveCost | Conditional | = EffectiveCost; Deviation for reservation amortization | Deviation |
-| SkuMeter | Conditional | GPU model and count (e.g., "H100 SXM5 80GB × 8 GPU-Hours") | Deviation |
-| SkuPriceId | Conditional | Not in billing API | Missing: Conditional |
-| SkuPriceDetails | Conditional | Not applicable | Missing: Conditional |
-| RegionId | Conditional | CoreWeave data center code (LAS1, ORD1, EWR1) | Present |
-| RegionName | Conditional | Data center name (e.g., "Las Vegas", "Chicago") | Present |
-| CommitmentDiscountId | Conditional | CoreWeave reservation ID | Present |
-| CommitmentDiscountName | Conditional | Reservation name or description | Present |
-| CommitmentDiscountType | Conditional | "Reserved" | Present |
-| CommitmentDiscountCategory | Conditional | "Usage" (capacity reservation for GPU-Hours) | Present |
-| CommitmentDiscountStatus | Conditional | "Used" or "Unused" per hour | Present |
-| CommitmentDiscountQuantity | Conditional | Reserved GPU-Hours per period | Present |
-| CommitmentDiscountUnit | Conditional | "GPU-Hours" | Present |
-| CapacityReservationId | Conditional | N/A: CommitmentDiscount covers the CoreWeave reservation construct | N/A |
-| CapacityReservationStatus | Conditional | N/A | N/A |
-| InvoiceId | Recommended | Invoice number from CoreWeave portal | Present |
-| ServiceSubcategory | Recommended | "GPU Compute", "CPU Compute", "Block Storage", "Object Storage", "Network Egress" | Missing: Recommended |
-| AvailabilityZone | Recommended | N/A: CoreWeave data centers are single-AZ locations | N/A |
+| AvailabilityZone | R | `AvailabilityZone` (location view) | Present |
+| BilledCost | M | No | Missing: Mandatory |
+| BillingAccountId | M | `BillingAccountId` (organization ID) | Present |
+| BillingAccountName | M | `BillingAccountName` | Present |
+| BillingCurrency | M | No | Missing: Mandatory |
+| BillingPeriodEnd | M | `BillingPeriodEnd` | Present |
+| BillingPeriodStart | M | `BillingPeriodStart` | Present |
+| ChargeCategory | M | `ChargeCategory` (`Usage`) | Present |
+| ChargeClass | M | `ChargeClass` (null) | Present |
+| ChargeDescription | M | `ChargeDescription` (always null) | Present, deviation to fix |
+| ChargeFrequency | R | `ChargeFrequency` (`Usage-Based`) | Present |
+| ChargePeriodEnd | M | `ChargePeriodEnd` (hourly) | Present |
+| ChargePeriodStart | M | `ChargePeriodStart` (hourly) | Present |
+| CommitmentDiscountCategory | C | No | Missing: Conditional |
+| CommitmentDiscountId | C | No | Missing: Conditional |
+| CommitmentDiscountName | C | No | Missing: Conditional |
+| CommitmentDiscountStatus | C | No | Missing: Conditional |
+| CommitmentDiscountType | C | No | Missing: Conditional |
+| ConsumedQuantity | C | `ConsumedQuantity` | Present |
+| ConsumedUnit | C | `ConsumedUnit` | Present |
+| ContractedCost | M | No | Missing: Mandatory |
+| ContractedUnitPrice | C | No | Missing: Conditional |
+| EffectiveCost | M | No | Missing: Mandatory |
+| InvoiceIssuerName | M | `InvoiceIssuerName` (`CoreWeave, Inc.`) | Present |
+| ListCost | M | No | Missing: Mandatory |
+| ListUnitPrice | C | No | Missing: Conditional |
+| PricingCategory | C | `PricingCategory` (null in the default location view) | Present, deviation to fix |
+| PricingQuantity | M | `PricingQuantity` | Present |
+| PricingUnit | M | `PricingUnit` (`GPU-Hours`, `vCPU-Hours`, `GiB-Hours`, `IP-Hours`, `Instance-Hours`) | Present |
+| ProviderName | M | `ProviderName` (`CoreWeave`) | Present |
+| PublisherName | M | `PublisherName` (`CoreWeave`) | Present |
+| RegionId | C | `RegionId` (location view) | Present |
+| RegionName | C | `RegionName` (location view) | Present |
+| ResourceId | C | No (rows aggregated across resources) | Missing: Conditional |
+| ResourceName | C | No | Missing: Conditional |
+| ResourceType | C | `ResourceType` (null in this release) | Missing: Conditional |
+| ServiceCategory | M | `ServiceCategory` (`Compute`, `Storage`) | Present |
+| ServiceName | M | `ServiceName` (`GPU Compute`, `Object Storage`) | Present |
+| SkuId | C | `SkuId` (`gd-8xh100ib-i128`) | Present |
+| SkuPriceId | C | No | Missing: Conditional |
+| SubAccountId | C | No (`x_ClusterId` only) | Missing: Conditional |
+| SubAccountName | C | No (`x_ClusterName` only) | Missing: Conditional |
+| Tags | C | No | Missing: Conditional |
 
-**Tally:** 33 Present, 11 Deviation, 0 Missing Mandatory, 5 Missing Conditional, 1 Missing Recommended, 7 N/A
+**Reading the tally:** Of 43 v1.0 columns, 24 are Present (2 of them carrying a deviation), 5 Mandatory are missing, 14 Conditional are missing where CoreWeave's model triggers them (commitment discounts for reservations, unit prices, resource identity, SKU price identity, sub-accounts, and tags), 0 Recommended are missing, and 0 are N/A. `ResourceType` is emitted as an empty column and counts as missing because it carries no data.
 
-### 1.4 What Is Solved, and What Remains
+### 1.4 What is solved, and what remains
 
-**Solved:** Instance IDs, GPU models, namespace hierarchy, reservation IDs, regional data centers, public on-demand pricing, invoice numbers. All 21 Mandatory columns have source data.
+**Solved:** The structural work is done well. Billing account, billing and charge periods, service identity, SKU, location, usage quantities, and units arrive with FOCUS column IDs and valid values. Hourly charge periods aligned to the invoice month are finer than most FOCUS exports. The fixed-literal Mandatory columns (`ProviderName`, `PublisherName`, `InvoiceIssuerName`, `ChargeClass`) are already present.
 
-**Remaining:** Enterprise contract ContractedCost requires supplementary data. SkuPriceId absent.
+**The substantive gap is cost.** Four Mandatory cost columns are absent, and they are not a trivial copy of one another. CoreWeave prices the same SKU differently under On-Demand, Reservation, Spot, and Flex-Usage plans, and enterprise customers negotiate rates. That means `ListCost`, `ContractedCost`, `BilledCost`, and `EffectiveCost` diverge, and reservation fees must be amortized into `EffectiveCost`. Producing them requires rating each hourly row against the customer's actual plan and contract. CoreWeave has said these fields are planned on the same schema, which is the right design.
 
-### 1.5 Deviations to Fix
+**The trivial Mandatory gap:** `BillingCurrency` is a single literal per account. It belongs in the same release as the cost columns, since it denominates them.
 
-**PricingUnit:** "GPU-Hours" for GPU instances; "CPU-Hours" for CPU; "GB" for storage and egress. Build instance-type → PricingUnit lookup.
+**Conditional gaps worth closing:**
 
-**CommitmentDiscount columns:** CoreWeave reservations are true CommitmentDiscount constructs. Populate CommitmentDiscountId, CommitmentDiscountType = "Reserved", CommitmentDiscountCategory = "Usage", CommitmentDiscountStatus = "Used"/"Unused".
+- **Commitment discounts:** CoreWeave sells reservations and already labels them `Committed` in `PricingCategory`. The commitment-discount columns are required wherever a provider supports commitment-based discounts, so a reservation identifier, type, and used or unused status are needed.
+- **Resource identity:** CKS bills provisioned nodes and volumes that carry identifiers, so `ResourceId`, `ResourceName`, and `ResourceType` apply. The current aggregation removes them.
+- **Sub-accounts and tags:** The documentation lists project-level attribution and resource tags as excluded from the preview, which implies the constructs exist. Cluster identity through `x_ClusterId` is a useful stopgap but is not a FOCUS allocation column.
+- **Unit prices:** `ListUnitPrice`, `ContractedUnitPrice`, and `SkuPriceId` arrive naturally once rows are rated.
 
-**EffectiveCost:** For reserved instances, amortize the upfront/periodic reservation fee across GPU-hours consumed.
+### 1.5 Deviations to fix
+
+- `PricingCategory`: Null in the default `location` view. In v1.0, `PricingCategory` must not be null on `Usage` rows when the provider supports more than one pricing category, which CoreWeave does. A row that carries both location and capacity plan would fix this and the next item together.
+- **Split views:** Location (zone, region, cluster) and rate class (capacity plan) never appear on the same row. A consumer who needs regional cost by pricing model cannot join the two views, because they are pivots, not keyed subsets. Once cost columns arrive, the default view will have cost without pricing category, and the other will have cost without location. A single grain of hour, zone, cluster, SKU, and capacity plan would remove the trade-off.
+- `ChargeDescription`: Always null. The column is Mandatory and nullable, but the spec says it should not be null. A short description built from the SKU and capacity plan would satisfy it.
+
+**Already done right:** FOCUS column IDs used natively, `x_` prefixes on extensions, schema metadata (`FocusVersion`, column definitions) in every response, ISO 8601 hourly periods with inclusive start and exclusive end, valid enum values for `ChargeCategory`, `ChargeFrequency`, `ServiceCategory`, and `PricingCategory`, and a documented data-freshness timestamp (`data_as_of`).
 
 ---
 
-## Part 2: The Path Forward
+## Part 2: The path forward
 
-### 2.1 Which FOCUS Version to Target
+### 2.1 Which FOCUS version to target
 
-Build to FOCUS v1.4 (June 4, 2026); certify at FOCUS v1.2.
+CoreWeave ships v1.0. The certification badge is anchored to v1.2, and the latest ratified release is now v1.5.
 
-### 2.2 What Certification Requires
+The distance from v1.0 to v1.2 is modest for the Mandatory set: v1.2 has the same 21 Mandatory columns as v1.0, so the five Mandatory gaps above are the full Mandatory gap at v1.2 as well. v1.1 and v1.2 add 14 columns, and several apply to CoreWeave:
 
-Contact `member-cert@finops.org` for the RFI. CommitmentDiscount columns require full population for GPU reservations.
+- `ServiceSubcategory` (Recommended): derivable from `x_ProductFamily` and the SKU.
+- `SkuMeter` and `SkuPriceDetails` (Conditional): describe GPU, vCPU, and storage meters, which `x_ProductFamily` and the SKU naming already encode.
+- `CommitmentDiscountQuantity` and `CommitmentDiscountUnit` (Conditional): apply if reservations are modeled as commitment discounts.
+- `CapacityReservationId` and `CapacityReservationStatus` (Conditional): apply if reservations are modeled as reserved capacity. CoreWeave should decide which model fits its Reservation plan, or use both where a reservation both holds capacity and discounts the rate.
+- `SubAccountType` (Conditional): follows from adding sub-accounts.
+- `InvoiceId` (Recommended): useful for invoice reconciliation once cost is present.
+- `BillingAccountType` (Conditional) and the four pricing-currency columns (Conditional): likely N/A if CoreWeave has one billing account type and prices and bills in the same currency.
 
-### 2.3 Phased Roadmap
+Build the cost release directly to v1.2 rather than adding cost to v1.0 and migrating later. `ProviderName` and `PublisherName` are deprecated in v1.3 and removed in v1.4, so treat them as v1.2-scoped.
 
-**Phase 0:** Enable CoreWeave billing API access. Pull one month of per-instance billing data.
+### 2.2 What certification requires
 
-**Phase 1: On-demand compute.** Map GPU and CPU instance rows. Derive ChargeCategory, ServiceCategory, PricingUnit, RegionId, ResourceId, SubAccount.
+FOCUS conformance for data generators runs through the FinOps Foundation. CoreWeave is listed as a Supported data generator; the Conformant designation is earned by submitting a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report (this analysis is its seed). Membership is required for certification; contributing to the spec is open and free. Contact `member-cert@finops.org` for the RFI. Validate output with the open-source FOCUS Validator against the Requirements Model. A usage-only dataset cannot pass, since the cost columns are Mandatory.
 
-**Phase 2: Reserved instances.** Add CommitmentDiscount columns. Calculate EffectiveCost amortization.
+### 2.3 Phased roadmap
 
-**Phase 3: Storage and networking.** Add block storage, object storage, and egress rows. Add ServiceSubcategory.
+**Phase 0: Validate what exists.** Run a sample from both views through the FOCUS Validator at v1.0 to confirm types and surface deviations not visible in the documentation.
 
-**Phase 4: Certify.** Drop ProviderName, PublisherName (v1.4). Validate and certify.
+**Phase 1: Close the Mandatory gaps.** Add `BilledCost`, `EffectiveCost`, `ListCost`, `ContractedCost`, and `BillingCurrency`, rated per row against the customer's capacity plan and contract, with reservation fees amortized into `EffectiveCost`. This is the release CoreWeave has already announced as planned.
+
+**Phase 2: Fix the deviations.** Merge the two views into one grain that carries location and capacity plan, so `PricingCategory` is never null on usage rows. Populate `ChargeDescription`.
+
+**Phase 3: Round out Conditional columns.** Emit per-resource rows with `ResourceId`, `ResourceName`, and `ResourceType`. Add the commitment-discount columns for reservations, `ListUnitPrice`, `ContractedUnitPrice`, `SkuPriceId`, sub-accounts for projects, and `Tags` from Kubernetes labels or resource tags. Emit `Purchase` rows for reservation fees and `Credit` and `Tax` rows where they exist. Extend coverage beyond CKS.
+
+**Phase 4: Move to v1.2 and certify.** Add the v1.1 and v1.2 columns listed in 2.1, exit public preview, and pursue the Conformant designation. Track v1.3 through v1.5 afterward and drop `Provider` and `Publisher` when moving past v1.2.
+
+### 2.4 FOCUS Use Cases unlocked
+
+- **Available today (usage only):** hourly usage trending by SKU, service, zone, region, and cluster, and rate-class mix from the capacity-plan view. No FOCUS cost use case is fully supported yet, because each relies on a cost column.
+- **Unlocked by Phase 1:** `Analyze costs by service name`, `Analyze service costs by region`, `Analyze costs by availability zone for a subaccount` (at the zone level, without the sub-account), `Report costs by service category`, `Update budgets with billed costs`, and `Verify accuracy of provider invoices`.
+- **Unlocked by Phase 3:** `Analyze resource costs by SKU` and `Analyze costs of components of a resource` once per-resource rows exist; `Analyze service costs by subaccount` and `Compare billed cost per subaccount to budget` once sub-accounts exist; `Analyze tag coverage` once tags exist; `Identify unused commitments`, `Report commitment discount purchases`, and `Determine effective savings rate` once reservations carry commitment-discount columns and `Purchase` rows.
+- **Out of scope for this export:** `Analyze marketplace vendors costs`, since no marketplace or third-party charges appear in the CKS usage export.
 
 ---
 
-## Part 3: Immediate Next Steps
+## Part 3: Immediate next steps
 
-1. Enable CoreWeave billing API access.
-2. Pull one month of per-instance GPU usage data.
-3. Implement Phase 1 on-demand compute transform and run through FOCUS Validator.
-4. Open the RFI with `member-cert@finops.org`.
+1. Run a sample from each view through the FOCUS Validator at v1.0 and record what it flags.
+2. Ship the planned cost columns and `BillingCurrency`, rated per row against the actual capacity plan and contract.
+3. Merge the location and capacity-plan views into one grain, and populate `ChargeDescription`.
+4. Decide how reservations map to FOCUS (commitment discount, capacity reservation, or both) and emit the matching columns.
+5. Add per-resource rows, sub-accounts, and tags, then extend coverage beyond CKS.
+6. Target v1.2 for the cost release and engage `member-cert@finops.org` once the dataset validates clean.
 
 ---
 
-## Confidence Summary
+## Confidence summary
 
-- **High:** CoreWeave billing provides instance-level data with GPU model, hours, region. All 33 Present columns are grounded in billing fields.
-- **High:** CommitmentDiscount columns map directly to CoreWeave GPU reservations.
-- **Moderate:** EffectiveCost amortization for reserved instances. Confirm amortization period with CoreWeave documentation.
-- **Low:** Enterprise contract ContractedCost. Custom negotiated rates require supplementary data.
+- **Data source (high):** CoreWeave's documentation publishes the full 29-column row schema, both views, and an explicit scope statement, so the mapping rests on published schema rather than inference.
+- **Cost columns and BillingCurrency absent (high):** The documentation states the preview returns usage quantities only, and neither the row schema nor the page mentions `BillingCurrency` or any cost column.
+- **Cost gap is substantive (high):** Multiple capacity plans and negotiated rates are documented; reservation amortization details are not public, so the exact `EffectiveCost` method is unknown.
+- **Conditional classifications (moderate):** Sub-accounts and tags are classified as applicable because the documentation lists project-level attribution and resource tags as excluded from the preview. Whether CoreWeave models reservations as commitment discounts, capacity reservations, or both is not documented.
+- **PricingCategory deviation (high):** The documentation states it is null in the default view, and the v1.0 text requires it on usage rows when a provider has more than one pricing category.
+- **v1.2 applicability of the pricing-currency and BillingAccountType columns (moderate):** Classified as likely N/A on the basis of CoreWeave's US-dollar public pricing; the export does not document billing currency or account types, so this is not confirmed.
+- **Feature levels (high):** Taken from the bundled reference adjusted to v1.0 and spot-checked live against the FOCUS v1.0 specification on 2026-12-14. The bundled table predates v1.5; no v1.0 or v1.2 levels relied on here changed.
+- **Not run:** No live sample was available, so no Validator run was performed.
 
 ---
 
 ## Sources
 
-- CoreWeave Pricing: [coreweave.com/gpu-cloud/pricing](https://www.coreweave.com/gpu-cloud/pricing)
-- CoreWeave Documentation: [docs.coreweave.com](https://docs.coreweave.com)
-- FOCUS Specification v1.2: [focus.finops.org](https://focus.finops.org/focus-specification/v1-2/)
-- FinOps Certified FOCUS v1.2 Conformant: [finops.org/certification](https://www.finops.org/certification-for-organizations/finops-certified-focus-conformant/)
+- CoreWeave, "FOCUS usage export API (Public Preview)": https://docs.coreweave.com/billing/focus-export-api
+- FOCUS, "Get started with FOCUS datasets" (provider directory): https://focus.finops.org/docs/implementation/get-started/get-started-with-focus-datasets/
+- Vantage, "Vantage Launches Support for CoreWeave Costs in Public Preview": https://www.vantage.sh/blog/coreweave-cost-management
+- FOCUS Specification v1.0: https://focus.finops.org/docs/specification/v1-0/
+- FOCUS Specification v1.2: https://focus.finops.org/focus-specification/v1-2/
+- FinOps Certified FOCUS v1.2 Conformant: https://www.finops.org/certification-for-organizations/finops-certified-focus-conformant/
+- FOCUS Validator and Requirements Model: https://focus.finops.org/
 
 ---
 

@@ -1,14 +1,12 @@
 ---
-title: "IBM Cloud as a FOCUS Data Generator: Compliance Gap Analysis | Gap analyses | FOCUS community (unofficial)"
+title: "IBM Cloud and FOCUS: Conformance Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/IBMCloud-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/IBMCloud-FOCUS-Gap-Analysis.md"
 ---
 
-# IBM Cloud as a FOCUS Data Generator: Compliance Gap Analysis
+# IBM Cloud and FOCUS: Conformance Gap Analysis
 
-*Analysis run: June 26, 2026*
-
-> **Update, December 13, 2026.** focus.finops.org now lists IBM Cloud as a FOCUS data generator supporting FOCUS 1.2 (generally available). This report predates that listing, so its column findings may be out of date. The scorecard shows IBM Cloud as Supported.
+*Analysis run: December 14, 2026*
 
 
 > **About this report.** This is an unofficial community reading of public documentation on the "Analysis run" date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
@@ -16,195 +14,229 @@ source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses
 > It is not an official FOCUS, FinOps Foundation, or Linux Foundation publication.
 > To correct it, open an issue or pull request in this repository with public evidence. See [DISCLAIMER.md](../DISCLAIMER.md).
 
-Prepared: June 26, 2026
-Subject: IBM Cloud IaaS/PaaS service usage billing (native FOCUS v1.2 export API)
-Baseline: FOCUS v1.2 (certification baseline). Build target: v1.4 (latest ratified).
-Feature levels verified against the FOCUS v1.2 specification on 2026-06-26.
-IBM Cloud contacts: Kevin Jacoby, Brad Johnson, Sidhya Iyer
+**Provider:** IBM (IBM Cloud)
+**Product in scope:** IBM Cloud FOCUS v1.2 cost and usage export (account-level Usage Reports API `GET /v4/accounts/{account_id}/focus/{month}` and console export; enterprise-level Enterprise Usage Reports API `GET /v1/focus-reports`)
+**Prepared:** 2026-12-14
+**Source analyzed:** IBM Cloud Usage Reports API reference (the `FOCUS_Resource` schema, field by field), IBM Cloud Docs "Exporting IBM Cloud usage data in FOCUS format for FinOps" (last updated 2026-11-03), and the Enterprise Usage Reports API method "Get a FOCUS report for an enterprise"
+**FOCUS baseline:** v1.2 (the version IBM Cloud ships, and the current certification baseline)
+**Status:** IBM Cloud is a Supported FOCUS data generator per the focus.finops.org directory (FOCUS v1.2, Generally Available). This analysis assesses the completeness of that v1.2 export. Supported is distinct from FinOps Certified FOCUS Conformant, which is earned after submitting a Conformance Gap Report; the directory shows no gap report or certificate for IBM Cloud.
+
+---
 
 ## Executive summary
 
-IBM Cloud now provides a native FOCUS v1.2 export API (`GET https://billing.cloud.ibm.com/v4/accounts/{account_id}/focus/{month}`) that produces a compliant CSV or JSON billing dataset with all 21 mandatory columns and 23 conditional columns natively emitted — no external enrichment required. The API was documented on April 24, 2026 and resolves all of the previously identified derivation challenges: ListCost (from Global Catalog pricing), EffectiveCost (subscription credit amortization), ContractedCost (enterprise contracted rates), ChargeCategory (mapped from IBM charge type codes), ServiceCategory (mapped from IBM resource identifiers), Tags (parsed from `key:value` strings), and CommitmentDiscount identity fields for Flex Point subscription accounts.
+IBM Cloud ships a native FOCUS v1.2 export, and the column shape is complete: the published API schema defines all 57 v1.2 columns under FOCUS column IDs, plus six `x_`-prefixed IBM extensions. Every one of the 21 Mandatory columns is documented and populated, and the full cost family (`ListCost`, `ContractedCost`, `BilledCost`, `EffectiveCost`) is emitted as distinct values, with `EffectiveCost` described as amortized after discounts and credits. Resource-level identity (Cloud Resource Names), regions, zones, tags, SKU identifiers, and the commitment-discount family are all in the schema. This is a production export, not a mapping exercise.
 
-What remains: 10 missing conditional columns (SubAccountId/Name/Type — enterprise member-account hierarchy not yet surfaced; PricingCurrencyContractedUnitPrice, PricingCurrencyEffectiveCost, PricingCurrencyListUnitPrice — cross-currency price fields not emitted; SkuPriceId, SkuPriceDetails — SKU price metadata absent; CommitmentDiscountStatus, CommitmentDiscountQuantity — per-charge commitment tracking not computed), 1 missing recommended column (InvoiceId), and 2 legitimate N/A columns (CapacityReservationId/Status — IBM Cloud has no per-resource capacity reservation construct).
+The gaps sit in the twelve columns IBM marks "Not currently used," which ship as always-null headers. Four of those are real gaps: `SubAccountId` and `SubAccountName` (so enterprise child accounts cannot be attributed through standard FOCUS columns) and `SkuPriceId` with `SkuPriceDetails` (IBM publishes price lists, so the condition applies). Three more, the pricing-currency columns, are optional for IBM but become deviations once present, because the spec forbids null in them for usage and purchase rows. Charge periods are monthly, which limits time-series work. A few documented enum values (`ChargeCategory` without `Credit`, `PricingCategory` "On-Demand", `ServiceCategory` "Network") and a string-typed `PricingQuantity` in JSON need tightening.
 
-Of 57 v1.2 columns: 44 Present, 0 Deviation, 10 Missing Conditional, 1 Missing Recommended, 2 N/A.
+**Stat strip:** 57 FOCUS columns (v1.2), all defined in the schema. 49 present (7 of them carrying a deviation). 0 Mandatory gaps (all 21 documented). 7 deviations to fix.
+
+**Recommendation:** Populate `SubAccountId`/`SubAccountName` for enterprise child accounts and `SkuPriceId`, drop or populate the always-null pricing-currency columns, correct the documented enum values, and run a live export through the FOCUS Validator. The export is a sound basis for a Conformance Gap Report submission today.
+
+### Readiness (RAG)
+
+| Dimension | Rating |
+|---|---|
+| Cost | Strong |
+| Granularity | Gap |
+| Allocation | Partial |
+| Coverage | Strong |
+| FOCUS shape | Strong |
+| **Overall band** | **Near-ready** |
+
+---
 
 ## Part 1: The conformance gap
 
+IBM Cloud already emits a FOCUS-shaped dataset. This section walks what it exposes, how conformance is judged, and where the export sits column by column.
+
 ### 1.1 The data source
 
-**IBM Cloud FOCUS Export API** (`GET https://billing.cloud.ibm.com/v4/accounts/{account_id}/focus/{month}`): The primary billing feed for FOCUS-conformant data. Introduced April 24, 2026. Authentication uses IAM Bearer tokens via `Authorization: Bearer {iam_token}`. Path parameters: `account_id` (IBM Cloud account ID) and `month` (YYYY-MM format). Optional request header: `x-focus-version: 1.2` (default; specifies the FOCUS output version). Query parameters: `format` (json | csv; default: json) and `_limit` (pagination limit, max 250, default 200). The API returns a paginated JSON dataset or a full CSV suitable for direct import into FinOps platforms (Apptio Cloudability, CloudHealth, Kubecost) without transformation.
+IBM Cloud offers the FOCUS v1.2 export through three public entry points:
 
-IBM publishes the following coverage:
+- **Console export:** Manage > Billing and usage > Usage > Export > FOCUS, for a selected billing month. Downloads a CSV of instance-level usage in FOCUS v1.2 format.
+- **Account-level API:** `GET https://billing.cloud.ibm.com/v4/accounts/{account_id}/focus/{month}` in the Usage Reports API. `format=json` (default, paginated with `_limit` and `_start`, records in the `FOCUS_Resource` schema) or `format=csv` (a single CSV download). An optional `x-focus-version` header accepts only `1.2` today.
+- **Enterprise-level API:** `GET https://enterprise.cloud.ibm.com/v1/focus-reports?enterprise_id=...&month=YYYY-MM` in the Enterprise Usage Reports API. Returns a gzip-compressed CSV, or a decompressed page of CSV when `page` is given. This is the documentation the focus.finops.org directory links to. Its method page does not list columns, and the parent API is marked beta.
 
-**16 "Fully Supported" mandatory fields (per IBM documentation):** BilledCost, BillingCurrency, ChargeCategory, ChargeDescription, ChargePeriodEnd, ChargePeriodStart, EffectiveCost, ListUnitPrice, PricingCategory, PricingQuantity, PricingUnit, ProviderName, PublisherName, ResourceId, ResourceName, ServiceCategory, ServiceName, SkuId.
+Characteristics relevant to FOCUS:
 
-**Additional supported fields:** Account & Billing (BillingAccountId, BillingAccountName, BillingAccountType, BillingPeriodEnd, BillingPeriodStart, InvoiceIssuerName); Geographic (AvailabilityZone, RegionId, RegionName); Commitment & Discount (CommitmentDiscountCategory, CommitmentDiscountId, CommitmentDiscountName, CommitmentDiscountType, CommitmentDiscountUnit); Cost Breakdown (ContractedCost, ContractedUnitPrice, ListCost); Charge Details (ChargeClass, ChargeFrequency); Consumption (ConsumedQuantity, ConsumedUnit); Pricing (PricingCurrency, SkuMeter); Resource Metadata (ResourceType, ServiceSubcategory, Tags); IBM-Specific Extensions (x_DiscountId, x_DiscountName, x_DiscountQuantity, x_OfferId, x_OfferCredit).
-
-Characteristics that matter for FOCUS:
-
-- Monthly grain: the FOCUS API returns monthly granularity. ChargePeriodStart and ChargePeriodEnd span the billing month; no sub-monthly hourly granularity is available via this endpoint.
-- Enterprise hierarchy: IBM Cloud Enterprise accounts contain Account Groups and Member Accounts. The FOCUS API emits BillingAccountId at the account level and BillingAccountType for the plan type (PAYG, Subscription, Enterprise), but does not yet surface Member Accounts as SubAccountId. This is the most significant structural gap for enterprise FinOps use cases.
-- Subscription credits: IBM Cloud Flex Point subscriptions (spend-based commitment credits) surface via the CommitmentDiscount column family (Id, Name, Type = "Other", Category = "Spend", Unit). CommitmentDiscountStatus ("Used"/"Unused" per charge row) and CommitmentDiscountQuantity are not yet emitted.
-- Tags: IBM Cloud user tags in `key:value` string format are natively parsed and emitted as FOCUS key-value pairs by the API. Bare-label tags (no colon) are handled by IBM's convention.
-- ChargeCategory values: "Usage", "Purchase", "Tax", "Adjustment". The "Credit" value is absent from IBM's published list; promotional credits and billing credits appear to be represented as negative-cost "Adjustment" rows. This may differ from the FOCUS v1.2-specified "Credit" allowed value and requires confirmation with IBM contacts.
-- CapacityReservations: IBM Cloud has no per-resource reserved capacity construct equivalent to AWS CapacityReservations. IBM reserved virtual server instances are modeled as CommitmentDiscount, not CapacityReservation.
-- Resource identifiers: Cloud Resource Names (CRNs) — globally unique, machine-parseable, in the format `crn:v1:bluemix:public:{service}:{region}:{account}:{resource-type}:{resource-id}` — are emitted as ResourceId.
+- **FOCUS-native field names:** The `FOCUS_Resource` schema uses FOCUS column IDs directly for all 57 v1.2 columns. IBM extensions carry the required `x_` prefix: `x_DiscountId`, `x_DiscountName`, `x_DiscountQuantity`, `x_DiscountType`, `x_OfferId`, `x_OfferCredit`.
+- **Monthly grain:** The export is requested per billing month and describes resource-instance usage for that month. No daily or hourly charge periods are documented.
+- **Resource identity:** `ResourceId` carries the resource instance identifier (IBM Cloud Resource Names are globally unique and machine-parseable), with `ResourceName` and `ResourceType` alongside.
+- **Account structure:** `BillingAccountType` distinguishes Enterprise, Subscription, and PAYG accounts. IBM Cloud enterprises contain account groups and child accounts, but the schema marks `SubAccountId`, `SubAccountName`, and `SubAccountType` "Not currently used by IBM Cloud."
+- **Discounts, credits, and commitments:** `EffectiveCost` is "amortized cost after applying discounts and credits"; `BilledCost` is cost "after applying all discounts and credits." The commitment-discount family is in the schema, and IBM-specific discount and offer-credit detail rides in the `x_` columns.
+- **Columns marked "Not currently used by IBM Cloud":** `CapacityReservationId`, `CapacityReservationStatus`, `ChargeClass`, `InvoiceId`, `PricingCurrencyContractedUnitPrice`, `PricingCurrencyEffectiveCost`, `PricingCurrencyListUnitPrice`, `SkuPriceDetails`, `SkuPriceId`, `SubAccountId`, `SubAccountName`, `SubAccountType`.
+- **IBM's own framing:** The docs say the export passes validation "with 100% compliance on all 16 mandatory MUST fields" and list 18 fields in that table, five of which (`ListUnitPrice`, `PricingCategory`, `ResourceId`, `ResourceName`, `SkuId`) are Conditional in FOCUS v1.2. FOCUS v1.2 has 21 Mandatory columns. All 21 are documented, so the substance holds, but the "16 MUST fields" claim does not match the spec's count.
 
 ### 1.2 How conformance is judged
 
-FOCUS conformance is column-driven. Each column carries a feature level: Mandatory (must exist and be populated where applicable), Conditional (must exist; populated when the provider's model triggers the condition, otherwise null), or Recommended. A conformant dataset presents the full column set under FOCUS column IDs, populates every Mandatory column, satisfies Conditional columns where applicable, and uses the correct types and allowed values. Provider-specific columns are allowed when prefixed `x_`.
+FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the provider's business model triggers the condition), Recommended, or Optional. Conformance is judged column by column against the FOCUS Requirements Model. A dataset is conformant when every Mandatory column is present and correctly typed, every applicable Conditional column is populated, and values honor FOCUS allowed-value sets, formats, and nullability rules. A column that is present but always null can itself be a deviation when the spec forbids null in it.
 
-### 1.3 Column-by-column status (all 57 FOCUS v1.2 columns)
+Feature levels in this report were taken from the verified v1.2 reference and spot-checked live against the FOCUS v1.2 specification on 2026-12-14 (`ChargeFrequency` Recommended, `SubAccountId` Conditional, `ChargeClass` Mandatory-nullable, `PricingQuantity` Mandatory Decimal, `SkuPriceId` and `PricingCategory` Conditional). The FOCUS site now lists releases through v1.5, but v1.2 remains the certification badge version and the version IBM ships.
 
-Status legend: Present (natively emitted by the IBM Cloud FOCUS API); Missing: Conditional; Missing: Recommended; N/A: null valid (does not apply to IBM Cloud's model).
+### 1.3 Column-by-column status
 
-| FOCUS Column | Level (1.2) | IBM Cloud FOCUS API source | Status |
-| --- | --- | --- | --- |
-| BilledCost | Mandatory | Natively emitted — billed cost in BillingCurrency | Present |
-| EffectiveCost | Mandatory | Natively emitted — amortized cost including Flex Point subscription credit allocation | Present |
-| ListCost | Mandatory | Natively emitted — derived internally from IBM Global Catalog pricing | Present |
-| ContractedCost | Mandatory | Natively emitted — equals ListCost for PAYG; contracted rates for enterprise accounts | Present |
-| BillingAccountId | Mandatory | Natively emitted — IBM Cloud account ID | Present |
-| BillingAccountName | Mandatory | Natively emitted — IBM Cloud account name | Present |
-| BillingCurrency | Mandatory | Natively emitted — ISO 4217 currency code | Present |
-| BillingPeriodStart | Mandatory | Natively emitted — first second of billing month | Present |
-| BillingPeriodEnd | Mandatory | Natively emitted — last second of billing month | Present |
-| ChargePeriodStart | Mandatory | Natively emitted — monthly granularity | Present |
-| ChargePeriodEnd | Mandatory | Natively emitted — monthly granularity | Present |
-| ChargeDescription | Mandatory | Natively emitted — resource name + plan name + metric description | Present |
-| ChargeCategory | Mandatory | Natively emitted — values: "Usage", "Purchase", "Tax", "Adjustment"; "Credit" not documented (credits appear as negative-cost "Adjustment") | Present |
-| ChargeClass | Mandatory (nullable) | Natively emitted — null for standard; "Correction" for billing corrections | Present |
-| InvoiceIssuerName | Mandatory | Natively emitted — "IBM" | Present |
-| ProviderName | Mandatory (dep. v1.3) | Natively emitted — "IBM" | Present |
-| PublisherName | Mandatory (dep. v1.3) | Natively emitted — "IBM" for first-party; marketplace publisher name for third-party | Present |
-| ServiceName | Mandatory | Natively emitted — e.g., "Cloud Object Storage", "Virtual Servers for VPC" | Present |
-| ServiceCategory | Mandatory | Natively emitted — mapped internally from IBM service identifiers | Present |
-| PricingQuantity | Mandatory | Natively emitted — metered quantity used in pricing | Present |
-| PricingUnit | Mandatory | Natively emitted — e.g., "GIGABYTE-HOURS", "INSTANCE-HOURS" | Present |
-| ConsumedQuantity | Conditional | Natively emitted — gross consumption before rateability adjustments | Present |
-| ConsumedUnit | Conditional | Natively emitted — unit of consumption | Present |
-| ListUnitPrice | Conditional | Natively emitted — list unit price from IBM Global Catalog | Present |
-| ContractedUnitPrice | Conditional | Natively emitted — contracted unit rate | Present |
-| PricingCategory | Conditional | Natively emitted — "Standard" for PAYG; "Committed" for Subscription accounts | Present |
-| ChargeFrequency | Conditional | Natively emitted — "Usage-Based", "Recurring", or "One-Time" | Present |
-| BillingAccountType | Conditional | Natively emitted — IBM account plan type (PAYG, Subscription, Enterprise) | Present |
-| SubAccountId | Conditional | Not emitted — enterprise member accounts are not surfaced as SubAccountId | Missing: Conditional |
-| SubAccountName | Conditional | Not emitted | Missing: Conditional |
-| SubAccountType | Conditional | Not emitted | Missing: Conditional |
-| ResourceId | Conditional | Natively emitted — Cloud Resource Name (CRN): crn:v1:bluemix:public:{service}:{region}:... | Present |
-| ResourceName | Conditional | Natively emitted — resource instance name | Present |
-| ResourceType | Conditional | Natively emitted — derived from CRN service segment (e.g., "Virtual Server", "Object Storage Bucket") | Present |
-| SkuId | Conditional | Natively emitted — billing plan UUID identifying the plan within a service | Present |
-| Tags | Conditional | Natively emitted — IBM `key:value` strings parsed to FOCUS key-value pairs by the API | Present |
-| PricingCurrency | Conditional | Natively emitted — pricing currency (typically matches BillingCurrency) | Present |
-| PricingCurrencyListUnitPrice | Conditional | Not emitted — cross-currency unit price fields absent from FOCUS API output | Missing: Conditional |
-| PricingCurrencyContractedUnitPrice | Conditional | Not emitted | Missing: Conditional |
-| PricingCurrencyEffectiveCost | Conditional | Not emitted | Missing: Conditional |
-| SkuMeter | Conditional | Natively emitted — billing metric ID from IBM usage data | Present |
-| SkuPriceId | Conditional | Not emitted — pricing plan rate identifier not exposed | Missing: Conditional |
-| SkuPriceDetails | Conditional | Not emitted | Missing: Conditional |
-| RegionId | Conditional | Natively emitted — e.g., "us-south", "eu-de", "jp-tok" | Present |
-| RegionName | Conditional | Natively emitted — e.g., "US South", "Germany", "Japan - Tokyo" | Present |
-| CommitmentDiscountId | Conditional | Natively emitted — Flex Point subscription ID | Present |
-| CommitmentDiscountName | Conditional | Natively emitted — subscription term and name | Present |
-| CommitmentDiscountType | Conditional | Natively emitted — "Other" (spend-based subscription model) | Present |
-| CommitmentDiscountCategory | Conditional | Natively emitted — "Spend" (IBM subscriptions are spend-based credit pools) | Present |
-| CommitmentDiscountStatus | Conditional | Not emitted — per-charge "Used"/"Unused" status not computed; IBM publishes x_DiscountQuantity extension instead | Missing: Conditional |
-| CommitmentDiscountQuantity | Conditional | Not emitted — standard field absent; IBM provides x_DiscountQuantity extension | Missing: Conditional |
-| CommitmentDiscountUnit | Conditional | Natively emitted — unit of the commitment discount | Present |
-| CapacityReservationId | Conditional | N/A — IBM Cloud has no per-resource capacity reservation construct; reserved VMs use CommitmentDiscount | N/A |
-| CapacityReservationStatus | Conditional | N/A | N/A |
-| InvoiceId | Recommended | Not emitted — invoice number available via Invoices API but not included in FOCUS API output | Missing: Recommended |
-| ServiceSubcategory | Recommended | Natively emitted — derived from IBM service classification | Present |
-| AvailabilityZone | Recommended | Natively emitted — zone ID for VPC resources (e.g., "us-south-1"); null for PaaS and Classic Infrastructure | Present |
+Legend: Present; Present, deviation to fix; Missing: Mandatory; Missing: Recommended; Missing: Conditional; N/A: null valid. "Always null" means the header exists but IBM marks the column "Not currently used."
 
-Tally: 44 Present, 0 Deviation, 10 Missing Conditional, 1 Missing Recommended, 2 N/A. All 21 Mandatory columns are natively emitted. The 14 columns previously requiring derivation or enrichment (ListCost, ContractedCost, EffectiveCost, ChargeCategory, ServiceCategory, PublisherName, ChargeFrequency, ListUnitPrice, ContractedUnitPrice, Tags, CommitmentDiscountStatus, PricingCurrencyListUnitPrice, PricingCurrencyContractedUnitPrice, PricingCurrencyEffectiveCost) are now handled internally by IBM's FOCUS API.
+| FOCUS Column | Level | In the source? | Status |
+|---|---|---|---|
+| AvailabilityZone | R | `AvailabilityZone` | Present |
+| BilledCost | M | `BilledCost` | Present |
+| BillingAccountId | M | `BillingAccountId` | Present |
+| BillingAccountName | M | `BillingAccountName` | Present |
+| BillingAccountType | C | `BillingAccountType` (Enterprise, Subscription, PAYG) | Present |
+| BillingCurrency | M | `BillingCurrency` (ISO 4217) | Present |
+| BillingPeriodEnd | M | `BillingPeriodEnd` | Present |
+| BillingPeriodStart | M | `BillingPeriodStart` | Present |
+| CapacityReservationId | C | Always null | N/A: null valid |
+| CapacityReservationStatus | C | Always null | N/A: null valid |
+| ChargeCategory | M | `ChargeCategory` (Usage, Purchase, Tax, Adjustment; no `Credit`) | Present, deviation to fix |
+| ChargeClass | M | `ChargeClass` (always null) | Present |
+| ChargeDescription | M | `ChargeDescription` | Present |
+| ChargeFrequency | R | `ChargeFrequency` (Usage-Based, One-Time, Recurring) | Present |
+| ChargePeriodEnd | M | `ChargePeriodEnd` (ISO 8601) | Present |
+| ChargePeriodStart | M | `ChargePeriodStart` (ISO 8601) | Present |
+| CommitmentDiscountCategory | C | `CommitmentDiscountCategory` | Present |
+| CommitmentDiscountId | C | `CommitmentDiscountId` | Present |
+| CommitmentDiscountName | C | `CommitmentDiscountName` | Present |
+| CommitmentDiscountQuantity | C | `CommitmentDiscountQuantity` (API schema) | Present |
+| CommitmentDiscountStatus | C | `CommitmentDiscountStatus` (API schema) | Present |
+| CommitmentDiscountType | C | `CommitmentDiscountType` | Present |
+| CommitmentDiscountUnit | C | `CommitmentDiscountUnit` | Present |
+| ConsumedQuantity | C | `ConsumedQuantity` | Present |
+| ConsumedUnit | C | `ConsumedUnit` | Present |
+| ContractedCost | M | `ContractedCost` | Present |
+| ContractedUnitPrice | C | `ContractedUnitPrice` | Present |
+| EffectiveCost | M | `EffectiveCost` (amortized) | Present |
+| InvoiceId | R | Always null | Missing: Recommended |
+| InvoiceIssuerName | M | `InvoiceIssuerName` (IBM) | Present |
+| ListCost | M | `ListCost` | Present |
+| ListUnitPrice | C | `ListUnitPrice` | Present |
+| PricingCategory | C | `PricingCategory` (documented example "On-Demand") | Present, deviation to fix |
+| PricingCurrency | C | `PricingCurrency` (ISO 4217) | Present |
+| PricingCurrencyContractedUnitPrice | C | Header present, always null | Present, deviation to fix |
+| PricingCurrencyEffectiveCost | C | Header present, always null | Present, deviation to fix |
+| PricingCurrencyListUnitPrice | C | Header present, always null | Present, deviation to fix |
+| PricingQuantity | M | `PricingQuantity` (typed string in JSON) | Present, deviation to fix |
+| PricingUnit | M | `PricingUnit` | Present |
+| ProviderName | M | `ProviderName` ("IBM" or "IBM Cloud") | Present |
+| PublisherName | M | `PublisherName` | Present |
+| RegionId | C | `RegionId` | Present |
+| RegionName | C | `RegionName` | Present |
+| ResourceId | C | `ResourceId` | Present |
+| ResourceName | C | `ResourceName` | Present |
+| ResourceType | C | `ResourceType` | Present |
+| ServiceCategory | M | `ServiceCategory` (documented example "Network") | Present, deviation to fix |
+| ServiceName | M | `ServiceName` | Present |
+| ServiceSubcategory | R | `ServiceSubcategory` | Present |
+| SkuId | C | `SkuId` | Present |
+| SkuMeter | C | `SkuMeter` | Present |
+| SkuPriceDetails | C | Always null | Missing: Conditional |
+| SkuPriceId | C | Always null | Missing: Conditional |
+| SubAccountId | C | Always null | Missing: Conditional |
+| SubAccountName | C | Always null | Missing: Conditional |
+| SubAccountType | C | Always null | N/A: null valid |
+| Tags | C | `Tags` (JSON string) | Present |
 
-### 1.4 What's solved, and what remains
+**Reading the tally:** Of 57 v1.2 columns, 49 are Present (7 of them carrying a deviation), 0 Mandatory are missing, 1 Recommended is missing (`InvoiceId`), 4 Conditional are missing where the condition applies (sub-account identity and SKU price identity), and 3 are legitimately N/A (`CapacityReservationId` and `CapacityReservationStatus`, since IBM Cloud has no capacity-reservation construct; `SubAccountType`, since a single sub-account type needs no type column). 42 + 7 + 1 + 4 + 3 = 57.
 
-The IBM Cloud FOCUS Export API resolves all previously identified derivation and enrichment challenges:
+### 1.4 What is solved, and what remains
 
-Solved by the FOCUS API: ListCost and ListUnitPrice are computed from Global Catalog pricing and emitted directly. EffectiveCost reflects IBM's Flex Point subscription credit amortization — emitted correctly for both PAYG and subscription accounts. ContractedCost is available for enterprise accounts within the FOCUS API. ChargeCategory, ServiceCategory, ChargeFrequency, and PublisherName are mapped from IBM internal data and emitted as FOCUS-conformant enum values. Tags are parsed from IBM `key:value` strings into FOCUS key-value pairs. CommitmentDiscount identity fields (Id, Name, Type = "Other", Category = "Spend", Unit) are emitted for subscription accounts.
+**Solved (the substantive work):** The cost columns are the load-bearing part of any FOCUS dataset, and IBM Cloud emits all four as distinct values: list, contracted, billed after discounts and credits, and amortized effective cost. This avoids the list-cost-only trap, where discounts and credits live only on the invoice. All 21 Mandatory columns are documented, `ChargeFrequency` uses the three FOCUS values, `ChargeClass` exists as a nullable column, resource and region identity are present, and IBM's own detail is kept in properly prefixed `x_` columns rather than overloading FOCUS columns.
 
-Remaining gaps fall into three areas:
+**No Mandatory gap exists.** Nothing in the Mandatory set requires new data.
 
-First, enterprise sub-account hierarchy. IBM Cloud's enterprise structure (Enterprise → Account Groups → Member Accounts → Resource Groups) naturally maps Member Accounts to SubAccountId and SubAccountName. The FOCUS API emits BillingAccountId at the account level and BillingAccountType for the plan type, but does not surface Member Accounts as SubAccountId. Enterprise customers lose standard FOCUS sub-account attribution and must rely on IBM's x_ extensions or BillingAccountId alone. Confirm the roadmap for SubAccountId/Name/Type with Kevin Jacoby, Brad Johnson, and Sidhya Iyer.
+**Conditional gaps worth closing:**
 
-Second, per-charge commitment tracking. The FOCUS API emits CommitmentDiscount identity fields but not CommitmentDiscountStatus ("Used"/"Unused" per charge row) or CommitmentDiscountQuantity. These are required for subscription waste analysis — identifying which charge rows were covered by Flex Point credits versus billed at PAYG rates within the commitment period. IBM currently provides x_DiscountQuantity as a non-standard extension; promote this to CommitmentDiscountQuantity and add CommitmentDiscountStatus at the charge-row level.
+- `SubAccountId` and `SubAccountName`: IBM Cloud enterprises group child accounts under one enterprise, which is the construct FOCUS calls a sub account. With both columns always null, the enterprise report cannot attribute cost to child accounts through standard FOCUS columns. This is the largest allocation gap, and it falls on the enterprise report the directory links to.
+- `SkuPriceId` and `SkuPriceDetails`: The spec requires `SkuPriceId` when a provider supports unit pricing and publishes price lists. IBM Cloud publishes catalog pricing, and `SkuId`, `ListUnitPrice`, and `ContractedUnitPrice` are already emitted, so the price-point identifier is the missing link. `SkuPriceDetails` must be null while `SkuPriceId` is null, so the two close together.
 
-Third, PricingCurrency cross-currency and SKU price fields. IBM emits PricingCurrency but not PricingCurrencyListUnitPrice, PricingCurrencyContractedUnitPrice, or PricingCurrencyEffectiveCost. For accounts where PricingCurrency differs from BillingCurrency (non-USD accounts), these fields are required for multi-currency cost analysis. SkuPriceId and SkuPriceDetails are absent; SkuId and SkuMeter are present but the price-level granularity needed for rate validation is missing. InvoiceId is available via the Invoices API but not included in the FOCUS API output.
+**Recommended gap:** `InvoiceId` is always null. IBM Cloud issues invoices through a separate Invoices API, so joining FOCUS rows to invoices is not possible from the export alone.
 
-### 1.5 Known gaps to address
+**Watch item:** `ChargeClass` is marked "Not currently used." That is valid only if IBM never emits rows that correct a previously invoiced billing period. If prior-month corrections appear as `Adjustment` rows, they must carry `ChargeClass` = "Correction".
 
-**SubAccountId for enterprise accounts:** IBM should map each enterprise member account's account ID to SubAccountId, the account name to SubAccountName, and "Account" to SubAccountType in the FOCUS API. For resource-group-level attribution, IBM could optionally nest resource groups as a second sub-account level. Confirm priority and timeline with IBM contacts.
+### 1.5 Deviations to fix
 
-**CommitmentDiscountStatus per charge row:** FOCUS v1.2 requires each charge row to carry CommitmentDiscountStatus = "Used" when covered by a commitment discount, or "Unused" when the commitment was available but not applied. IBM currently emits CommitmentDiscount identity at the row level but does not allocate credit drawdown per charge. Implement proportional or FIFO Flex Point credit allocation to individual usage rows and promote x_DiscountQuantity to the standard CommitmentDiscountQuantity field.
+- `ChargeCategory`: The documented set is `Usage`, `Purchase`, `Tax`, `Adjustment`. FOCUS also defines `Credit`, and IBM Cloud has promotional and offer credits (the `x_OfferId` and `x_OfferCredit` columns show them). Credit-bearing rows should carry `ChargeCategory` = "Credit" rather than being folded into `Adjustment` or netted only into an extension column.
+- `PricingCurrencyListUnitPrice`, `PricingCurrencyContractedUnitPrice`, `PricingCurrencyEffectiveCost`: For IBM these are optional (IBM has no virtual currency), but once present the spec forbids null in them for usage and purchase rows, and forbids null in `PricingCurrencyEffectiveCost` entirely. Emitting the headers always null is a deviation. Either drop the three columns or populate them (equal to the billing-currency values when pricing and billing currency match).
+- `PricingQuantity`: Typed `string` in the JSON schema; FOCUS requires Decimal. CSV output is unaffected in practice, but JSON consumers will need to cast.
+- `PricingCategory`: The schema description gives "Standard, On-Demand" as examples. FOCUS allows only `Standard`, `Dynamic`, `Committed`, and `Other`. On-demand list-rate charges are `Standard`.
+- `ServiceCategory`: The schema description gives "Compute, Storage, Network" as examples. The FOCUS value is `Networking`. Confirm emitted values match the allowed set.
+- `ProviderName` consistency: The console docs say "Always IBM"; the API schema says "typically IBM Cloud." Either is valid, but one dataset should use one value consistently.
+- `Tags` (format, not counted as a deviation): IBM Cloud supports both `key:value` tags and bare labels. FOCUS requires a JSON key-value object, with valueless tags set to `true`. Confirm the export serializes bare labels that way.
 
-**ChargeCategory "Credit" value:** IBM's published ChargeCategory values are "Usage", "Purchase", "Tax", "Adjustment". The FOCUS v1.2 specification includes "Credit" as a distinct allowed value for rows representing credit issuance. Confirm with IBM contacts whether promotional credits, support credits, and billing adjustments are emitted as ChargeCategory = "Credit" rows or as negative-cost "Adjustment" rows. If the latter, this is a deviation from the FOCUS v1.2 specification.
+**Already done right:** FOCUS column IDs used natively for the full 57-column set, `x_` prefix on every extension, ISO 4217 currencies, ISO 8601 charge and billing periods, the full distinct-value cost family with amortized `EffectiveCost`, valid `ChargeFrequency` values, and capacity-reservation columns correctly left null.
 
-**PricingCurrency cross-currency fields:** For IBM accounts billing in a non-USD currency where PricingCurrency differs from BillingCurrency, add PricingCurrencyListUnitPrice, PricingCurrencyContractedUnitPrice, and PricingCurrencyEffectiveCost to the FOCUS API output.
-
-**InvoiceId:** The IBM Invoices API (`/v2/accounts/{accountId}/invoices`) provides invoice numbers. Add InvoiceId to the FOCUS export row to enable joining FOCUS rows to invoice-level detail and reconciling with IBM billing statements.
+---
 
 ## Part 2: The path forward
 
 ### 2.1 Which FOCUS version to target
 
-Live versions: 1.1 (Nov 7, 2024), 1.2 (May 29, 2025, the current certification baseline), 1.3 (Dec 5, 2025), and 1.4 (June 4, 2026, adding Invoice Detail and billing-period datasets). IBM's FOCUS API currently targets v1.2. IBM's mandatory column coverage makes v1.2 certification achievable today. Build toward v1.4 as the next output target. Note that ProviderName and PublisherName are deprecated in v1.3 and removed in v1.4; plan to deprecate them in the v1.4 transition.
+Stay on v1.2 for the conformance submission: it is the certification badge version and the only value IBM's `x-focus-version` header accepts. When IBM moves to v1.3 or later, `ProviderName` and `PublisherName` are deprecated in v1.3 and removed in v1.4, and later releases add datasets (Contract Commitment, Invoice Detail, billing-period data) that would put IBM's separate invoice data to use. The FOCUS site now lists releases through v1.5.
 
 ### 2.2 What certification requires
 
-Certification for data generators runs through the FinOps Foundation. Contact `member-cert@finops.org` for the RFI. IBM Cloud's FOCUS API mandatory field coverage supports initiating the certification process immediately. Deliverables: a structurally conformant dataset under FOCUS column IDs, public sample data that passes the FOCUS Validator, a documented native-to-FOCUS mapping, and a Conformance Gap Report (this document is its seed). Membership is required for certification.
-
-Tooling: the FOCUS Validator (validate the FOCUS API output against v1.2 requirements), the FOCUS Converter (IBM Cloud provider patterns could be contributed to the open-source project), and the FOCUS Requirements Model (authoritative machine-readable requirements).
+FOCUS conformance for data generators runs through the FinOps Foundation. IBM Cloud is already listed as a Supported data generator; the Conformant designation is earned by submitting a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report (this analysis is its seed). Membership is required for certification; contributing to the spec is open and free. Contact `member-cert@finops.org` for the RFI. Validate output with the open-source FOCUS Validator against the Requirements Model.
 
 ### 2.3 Phased roadmap
 
-Phase 1, certify at v1.2 now. Run a sample FOCUS API export through the FOCUS Validator. Confirm the ChargeCategory "Credit" handling with IBM contacts. Open the RFI with `member-cert@finops.org`. IBM's current output supports initiating certification with no additional API changes required for mandatory fields.
+**Phase 0: Validate what exists.** Run a live account-level CSV, a JSON page, and an enterprise report through the FOCUS Validator. Publish the enterprise report's column list and a sample file, since the directory-linked documentation shows neither.
 
-Phase 2, close the conditional gaps. Add SubAccountId, SubAccountName, SubAccountType for enterprise member accounts. Emit CommitmentDiscountStatus and CommitmentDiscountQuantity at the charge-row level. Add InvoiceId from the Invoices API. Emit PricingCurrencyListUnitPrice, PricingCurrencyContractedUnitPrice, and PricingCurrencyEffectiveCost for international accounts.
+**Phase 1: Fix the deviations.** Drop or populate the three pricing-currency columns, emit `Credit` for credit rows, correct `PricingCategory` and `ServiceCategory` values, type `PricingQuantity` as a number in JSON, and settle on one `ProviderName` value. Confirm `ChargeClass` handling for prior-period corrections.
 
-Phase 3, round out SKU price metadata and build to v1.4. Add SkuPriceId and SkuPriceDetails. Adopt the v1.4 column set (drop ProviderName, PublisherName). Validate against v1.4 spec. Contribute IBM Cloud provider mappings to the FOCUS Converter open-source project.
+**Phase 2: Close the Conditional gaps.** Populate `SubAccountId` and `SubAccountName` with child account IDs and names in the enterprise report. Add `SkuPriceId` (and `SkuPriceDetails` where useful) tied to the catalog price point.
 
-### 2.4 FOCUS Use Cases IBM Cloud customers unlock
+**Phase 3: Round out Recommended columns.** Add `InvoiceId` from the invoicing system.
 
-Available now with the IBM Cloud FOCUS API: resource-level cost attribution by account and resource instance (ResourceId/Name/Type), multi-account cost consolidation, cost by region (RegionId/Name), cost by service (ServiceName, ServiceCategory, ServiceSubcategory), list-versus-effective cost comparison (negotiated savings identification), subscription credit identification (CommitmentDiscount identity fields), tag-based chargeback and showback, ChargeCategory-based filtering (usage vs. subscription purchases), and PricingCategory-based filtering (Standard vs. Committed).
+**Phase 4: Mature toward the latest version.** Consider daily charge periods, track v1.3 and later, drop `ProviderName`/`PublisherName` when moving past v1.2, and pursue the Conformant designation.
 
-Unlocked after Phase 2: enterprise member-account-level attribution (SubAccountId/Name), subscription waste analysis (CommitmentDiscountStatus = "Unused"), FOCUS-to-invoice reconciliation (InvoiceId), and cross-currency cost analysis (PricingCurrency* fields).
+### 2.4 FOCUS Use Cases unlocked
 
-Out of scope: AvailabilityZone analysis for Classic Infrastructure and PaaS services (zone is null for non-VPC resources); capacity reservation use cases (IBM Cloud has no per-resource capacity reservation construct).
+- **Available today:** effective-cost and savings reporting (`Determine Effective Savings Rate`), list-versus-contracted comparison, spend by service, region, zone, and resource, tag-based allocation, and commitment-discount reporting from the commitment-discount family.
+- **Unlocked by Phase 1:** accurate credit reporting once `ChargeCategory` = "Credit" is emitted, and corrections reporting (`Report corrections for a previously invoiced billing period`) if prior-period corrections are flagged in `ChargeClass`.
+- **Unlocked by Phase 2:** child-account chargeback and showback in enterprises, and unit-price tracking over time through `SkuPriceId`.
+- **Unlocked by Phase 3:** invoice reconciliation through `InvoiceId`.
+- **Limited by the model:** daily trend analysis and anomaly detection are constrained by monthly charge periods. Capacity-reservation use cases are out of scope; IBM Cloud has no such construct.
+
+---
 
 ## Part 3: Immediate next steps
 
-1. Confirm ChargeCategory "Credit" handling: does the FOCUS API emit ChargeCategory = "Credit" for promotional or billing credits, or are all credits represented as negative-cost "Adjustment" rows? Contact Kevin Jacoby, Brad Johnson, or Sidhya Iyer.
-2. Confirm SubAccount roadmap: will IBM add SubAccountId/Name/Type for enterprise member accounts in the FOCUS API? This is the highest-priority structural gap for enterprise FinOps use cases.
-3. Run the FOCUS API output through the FOCUS Validator to confirm v1.2 compliance and surface any issues not identified in this analysis.
-4. Open the certification RFI with `member-cert@finops.org`. IBM's mandatory field coverage supports initiating v1.2 certification today.
-5. Plan Phase 2 API additions: CommitmentDiscountStatus, CommitmentDiscountQuantity, InvoiceId, and PricingCurrency cross-currency fields. Prioritize CommitmentDiscountStatus for enterprise subscription customers who need subscription waste visibility.
+1. Run live account-level and enterprise exports through the FOCUS Validator and record what it flags.
+2. Publish the enterprise FOCUS report's column list and a public sample file.
+3. Drop or populate the always-null pricing-currency columns.
+4. Correct `ChargeCategory` (add `Credit`), `PricingCategory`, and `ServiceCategory` values, and type `PricingQuantity` as a number in JSON.
+5. Populate `SubAccountId`/`SubAccountName` for enterprise child accounts and add `SkuPriceId`.
+6. Engage `member-cert@finops.org` on the Conformant RFI when the dataset validates clean.
+
+---
 
 ## Confidence summary
 
-- High: All 21 mandatory FOCUS v1.2 columns are natively emitted per IBM's published documentation (April 24, 2026). The 14 previously required derivations are handled internally by IBM's FOCUS API.
-- High: CommitmentDiscount identity fields (Id, Name, Type = "Other", Category = "Spend", Unit) are emitted for Flex Point subscription accounts. EffectiveCost is amortized; subscription credit allocation is handled by IBM.
-- High: Tags, ServiceCategory, PublisherName, ChargeFrequency, ListCost, EffectiveCost, ContractedCost confirmed as natively emitted per IBM documentation — no external enrichment required.
-- Moderate: ChargeCategory "Credit" handling is ambiguous from published documentation. IBM's doc lists "Usage/Purchase/Tax/Adjustment" without "Credit"; whether credits are emitted as "Credit" or "Adjustment" rows requires confirmation with IBM contacts.
-- Moderate: SubAccountId/SubAccountName are not in the FOCUS API. IBM's enterprise hierarchy has a natural mapping to these columns but whether IBM plans to add them requires confirmation.
-- Moderate: PricingCurrency cross-currency fields may be present for non-USD accounts but are not documented. Scope requires confirmation for international IBM Cloud customers.
-- Low: CommitmentDiscountStatus and CommitmentDiscountQuantity per-charge row require per-row credit allocation logic on IBM's side. Timeline for implementation is unknown.
+- **Data source (high for the account-level export; moderate for the enterprise report):** The Usage Reports API publishes the `FOCUS_Resource` schema field by field, including which columns are "Not currently used," so the per-column mapping rests on published schema. The enterprise `/v1/focus-reports` method, which the directory links to, documents access and format but no columns; this report assumes it carries the same schema.
+- **All 21 Mandatory columns present (high):** Each is in both the API schema and the console field list.
+- **Cost columns distinct and amortized (high):** Each cost column has its own documented definition.
+- **Sub-account and SKU price gaps (high):** IBM's schema states these columns are not used.
+- **Pricing-currency deviation (high):** The always-null headers conflict with the v1.2 nullability rules quoted from the spec.
+- **Enum deviations (moderate):** `PricingCategory` "On-Demand" and `ServiceCategory` "Network" appear as examples in schema descriptions; emitted values could differ. The absence of `Credit` is visible in both sources, but how offer credits reach rows is not documented.
+- **Commitment-discount population (moderate):** `CommitmentDiscountStatus` and `CommitmentDiscountQuantity` are in the API schema without a "not used" note but are omitted from the console field list.
+- **Monthly granularity (moderate):** Inferred from per-month requests and the instance-level usage description; charge-period length is not stated outright.
+- **Tags format and `ChargeClass` handling (low):** Not documented; confirm against a live export.
+- **Feature levels (high):** Verified against the bundled v1.2 reference and spot-checked live against the FOCUS v1.2 specification on 2026-12-14.
+
+---
 
 ## Sources
 
-- IBM Cloud Docs, FOCUS Export Documentation (April 24, 2026): https://github.com/ibm-cloud-docs/account/blob/master/export-usage-focus-format.md
-- IBM Cloud FOCUS Export API: https://billing.cloud.ibm.com/v4/accounts/{account_id}/focus/{month}
-- IBM Cloud Docs, Usage Reports API v4: https://cloud.ibm.com/apidocs/metering-reporting
-- IBM Cloud Docs, Enterprise Usage Reports API: https://cloud.ibm.com/apidocs/enterprise-apis/resource-usage-reports
-- IBM Cloud Docs, Enterprise Billing Units API: https://cloud.ibm.com/apidocs/enterprise-apis/billing-unit
-- IBM Cloud Docs, Invoices API: https://cloud.ibm.com/apidocs/billing
-- IBM Cloud Docs, Account Management (enterprise hierarchy): https://cloud.ibm.com/docs/enterprise-management
-- FOCUS Specification v1.2: https://focus.finops.org/focus-specification/v1-2/
-- FinOps Certified FOCUS v1.2 Conformant: https://www.finops.org/certification-for-organizations/finops-certified-focus-conformant/
+- focus.finops.org, Get started with FOCUS datasets (provider directory): https://focus.finops.org/docs/implementation/get-started/get-started-with-focus-datasets/
+- IBM Cloud Enterprise Usage Reports API, "Get a FOCUS report for an enterprise": https://cloud.ibm.com/docs/apis/enterprise-apis/resource-usage-reports#get-a-focus-report-for-an-enterprise
+- IBM Cloud Enterprise Usage Reports API reference: https://cloud.ibm.com/apidocs/enterprise-apis/resource-usage-reports
+- IBM Cloud Usage Reports API reference ("Get resource instance usage in FOCUS format" and the `FOCUS_Resource` schema): https://cloud.ibm.com/apidocs/metering-reporting
+- IBM Cloud Docs, "Exporting IBM Cloud usage data in FOCUS format for FinOps" (last updated 2026-11-03): https://github.com/ibm-cloud-docs/account/blob/master/export-usage-focus-format.md
+- FOCUS Specification v1.2: https://focus.finops.org/docs/specification/v1-2/
+- FOCUS Validator and Requirements Model: https://focus.finops.org/
+- FinOps Certified FOCUS Conformant: https://www.finops.org/certification-for-organizations/finops-certified-focus-conformant/
 
 ---
 

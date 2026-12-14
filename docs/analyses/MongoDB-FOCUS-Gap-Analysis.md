@@ -6,9 +6,7 @@ source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses
 
 # MongoDB Atlas and FOCUS: Conformance Gap Analysis
 
-*Analysis run: July 6, 2026*
-
-> **Update, December 13, 2026.** focus.finops.org now lists MongoDB as a FOCUS data generator supporting FOCUS 1.3 (generally available). This report predates that listing, so its column findings may be out of date. The scorecard shows MongoDB as Supported.
+*Analysis run: December 14, 2026*
 
 
 > **About this report.** This is an unofficial community reading of public documentation on the "Analysis run" date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
@@ -17,64 +15,60 @@ source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses
 > To correct it, open an issue or pull request in this repository with public evidence. See [DISCLAIMER.md](../DISCLAIMER.md).
 
 **Provider:** MongoDB (MongoDB Atlas)
-**Product in scope:** MongoDB Atlas consumption billing, exposed through the Atlas Administration API v2 Invoices endpoints (invoice objects and their `lineItems`)
-**Prepared:** 2026-07-06
-**Source analyzed:** Atlas Administration API v2 Invoices resource (Return One Invoice, Return All Line Items for One Invoice, invoice CSV), plus the Atlas billing documentation and the Atlas Architecture Center billing-data guidance
-**FOCUS baseline:** v1.2 (current certification baseline)
-**Build target:** v1.4 (latest ratified)
-**Status:** MongoDB is not listed as a Supported FOCUS data generator on focus.finops.org/get-started. This analysis assesses readiness only; it is not a conformance result and does not reflect any FinOps Certified FOCUS designation.
+**Product in scope:** MongoDB Atlas FOCUS Cost and Usage Report (Atlas console download and the FOCUS Data API, `POST /api/atlas/v2/orgs/{orgId}/invoices/{invoiceId}/reports`)
+**Prepared:** 2026-12-14
+**Source analyzed:** MongoDB Atlas documentation, "Access the FOCUS Cost and Usage Report" (column reference, endpoints, limitations), and the MongoDB product update "Now GA: MongoDB Atlas Support for FOCUS v1.3 Cost and Usage Reports" (August 19, 2026)
+**FOCUS baseline:** v1.3 (the version MongoDB ships); certification baseline v1.2 noted where relevant
+**Status:** MongoDB is a Supported FOCUS data generator per the focus.finops.org provider directory (FOCUS v1.3, Generally Available). This analysis assesses the completeness of that v1.3 export. Supported is distinct from FinOps Certified FOCUS Conformant, which is earned after submitting a Conformance Gap Report.
 
 ---
 
 ## Executive summary
 
-MongoDB Atlas already carries most of what a FOCUS dataset needs, but in a native billing shape rather than a FOCUS-shaped export. The Atlas Administration API returns invoices whose `lineItems` array is the natural charge record: each line item carries a `sku`, a `quantity` and `unit`, a `unitPriceDollars`, a `totalPriceCents`, and a `startDate` and `endDate`. Atlas tabulates costs daily, and line items are period-scoped, so sub-monthly charge records are available. The account and allocation story is genuinely strong: the organization is the billing account, each project (the `groupId` / `groupName`) is a clean sub-account, each `clusterName` identifies the deployment, and user-applied `tags` arrive as key-value pairs on the line item.
+MongoDB Atlas now ships a real FOCUS v1.3 export, and it is a strong one. The full cost family is emitted as distinct values in billing currency (`ListCost`, `ContractedCost`, `EffectiveCost`, `BilledCost`, plus both unit prices), and the pricing-currency columns carry the same figures in Atlas Credits, a virtual currency that v1.3 explicitly allows. The account hierarchy maps cleanly (organization to billing account, project to sub-account, cluster to resource name), tags and region are present, the SKU family is complete, and the v1.3 participating-entity columns (`ServiceProviderName`, `HostProviderName`) and `ContractApplied` are already in place.
 
-The one substantive gap is the cost family. Line items give list cost directly (`unitPriceDollars` times `quantity`), and line-level `discountCents` and `percentDiscount` fields provide a contracted or discounted view. But credits, starting balances, sales tax, and elastic or committed-use adjustments are reconciled at the invoice level, not on the usage lines, so a true `EffectiveCost` and `BilledCost` per line require pushing invoice-level adjustments back down to the line items. This is the list-cost trap: the daily line-item feed is close to list-only, and the billed and effective figures live one level up on the invoice.
+The column gaps are small and none is a data problem: three Mandatory columns are not documented (`ChargeClass`, plus the deprecated `ProviderName` and `PublisherName`, which v1.3 still requires), and all three are fixed literals or a nullable flag. The substantive gap is coverage, not columns. MongoDB states the export covers usage-based costs only and omits tax line items, adjustments and refunds, and shortfall charges for Monthly or Flex commitments, so the export does not sum to the invoice. MongoDB also sells contract commitments (prepaid and commitment-based Atlas Credits) but publishes no v1.3 Contract Commitment dataset.
 
-**Stat strip:** 57 FOCUS columns (v1.2). 33 present or trivially derivable from line-item and invoice fields. 2 of the 21 Mandatory columns are substantive gaps (`BilledCost`, `EffectiveCost`). 6 deviations to fix (chiefly cents-to-decimal cost scaling, native field names, and enum mapping).
+**Stat strip:** 65 FOCUS columns (v1.3 Cost and Usage). 39 present. 0 of 3 Mandatory gaps are substantive (fixed literals or a nullable flag). 3 deviations to fix. The substantive gaps sit at row and dataset level: tax, adjustment, refund, and shortfall rows are excluded, and no Contract Commitment dataset is published.
 
-**Recommendation:** Treat the Atlas invoice `lineItems` as the FOCUS charge record, derive the list cost and pricing columns from fields already present, and build the effective and billed cost columns by reconciling invoice-level credits and adjustments back to the lines. The data to become conformant largely exists; the work is a native-to-FOCUS transform plus one real reconciliation step.
+**Recommendation:** Add the three trivial Mandatory columns, rename `InvoiceIssuer` to `InvoiceIssuerName`, and bring `ContractApplied` to the FOCUS JSON shape. Then close the coverage gap by adding tax, adjustment, refund, and shortfall rows and a Contract Commitment dataset. With those done the export is a sound basis for a Conformance Gap Report submission.
 
 ### Readiness (RAG)
 
 | Dimension | Rating |
 |---|---|
-| Cost | Partial |
+| Cost | Strong |
 | Granularity | Strong |
 | Allocation | Strong |
 | Coverage | Partial |
-| FOCUS shape | Partial |
-| **Overall band** | **Structured** |
+| FOCUS shape | Strong |
+| **Overall band** | **Near-ready** |
 
 ---
 
 ## Part 1: The conformance gap
 
-MongoDB Atlas exposes rich billing data through a stable API, but as a native schema. This section walks what it exposes, how conformance is judged, and where it sits column by column.
+MongoDB Atlas emits a FOCUS-shaped dataset generated per invoice. This section walks what it exposes, how conformance is judged, and where the export sits column by column.
 
 ### 1.1 The data source
 
-Billing in Atlas is configured at the organization level and applies to all projects within that organization. Atlas charges by the hour for clusters, tabulates costs daily, and exposes them through the Atlas Administration API v2 Invoices endpoints:
-
-- **Invoice object** (Return One Invoice for One Organization): carries `id`, `orgId`, `created`, `startDate`, `endDate`, `subtotalCents`, `salesTaxCents`, `startingBalanceCents`, `amountBilledCents`, `amountPaidCents`, `statusName`, `payments`, `refunds`, `linkedInvoices`, and the `lineItems` array.
-- **Line items** (Return All Line Items for One Invoice): the charge-record grain. Each line item carries `sku`, `groupId`, `groupName`, `clusterName`, `quantity`, `unit`, `unitPriceDollars`, `totalPriceCents`, `discountCents`, `percentDiscount`, `startDate`, `endDate`, `created`, `note`, `stitchAppName`, and `tags`.
+Atlas produces the FOCUS Cost and Usage Report in two ways: as a "CSV FOCUS Cost & Usage Report" download from the Invoices page in the Atlas console, or through the FOCUS Data API, which adds three endpoints to the Atlas Administration API. `GET /associatedInvoices` lists invoices for an organization (optionally including linked organizations under cross-org billing), `POST /invoices/{invoiceId}/reports` requests an asynchronous report (`reportType: FOCUS`, `reportFormat: CSV`, `formatSpecVersion: 1.3`), and `GET /invoices/{invoiceId}/reports/{reportId}` returns the state and a download URL valid for 15 minutes. Reports remain available for seven days. Access requires the Organization Billing Admin, Organization Owner, or Organization Billing Viewer role.
 
 Characteristics relevant to FOCUS:
 
-- **Native field names:** The schema is MongoDB's own, not FOCUS column IDs. A native-to-FOCUS transform is required.
-- **Granularity:** Costs are tabulated daily and line items are period-scoped by `startDate` and `endDate`, so sub-monthly charge records are available even though the invoice aggregates them monthly.
-- **Currency:** USD is the default billing currency; non-USD billing is available only under a subscription arrangement. Cost fields are expressed in US cents (`totalPriceCents`, `discountCents`) or dollars (`unitPriceDollars`).
-- **Account hierarchy:** Organization (the `orgId` on the invoice) is the billing account; project (`groupId` / `groupName`) is a clean sub-account; `clusterName` is the deployment.
-- **Tags:** User-applied resource tags surface on the line item as key-value pairs, the correct FOCUS shape.
-- **SKU:** Every line item carries a `sku` (instance type, support charge, advanced security, backup, data transfer, and so on), a strong basis for `SkuId`, `ServiceName`, and `ChargeDescription`.
-- **Discounts and credits:** Line-level `discountCents` and `percentDiscount` express per-line discounting. Credits, starting balances, and sales tax are reconciled at the invoice level (`startingBalanceCents`, `salesTaxCents`, `amountBilledCents`), not on the usage lines.
+- **FOCUS-native field names:** The report uses FOCUS v1.3 column IDs directly, with five documented custom columns correctly prefixed `x_` (`x_AtlasSku`, `x_BilledDateStart`, `x_BilledDateEnd`, `x_PricingCurrencyRate`, `x_SkuCategory`).
+- **Granularity:** `ChargePeriodStart` maps to the legacy CSV "Usage Date" and to line-item `startDate`, so charge records are day-level. Each report is scoped to one invoice (one billing period, one organization). The current, pending month can be queried, but values are not final until the invoice closes.
+- **Currency:** Cost columns are in billing currency. `PricingCurrency` is Atlas Credits, with `x_PricingCurrencyRate` giving the credit-to-billing-currency rate, which removes the manual Atlas Credit Unit conversion customers previously did.
+- **Account hierarchy:** `BillingAccountId` is the 24-hex organization ID, `SubAccountId` and `SubAccountName` are the project, and `ResourceName` is the cluster name.
+- **Contracts and credits:** `ContractApplied` identifies the Atlas Credit that covered the usage and whether it is Prepaid, Promotional, or Elastic.
+- **Format:** CSV only.
+- **Documented limitations:** The export "covers usage-based costs only." It excludes shortfall charges (Monthly or Flex commitment differences), tax line items, and adjustments or refunds. MongoDB points users to the full invoice in the console for those.
 
 ### 1.2 How conformance is judged
 
-FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the provider's business model triggers the condition), Recommended, or Optional. Conformance is judged column by column against the FOCUS Requirements Model. A dataset is conformant when every Mandatory column is present and correctly typed, every applicable Conditional column is populated, and values honor FOCUS allowed-value sets and formats.
+FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the provider's business model triggers the condition), Recommended, or Optional. Conformance is judged column by column against the FOCUS Requirements Model. A dataset is conformant when every Mandatory column is present and correctly typed, every applicable Conditional column is populated, and values honor FOCUS allowed-value sets and formats. From v1.3, the specification also defines datasets: Cost and Usage is required, and Contract Commitment is required when the service provider supports contract commitments.
 
-Feature levels in this report were taken from the verified v1.2 reference and spot-checked live against the FOCUS specification (`ServiceSubcategory` Recommended at section 3.49, `ChargeClass` Mandatory-nullable, the cost family Mandatory) on 2026-07-06. The bundled reference was current: v1.2 remains the certification baseline and v1.4 (ratified 2026-06-04) is the latest ratified version, matching the reference stamp.
+Feature levels in this report were taken from the live v1.3 Cost and Usage dataset definition (65 columns: 23 Mandatory, 37 Conditional, 5 Recommended) on 2026-12-14, because the bundled reference table is anchored to v1.2 and stamped 2026-06-23. Spot checks against the live column pages: `ChargeClass` Mandatory and nullable, `HostProviderName` Mandatory, `ContractApplied` Conditional with a required `Elements` JSON schema, `ResourceId` Conditional, and `PricingCurrency` Conditional with virtual currencies permitted by the Currency Format attribute. The v1.2 levels for columns common to both versions match the bundled reference. The FOCUS specification service now lists v1.5 as its newest release; v1.2 remains the certification baseline.
 
 ### 1.3 Column-by-column status
 
@@ -82,22 +76,27 @@ Legend: Present; Present, deviation to fix; Missing: Mandatory; Missing: Recomme
 
 | FOCUS Column | Level | In the source? | Status |
 |---|---|---|---|
+| AllocatedMethodDetails | R | No | N/A: null valid |
+| AllocatedMethodId | C | No | N/A: null valid |
+| AllocatedResourceId | C | No | N/A: null valid |
+| AllocatedResourceName | C | No | N/A: null valid |
+| AllocatedTags | C | No | N/A: null valid |
 | AvailabilityZone | R | No | Missing: Recommended |
-| BilledCost | M | Invoice `amountBilledCents` (invoice grain only) | Missing: Mandatory |
-| BillingAccountId | M | `orgId` | Present, deviation to fix |
-| BillingAccountName | M | Organization name | Present, deviation to fix |
+| BilledCost | M | `BilledCost` | Present |
+| BillingAccountId | M | `BillingAccountId` (organization ID) | Present |
+| BillingAccountName | M | `BillingAccountName` (organization name) | Present |
 | BillingAccountType | C | No | Missing: Conditional |
-| BillingCurrency | M | USD (implicit) | Present, deviation to fix |
-| BillingPeriodEnd | M | Invoice `endDate` | Present |
-| BillingPeriodStart | M | Invoice `startDate` | Present |
+| BillingCurrency | M | `BillingCurrency` | Present |
+| BillingPeriodEnd | M | `BillingPeriodEnd` | Present |
+| BillingPeriodStart | M | `BillingPeriodStart` | Present |
 | CapacityReservationId | C | No | N/A: null valid |
 | CapacityReservationStatus | C | No | N/A: null valid |
-| ChargeCategory | M | Derivable from `sku` | Missing: Mandatory (trivial) |
+| ChargeCategory | M | `ChargeCategory` (documented as `usage`) | Present, deviation to fix |
 | ChargeClass | M | No | Missing: Mandatory (trivial) |
-| ChargeDescription | M | `sku` / `note` | Present, deviation to fix |
-| ChargeFrequency | R | Derivable from `sku` | Missing: Recommended |
-| ChargePeriodEnd | M | Line-item `endDate` | Present |
-| ChargePeriodStart | M | Line-item `startDate` | Present |
+| ChargeDescription | M | `ChargeDescription` | Present |
+| ChargeFrequency | R | No | Missing: Recommended |
+| ChargePeriodEnd | M | `ChargePeriodEnd` | Present |
+| ChargePeriodStart | M | `ChargePeriodStart` (usage date) | Present |
 | CommitmentDiscountCategory | C | No | N/A: null valid |
 | CommitmentDiscountId | C | No | N/A: null valid |
 | CommitmentDiscountName | C | No | N/A: null valid |
@@ -105,76 +104,73 @@ Legend: Present; Present, deviation to fix; Missing: Mandatory; Missing: Recomme
 | CommitmentDiscountStatus | C | No | N/A: null valid |
 | CommitmentDiscountType | C | No | N/A: null valid |
 | CommitmentDiscountUnit | C | No | N/A: null valid |
-| ConsumedQuantity | C | `quantity` | Present, deviation to fix |
-| ConsumedUnit | C | `unit` | Present |
-| ContractedCost | M | Derivable (`totalPriceCents` minus `discountCents`) | Missing: Mandatory (trivial) |
-| ContractedUnitPrice | C | Derivable from `unitPriceDollars` and `percentDiscount` | Missing: Conditional |
-| EffectiveCost | M | No (invoice-level credits not on lines) | Missing: Mandatory |
-| InvoiceId | R | Invoice `id` | Present |
-| InvoiceIssuerName | M | No (fixed literal) | Missing: Mandatory (trivial) |
-| ListCost | M | Derivable (`unitPriceDollars` times `quantity`) | Missing: Mandatory (trivial) |
-| ListUnitPrice | C | `unitPriceDollars` | Present, deviation to fix |
-| PricingCategory | C | Derivable from `sku` | Missing: Conditional |
-| PricingCurrency | C | USD (implicit) | Missing: Conditional (trivial) |
-| PricingCurrencyContractedUnitPrice | C | No | N/A: null valid |
-| PricingCurrencyEffectiveCost | C | No | N/A: null valid |
-| PricingCurrencyListUnitPrice | C | No | N/A: null valid |
-| PricingQuantity | M | `quantity` (flat-rate SKUs) | Present, deviation to fix |
-| PricingUnit | M | `unit` | Present |
-| ProviderName | M | No (fixed literal) | Missing: Mandatory (trivial) |
-| PublisherName | M | No (fixed literal) | Missing: Mandatory (trivial) |
-| RegionId | C | Derivable from `sku` (region-suffixed) | Missing: Conditional |
-| RegionName | C | Derivable from `sku` | Missing: Conditional |
-| ResourceId | C | `clusterName` (name, not ID) | Present, deviation to fix |
-| ResourceName | C | `clusterName` | Present |
-| ResourceType | C | Derivable from `sku` | Missing: Conditional |
-| ServiceCategory | M | `Databases` (fixed) | Missing: Mandatory (trivial) |
-| ServiceName | M | Derivable from `sku` | Missing: Mandatory (trivial) |
-| ServiceSubcategory | R | Derivable from `sku` | Missing: Recommended |
-| SkuId | C | `sku` | Present |
-| SkuMeter | C | Derivable from `sku` | Missing: Conditional |
-| SkuPriceDetails | C | No | Missing: Conditional |
-| SkuPriceId | C | No | Missing: Conditional |
-| SubAccountId | C | `groupId` | Present |
-| SubAccountName | C | `groupName` | Present |
+| ConsumedQuantity | C | `ConsumedQuantity` | Present |
+| ConsumedUnit | C | `ConsumedUnit` | Present |
+| ContractApplied | C | `ContractApplied` (credit name and type) | Present, deviation to fix |
+| ContractedCost | M | `ContractedCost` | Present |
+| ContractedUnitPrice | C | `ContractedUnitPrice` | Present |
+| EffectiveCost | M | `EffectiveCost` | Present |
+| HostProviderName | M | `HostProviderName` (AWS, Azure, GCP) | Present |
+| InvoiceId | R | No (report is generated per `invoiceId`) | Missing: Recommended |
+| InvoiceIssuerName | M | `InvoiceIssuer` (`MongoDB` or `marketplace`) | Present, deviation to fix |
+| ListCost | M | `ListCost` | Present |
+| ListUnitPrice | C | `ListUnitPrice` | Present |
+| PricingCategory | C | No | Missing: Conditional |
+| PricingCurrency | C | `PricingCurrency` (Atlas Credits) | Present |
+| PricingCurrencyContractedUnitPrice | C | `PricingCurrencyContractedUnitPrice` | Present |
+| PricingCurrencyEffectiveCost | C | `PricingCurrencyEffectiveCost` | Present |
+| PricingCurrencyListUnitPrice | C | `PricingCurrencyListUnitPrice` | Present |
+| PricingQuantity | M | `PricingQuantity` | Present |
+| PricingUnit | M | `PricingUnit` | Present |
+| ProviderName | M (deprecated) | No | Missing: Mandatory (trivial) |
+| PublisherName | M (deprecated) | No | Missing: Mandatory (trivial) |
+| RegionId | C | `RegionId` | Present |
+| RegionName | C | `RegionName` | Present |
+| ResourceId | C | No (cluster name only) | Missing: Conditional |
+| ResourceName | C | `ResourceName` (cluster name) | Present |
+| ResourceType | C | No (`x_SkuCategory` is custom) | Missing: Conditional |
+| ServiceCategory | M | `ServiceCategory` (`Databases`) | Present |
+| ServiceName | M | `ServiceName` (`MongoDB Atlas`) | Present |
+| ServiceProviderName | M | `ServiceProviderName` (`MongoDB`) | Present |
+| ServiceSubcategory | R | No (`x_SkuCategory` is custom) | Missing: Recommended |
+| SkuId | C | `SkuId` | Present |
+| SkuMeter | C | `SkuMeter` | Present |
+| SkuPriceDetails | C | `SkuPriceDetails` (JSON key-value) | Present |
+| SkuPriceId | C | `SkuPriceId` | Present |
+| SubAccountId | C | `SubAccountId` (project ID) | Present |
+| SubAccountName | C | `SubAccountName` (project name) | Present |
 | SubAccountType | C | No | N/A: null valid |
-| Tags | C | `tags` (key-value) | Present |
+| Tags | C | `Tags` | Present |
 
-**Reading the tally:** Of 57 v1.2 columns, 16 are Present (10 of them carrying a deviation to fix), 9 Mandatory are missing (7 of them trivially derivable from fields already present, 2 substantive), 3 Recommended are missing, 12 Conditional are missing where the model plausibly triggers them (SKU-derived region, service, and pricing detail plus contracted unit price), and 12 Conditional are legitimately N/A (the commitment-discount family, capacity reservations, pricing-currency conversions that collapse because billing and pricing are both USD, and sub-account type).
+**Reading the tally:** Of 65 v1.3 Cost and Usage columns, 39 are Present (3 of them carrying a deviation to fix), 3 Mandatory are missing (all trivial), 4 Recommended are missing, 4 Conditional are missing where the model plausibly triggers them (`BillingAccountType`, `PricingCategory`, `ResourceId`, `ResourceType`), and 15 are legitimately N/A (the commitment-discount family, capacity reservations, the split-cost-allocation family, and `SubAccountType`, since projects are the only sub-account type). Of the 23 Mandatory columns, 20 are present.
+
+Against the v1.2 certification baseline (57 columns), the picture is the same: the export lacks the same three Mandatory columns, and it carries v1.3-only columns (`ContractApplied`, `HostProviderName`, `ServiceProviderName`) that v1.2 does not define.
 
 ### 1.4 What is solved, and what remains
 
-**Solved (the substantive work is mostly identity and granularity, and both are strong):** MongoDB Atlas gives a clean account hierarchy for allocation. Organization maps to the billing account, project (`groupId` / `groupName`) maps directly to `SubAccountId` and `SubAccountName`, and `clusterName` gives resource identity. Tags arrive as key-value pairs. Line items are day-scoped, so charge-level granularity is available today. The `sku` field is a rich basis for deriving `ServiceName`, `ServiceCategory` (`Databases`), `ChargeCategory`, `ChargeFrequency`, `RegionId` / `RegionName`, and `ResourceType`.
+**Solved (the substantive work):** The cost columns are the load-bearing part of any FOCUS dataset, and Atlas emits them as distinct values in billing currency, with `EffectiveCost` defined as amortized cost after reduced rates and discounts and `BilledCost` as the invoiced amount. This removes the list-cost trap the previous review found in the native invoice API, where credits and adjustments lived only at the invoice grain. The virtual-currency model, which is how Atlas actually meters, is represented the way v1.3 intends: Atlas Credits in `PricingCurrency`, the pricing-currency cost columns, and the conversion rate in `x_PricingCurrencyRate`. Allocation dimensions (organization, project, cluster, region, tags), the full SKU family, and day-level charge periods are present.
 
-**The trivial Mandatory gaps (7 of 9):** these are derivable from data already present or are fixed literals, so adding them is plumbing:
+**The three Mandatory gaps are trivial, not substantive:**
 
-- `ListCost`: `unitPriceDollars` times `quantity`, for flat-rate SKUs. Atlas cluster pricing is largely flat hourly rates, so this holds for most lines; tiered SKUs such as data transfer must compute list cost against the rate basis rather than a flat multiply.
-- `ContractedCost`: `totalPriceCents` less `discountCents`, converted to a decimal dollar value.
-- `ServiceCategory`: the fixed literal `Databases`.
-- `ServiceName`: derived from the `sku` family (for example, cluster compute, backup, data transfer).
-- `ChargeCategory`: derived from the `sku` (usage lines map to `Usage`; support or one-time SKUs map to `Purchase`; credit lines map to `Credit`).
-- `ProviderName`, `PublisherName`, `InvoiceIssuerName`: fixed literals (`MongoDB`), with `PublisherName` and `InvoiceIssuerName` differing only where a cloud marketplace resells Atlas.
-- `ChargeClass`: Mandatory but nullable, populated only to flag corrections to a previously invoiced period.
+- `ChargeClass`: Mandatory but nullable, populated only to flag corrections to a previously invoiced period. Adding the column and leaving it null on normal charges satisfies the requirement.
+- `ProviderName` and `PublisherName`: deprecated in v1.3 but still Mandatory there, and removed in v1.4. Both are the literal `MongoDB` for direct billing and can mirror `ServiceProviderName`.
 
-**The substantive Mandatory gaps (2 of 9):**
+No missing Mandatory column represents data that does not exist in the source.
 
-- `EffectiveCost`: the true cost after all discounts, credits, and adjustments. Line-level `discountCents` covers per-line discounting, but credits, starting balances, and other adjustments are reconciled at the invoice level (`startingBalanceCents`, `amountBilledCents`), not on the usage lines. Producing a per-line `EffectiveCost` requires allocating those invoice-level adjustments back down to the line items.
-- `BilledCost`: the amount actually invoiced. The invoice exposes `amountBilledCents` at the invoice grain, but FOCUS needs it per charge record, so the same invoice-to-line reconciliation applies.
+**The substantive gaps are coverage:**
 
-This is the list-cost trap in its common form: the daily line-item feed is close to list-only, and the billed and effective figures live one level up on the invoice. Do not treat `BilledCost` and `EffectiveCost` as a trivial copy of the derived `ListCost`.
+- **Excluded rows.** Tax, adjustments, refunds, and Monthly or Flex shortfall charges are not in the export. FOCUS expects the Cost and Usage dataset to represent every charge, with `ChargeCategory` values `Tax`, `Adjustment`, `Credit`, and `Purchase` alongside `Usage`. Until those rows are added, `BilledCost` summed over the export will not reconcile to the invoice total, which blocks invoice reconciliation from FOCUS data alone. MongoDB holds this data on the invoice, so this is a reconciliation and packaging task rather than missing data.
+- **No Contract Commitment dataset.** Atlas sells contract commitments (prepaid and commitment-based credits), so v1.3 requires the Contract Commitment dataset, which describes each contract and commitment term and joins to `ContractApplied` through `ContractCommitmentId`. The documentation describes only the Cost and Usage report.
 
-**Conditional gaps worth closing:** `ContractedUnitPrice`, `RegionId` / `RegionName`, `ResourceType`, `PricingCategory`, `SkuMeter`, `SkuPriceId`, and `SkuPriceDetails` are all either present in raw form in the `sku` string or in the price catalog and can be surfaced. `PricingCurrency` is a trivial USD literal.
+**Conditional gaps worth closing:** `ResourceId` should carry a stable cluster identifier, since cluster names are not guaranteed unique across projects. `ResourceType` and `ServiceSubcategory` can be promoted from the custom `x_SkuCategory` (Clusters, Backup, and so on). `PricingCategory` applies because Atlas distinguishes on-demand from commitment-based pricing. `BillingAccountType` applies where cross-org billing distinguishes paying and linked organizations. `InvoiceId` is a trivial add, since every report is generated for a known `invoiceId`.
 
 ### 1.5 Deviations to fix
 
-- **Cost scaling:** `totalPriceCents` and `discountCents` are integer US cents; FOCUS cost columns are decimal currency amounts. Divide by 100 and emit as decimals in `BillingCurrency`.
-- **Native field names:** the schema uses MongoDB names (`groupId`, `clusterName`, `unitPriceDollars`). Map each to its FOCUS column ID rather than emitting the native name.
-- **`ResourceId` versus `ResourceName`:** `clusterName` is a display name, not a stable identifier. Use it for `ResourceName` and source a stable cluster identifier for `ResourceId` where available.
-- **`BillingCurrency` / `PricingCurrency`:** USD is implicit in the API rather than an explicit ISO 4217 field. Emit `USD` explicitly.
-- **`PricingQuantity` on tiered SKUs:** `quantity` equals the FOCUS pricing quantity only for flat-rate SKUs. For tiered SKUs (data transfer, some storage), compute pricing quantity against the rate basis rather than copying `quantity`.
-- **`ChargeCategory` enum:** ensure derived values map only to the FOCUS set (`Usage`, `Purchase`, `Tax`, `Credit`, `Adjustment`). Sales tax rows (from `salesTaxCents`) should carry `ChargeCategory: Tax`, and credit rows `ChargeCategory: Credit`, rather than being folded into usage.
+- **`InvoiceIssuerName`:** The documented column ID is `InvoiceIssuer`, not the FOCUS column ID `InvoiceIssuerName`, so a validator will report the Mandatory column as missing. The documented marketplace value is the generic `marketplace`; FOCUS expects the name of the invoicing entity (for example, the specific cloud marketplace).
+- **`ChargeCategory`:** The documentation gives the value as lowercase `usage`. FOCUS requires one of the allowed values, which is spelled `Usage`. Emitted values should match the FOCUS spelling exactly.
+- **`ContractApplied`:** Documented as identifying the name and type (Prepaid, Promotional, Elastic) of the Atlas Credit used. FOCUS requires a JSON object with an `Elements` array whose objects carry `ContractCommitmentID`, `ContractCommitmentAppliedCost`, `ContractCommitmentAppliedQuantity`, and `ContractCommitmentAppliedUnit`, with any credit type carried as an `x_` custom key.
 
-**Already done right:** daily cost tabulation and period-scoped line items, a clean organization to project to cluster hierarchy that maps to billing account, sub-account, and resource, key-value tags, a rich `sku` field, an invoice `id` for `InvoiceId`, and inclusive-start line-item periods.
+**Already done right:** FOCUS column IDs used natively, custom columns correctly prefixed `x_`, the full distinct-value cost family, virtual currency handled through the pricing-currency columns, inclusive-start and exclusive-end periods, day-level charge records, project-level sub-accounts, the v1.3 participating-entity columns, a populated SKU family with JSON `SkuPriceDetails`, and a valid `ServiceCategory` (`Databases`).
 
 ---
 
@@ -182,63 +178,67 @@ This is the list-cost trap in its common form: the daily line-item feed is close
 
 ### 2.1 Which FOCUS version to target
 
-Baseline the build against v1.2, the current certification badge version, and design toward v1.4, the latest ratified release. The account hierarchy, granularity, and identity columns are all v1.2-stable. Note that `Provider` and `Publisher` are deprecated in v1.3 and removed in v1.4, so the `ProviderName` and `PublisherName` adds are v1.2-scoped and should be dropped when moving past v1.2. v1.4 also adds Invoice Detail and billing-period datasets that align naturally with the Atlas invoice object (`statusName`, `created`, `startingBalanceCents`), which is an advantage for MongoDB when it matures toward the latest version.
+MongoDB builds to v1.3, and that is the right target for the current export: it is the first version that models virtual currencies, contract commitments, and host-versus-service provider cleanly, all of which fit Atlas. The certification badge has been anchored to v1.2; the column fixes above satisfy both, because the three missing Mandatory columns are required in v1.2 and v1.3 alike. Moving to v1.4 drops `ProviderName` and `PublisherName` and adds Invoice Detail and billing-period datasets, which align naturally with Atlas's invoice-scoped report model and would carry the tax and adjustment detail the current export omits.
 
 ### 2.2 What certification requires
 
-FOCUS conformance for data generators runs through the FinOps Foundation. MongoDB is not currently listed as a Supported data generator, so the first milestone is producing a FOCUS export at all; the Conformant designation is earned later by submitting a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report (this analysis is its seed). Membership is required for certification; contributing to the spec is open and free, and MongoDB already contributes to FOCUS. Contact `member-cert@finops.org` for the RFI. Validate output with the open-source FOCUS Validator against the Requirements Model, and consider the FOCUS Converter to accelerate the native-to-FOCUS transform.
+FOCUS conformance for data generators runs through the FinOps Foundation. MongoDB is already listed as a Supported data generator; the Conformant designation is earned by submitting a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report (this analysis is its seed). Membership is required for certification; contributing to the spec is open and free. Contact `member-cert@finops.org` for the RFI, including which version applies to a v1.3 export. Validate output with the open-source FOCUS Validator against the Requirements Model.
 
 ### 2.3 Phased roadmap
 
-**Phase 0: Validate what exists.** Pull a real invoice and its line items (JSON and CSV) and map the fields against FOCUS. Confirm line-item granularity is day-level in practice and confirm which SKUs are flat-rate versus tiered.
+**Phase 0: Validate what exists.** Run a real FOCUS report through the FOCUS Validator at v1.3 to confirm types, casing, and the `Tags` and `ContractApplied` JSON shapes. Publish a public sample file.
 
-**Phase 1: Close the trivial Mandatory gaps and derive list cost.** Emit `ProviderName`, `PublisherName`, `InvoiceIssuerName` (literals), `ServiceCategory` (`Databases`), `ServiceName` and `ChargeCategory` (from `sku`), `ChargeClass` (nullable), `ListCost` (from `unitPriceDollars` times `quantity`, flat-rate SKUs), and `ContractedCost` (`totalPriceCents` less `discountCents`). Map the identity columns: `BillingAccountId` (`orgId`), `SubAccountId` / `SubAccountName` (`groupId` / `groupName`), `ResourceName` (`clusterName`), `Tags`.
+**Phase 1: Close the trivial Mandatory gaps and the header deviation.** Add `ChargeClass` (nullable), `ProviderName` and `PublisherName` (`MongoDB`), rename `InvoiceIssuer` to `InvoiceIssuerName` with the named marketplace as the value, and emit `ChargeCategory` as `Usage`.
 
-**Phase 2: Close the substantive cost gap.** Build `EffectiveCost` and `BilledCost` per line by reconciling invoice-level credits, starting balances, sales tax, and adjustments back to the line items. This is the one real data-engineering step.
+**Phase 2: Close the coverage gap.** Add tax (`Tax`), adjustment and refund (`Adjustment` or `Credit`), and shortfall (`Purchase` or `Usage`, per the commitment terms) rows so the export reconciles to the invoice, and set `ChargeClass` to `Correction` where an adjustment corrects a prior period.
 
-**Phase 3: Fix deviations and round out Conditional columns.** Scale cents to decimals, emit currencies explicitly, split `ResourceId` from `ResourceName`, handle tiered `PricingQuantity`, and add SKU-derived `RegionId` / `RegionName`, `ResourceType`, `PricingCategory`, `ContractedUnitPrice`, `SkuMeter`, `SkuPriceId`, and `SkuPriceDetails`.
+**Phase 3: Model contracts and round out Conditional columns.** Bring `ContractApplied` to the `Elements` schema and publish the Contract Commitment dataset. Add `ResourceId`, `ResourceType`, `PricingCategory`, `BillingAccountType`, and the Recommended `InvoiceId`, `ServiceSubcategory`, and `ChargeFrequency`.
 
-**Phase 4: Mature toward the latest version.** Track v1.3/v1.4, drop `Provider`/`Publisher`, align the Atlas invoice object with the v1.4 Invoice Detail dataset, and pursue Supported then Conformant status.
+**Phase 4: Mature toward the latest version.** Track v1.4 and later, drop `ProviderName` and `PublisherName`, adopt the Invoice Detail dataset, and pursue the Conformant designation.
 
 ### 2.4 FOCUS Use Cases unlocked
 
-- **Available today (identity and granularity):** spend by project and by cluster (`Analyze costs by sub-account`, allocation by resource), tag-based cost allocation, day-level cost trending, and spend by service once `sku` is mapped to `ServiceName`.
-- **Unlocked by Phase 1:** list-cost reporting and showback by project, and corrections reporting once `ChargeClass` exists.
-- **Unlocked by Phase 2:** effective-cost and savings analysis (`Determine Effective Savings Rate`, discount effectiveness), actuals-based budgeting, and invoice reconciliation, all of which need `EffectiveCost` and `BilledCost` reconciled to the line.
-- **Out of scope for this model:** commitment-discount and capacity-reservation use cases; Atlas consumption billing sells neither as FOCUS commitment constructs, so that column family is correctly N/A.
+- **Available today:** `Determine effective savings rate`, `Determine effective savings rate by service`, `Analyze service costs by subaccount`, `Analyze service costs by region`, `Analyze tag coverage`, `Analyze resource costs by SKU`, `Identify anomalous daily spending by subaccount, region, and service`, `Analyze effective cost by pricing currency`, `Calculate consumption of virtual currency within a billing period`, and `Analyze cost by participating entities`, all supported by the present cost family, dimensions, and day-level records.
+- **Unlocked by Phase 1:** `Report corrections for a previously invoiced billing period` once `ChargeClass` exists, and `Analyze marketplace vendors costs` once `InvoiceIssuerName` names the marketplace.
+- **Unlocked by Phase 2:** `Verify accuracy of provider invoices aka invoice reconciliation`, `Update budgets with billed costs`, and `Analyze credit memos`, all of which need tax, adjustment, and refund rows.
+- **Unlocked by Phase 3:** `Join contract commitment details with usage charges`, `Track contract commitment burn-down over time`, and `Report on initial contract commitments`, which need the Contract Commitment dataset and a conformant `ContractApplied`.
+- **Out of scope for this model:** commitment-discount and capacity-reservation use cases; Atlas models its commitments as contract commitments, not resource-based commitment discounts or capacity reservations, so those column families are correctly N/A.
 
 ---
 
 ## Part 3: Immediate next steps
 
-1. Pull a real Atlas invoice and its line items (JSON and CSV) and map every field to a FOCUS column ID.
-2. Emit the trivial Mandatory columns: the three literals, `ServiceCategory`, `ServiceName`, `ChargeCategory`, `ChargeClass`, plus derived `ListCost` and `ContractedCost`.
-3. Map the identity columns from `orgId`, `groupId` / `groupName`, `clusterName`, and `tags`.
-4. Design the invoice-to-line reconciliation that produces per-line `EffectiveCost` and `BilledCost`.
-5. Fix the deviations: cents-to-decimal scaling, explicit currency, `ResourceId` versus `ResourceName`, tiered `PricingQuantity`.
-6. Run the output through the FOCUS Validator, then engage `member-cert@finops.org` on Supported and then Conformant status.
+1. Run a live v1.3 report through the FOCUS Validator and record the deviations it flags.
+2. Add `ChargeClass`, `ProviderName`, and `PublisherName`, and rename `InvoiceIssuer` to `InvoiceIssuerName`.
+3. Emit `ChargeCategory` values with the exact FOCUS spelling (`Usage`).
+4. Add tax, adjustment, refund, and shortfall rows so the export reconciles to the invoice.
+5. Reshape `ContractApplied` to the FOCUS `Elements` schema and publish a Contract Commitment dataset.
+6. Engage `member-cert@finops.org` on the Conformant RFI when the dataset validates clean.
 
 ---
 
 ## Confidence summary
 
-- **Data source (high):** The Atlas Administration API documents the invoice and line-item fields, and the billing documentation confirms daily cost tabulation and the organization to project hierarchy. The per-line-item field list (`sku`, `groupId`, `clusterName`, `unitPriceDollars`, `totalPriceCents`, `discountCents`, `percentDiscount`, `startDate`, `endDate`, `tags`) rests on published schema. Data quality for this analysis is solid.
-- **Allocation and granularity strong (high):** Organization, project, and cluster give a clean hierarchy, tags are key-value, and daily tabulation with period-scoped line items supports sub-monthly charge records.
-- **List cost derivable, effective and billed substantive (high):** List cost falls out of `unitPriceDollars` and `quantity` for flat-rate SKUs. `EffectiveCost` and `BilledCost` require reconciling invoice-level credits and adjustments to the line, which is a real engineering step, not a copy.
-- **Trivial Mandatory gaps (high):** The three literals, the two `sku`-derived columns, `ServiceCategory`, and nullable `ChargeClass` are plumbing.
-- **SKU-derived Conditional columns (medium):** Region, service subcategory, resource type, and pricing detail are encoded in the `sku` string and price catalog and are recoverable, but the exact `sku` grammar was not fully enumerated from the documentation and should be confirmed against live data.
-- **Feature levels (high):** Verified against the bundled v1.2 reference and spot-checked live against the FOCUS specification on 2026-07-06; v1.2 remains the certification baseline and v1.4 the latest ratified version.
+- **Data source (high):** MongoDB's documentation lists every column in the FOCUS export with definitions, endpoints, and limitations, and the focus.finops.org directory lists MongoDB as v1.3, Generally Available. The mapping rests on published schema. No public sample file was available, so values were not inspected directly.
+- **Cost columns present and distinct (high):** All four cost columns, both unit prices, and the three pricing-currency columns are individually documented with distinct definitions.
+- **Missing Mandatory columns are trivial (high):** `ChargeClass` is nullable, and `ProviderName` and `PublisherName` are fixed literals. None of the three appears in MongoDB's documented column list.
+- **Coverage gap (high):** The exclusion of tax, adjustments, refunds, and shortfall charges is stated in MongoDB's own Limitations section.
+- **Deviations (medium):** The `InvoiceIssuer` header, the lowercase `usage` value, and the `ContractApplied` description come from documentation prose and may differ from emitted files. The `Tags` JSON shape is not documented and should be confirmed in a live report.
+- **Granularity (medium to high):** Day-level records are inferred from `ChargePeriodStart` mapping to the legacy "Usage Date" and line-item `startDate`; the documentation does not state the grain explicitly.
+- **Conditional gaps (medium):** `ResourceId`, `ResourceType`, `PricingCategory`, and `BillingAccountType` are classified as missing because the model plausibly triggers them; MongoDB may judge some not applicable.
+- **Feature levels (high):** Taken from the live v1.3 Cost and Usage dataset definition on 2026-12-14, because the bundled reference covers v1.2 in full; spot checks for columns common to both versions matched the bundled table. The specification service lists v1.5 as the newest release, newer than the bundled reference's stamp.
 
 ---
 
 ## Sources
 
-- MongoDB Atlas Administration API v2, Invoices resource (Return One Invoice, Return All Line Items for One Invoice): https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/group/endpoint-invoices
-- MongoDB Atlas, "Manage Billing": https://www.mongodb.com/docs/atlas/billing/
+- MongoDB Atlas, "Access the FOCUS Cost and Usage Report": https://www.mongodb.com/docs/atlas/billing/focus-report/
+- MongoDB, "Now GA: MongoDB Atlas Support for FOCUS v1.3 Cost and Usage Reports" (August 19, 2026): https://www.mongodb.com/products/updates/now-ga-mongodb-atlas-support-for-focus-v1-3-cost-and-usage-reports/
 - MongoDB Atlas, "Manage Invoices": https://www.mongodb.com/docs/atlas/billing/invoices/
-- MongoDB Atlas Architecture Center, "Features for Atlas Billing Data": https://www.mongodb.com/docs/atlas/architecture/current/billing-data/
+- FOCUS provider directory: https://focus.finops.org/docs/implementation/get-started/get-started-with-focus-datasets/
+- FOCUS Specification v1.3, Cost and Usage dataset: https://focus.finops.org/docs/specification/v1-3/datasets/cost-and-usage/
+- FOCUS Specification v1.3, Contract Commitment dataset: https://focus.finops.org/docs/specification/v1-3/datasets/contract-commitment/
 - FOCUS Specification v1.2: https://focus.finops.org/focus-specification/v1-2/
-- FOCUS Specification v1.4: https://focus.finops.org/focus-specification/v1-4/
 - FOCUS column library: https://focus.finops.org/focus-columns/
 - FOCUS Validator and Requirements Model: https://focus.finops.org/
 
