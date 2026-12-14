@@ -642,6 +642,8 @@ def build(expected: int) -> int:
     b.write(".nojekyll", "")
     for f in DESIGN_FILES + AGENT_FILES:
         b.copy(f, f)
+    # The shared 404 page, copied here by beau-finopsorg.github.io/scripts/sync_chrome.py.
+    b.copy("404.html", "404.html")
     b.load_bands()
 
     b.build_index_page(DASHBOARD_SRC, "index.html")
