@@ -115,10 +115,23 @@ FOOTER = """<footer class="bf-footer">
 </footer>"""
 
 NAV_ITEMS = (
-    ("index.html", "Scorecard", "scorecard", True),
-    ("by-company.html", "By company", "by-company", True),
-    ("DISCLAIMER.html", "Disclaimer", "disclaimer", False),
+    ("index.html", "Scorecard", "scorecard"),
+    ("by-company.html", "By company", "by-company"),
+    ("DISCLAIMER.html", "Disclaimer", "disclaimer"),
 )
+
+# The shared FOCUS community nav. It mirrors SECTIONS in
+# beau-finopsorg.github.io/scripts/sync_nav.py, which writes the same markup
+# into the hand-built sites; change the two together.
+ROOT_URL = "https://beau-finopsorg.github.io/"
+SUITE_SECTIONS = (
+    ("explainers", "Explainers", ROOT_URL + "focus-explainers/"),
+    ("tools", "Tools", ROOT_URL + "focus-tools/"),
+    ("gap-analyses", "Gap analyses", ROOT_URL + "focus-gap-analyses/"),
+    ("ecosystem", "Ecosystem", ROOT_URL + "focus-ecosystem/"),
+)
+SUITE_KEY = "gap-analyses"
+SPEC_URL = "https://focus.finops.org"
 
 PAGE_TEMPLATE = Template("""<!doctype html>
 <html lang="en">
@@ -244,25 +257,37 @@ class Builder:
         return "" if rel == "." else rel + "/"
 
     @staticmethod
-    def nav(out_dir: str, current: str, title: str = "") -> str:
+    def nav(out_dir: str, current: str) -> str:
+        """The global FOCUS community bar, then this section's own row."""
         base = Builder.base(out_dir)
-        links = []
-        if current == "scorecard":
-            links.append('<li><a href="https://beau-finopsorg.github.io/">Home</a></li>')
-        for href, label, key, keep in NAV_ITEMS:
+        home = current == "scorecard"
+        sections = []
+        for key, label, url in SUITE_SECTIONS:
+            cur = (' aria-current="page"' if home else ' aria-current="true"') if key == SUITE_KEY else ""
+            sections.append(f'<li><a href="{url}"{cur}>{label}</a></li>')
+        sections.append(f'<li><a href="{SPEC_URL}">Specification</a></li>')
+        local = []
+        for href, label, key in NAV_ITEMS:
             cur = ' aria-current="page"' if key == current else ""
-            cls = ' class="bf-keep"' if keep else ""
-            links.append(f'<li{cls}><a href="{base}{href}"{cur}>{label}</a></li>')
-        links.append(f'<li><a href="{REPO_URL}">GitHub</a></li>')
-        title_html = f'\n    <span class="bf-nav__title">{html.escape(title)}</span>' if title else ""
+            local.append(f'<li><a href="{base}{href}"{cur}>{label}</a></li>')
+        local = "".join(local)
+        label_cur = ' aria-current="page"' if home else ""
         return (
-            '<header class="bf-nav bf-nav--compact">\n'
-            '  <nav class="bf-wrap bf-nav__in" aria-label="Main">\n'
-            f'    <a class="bf-wordmark" href="{base}index.html">{WORDMARK_SVG} <span class="bf-wordmark__name">focus-gap-analyses</span> <span>unofficial</span></a>'
-            f"{title_html}\n"
-            '    <ul class="bf-nav__links">' + "".join(links) + "</ul>\n"
+            '<header class="bf-nav bf-nav--suite bf-nav--compact">\n'
+            '  <nav class="bf-wrap bf-nav__in" aria-label="FOCUS community sites">\n'
+            f'    <a class="bf-wordmark" href="{ROOT_URL}">{WORDMARK_SVG}'
+            ' <span class="bf-wordmark__name">FOCUS<span class="bf-wordmark__more"> community</span></span>'
+            ' <span>unofficial</span></a>\n'
+            '    <ul class="bf-nav__links">' + "".join(sections) + "</ul>\n"
             "  </nav>\n"
-            "</header>"
+            "</header>\n"
+            '<nav class="bf-subnav" aria-label="Gap analyses">\n'
+            '  <div class="bf-wrap bf-subnav__in">\n'
+            f'    <a class="bf-subnav__label" href="{base}index.html"{label_cur}>Gap analyses</a>\n'
+            f'    <ul class="bf-subnav__links">{local}</ul>\n'
+            f'    <div class="bf-subnav__aside"><a href="{REPO_URL}">GitHub</a></div>\n'
+            "  </div>\n"
+            "</nav>"
         )
 
     def fill_chrome(self, text: str, out_dir: str, label: str) -> str:
@@ -371,7 +396,8 @@ class Builder:
             body, count=1,
         )
 
-        crumbs_html = '<nav class="bf-crumbs" aria-label="Breadcrumb"><ol>' + "".join(
+        crumbs_html = ('<nav class="bf-crumbs" aria-label="Breadcrumb"><ol>'
+                       f'<li><a href="{ROOT_URL}">FOCUS community</a></li>') + "".join(
             f'<li><a href="{base}{href}">{html.escape(label)}</a></li>' for href, label in crumbs
         ) + f'<li aria-current="page">{html.escape(title_text)}</li></ol></nav>'
 
@@ -411,7 +437,7 @@ class Builder:
             head=HEAD.format(base=base),
             twin=html.escape(posixpath.basename(twin), quote=True),
             notice=NOTICE,
-            nav=self.nav(out_dir, current, title_text),
+            nav=self.nav(out_dir, current),
             crumbs=crumbs_html,
             eyebrow=html.escape(eyebrow),
             h1=title_html,
