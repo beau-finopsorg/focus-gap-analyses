@@ -4,7 +4,7 @@
 Usage (from anywhere):
     python3 scripts/build_pages.py
 
-Reads analyses/*.md, index/*.html, design/, and DISCLAIMER.md. Writes only
+Reads analyses/*.md, index/*.html, design/, assets/, and DISCLAIMER.md. Writes only
 under docs/, which it empties and rebuilds on every run. Source files are
 never modified. No network calls, no git commands.
 
@@ -15,12 +15,17 @@ where it goes with <!--bf:head-->, <!--bf:notice-->, <!--bf:nav:KEY--> and
 <!--bf:footer-->. Each report's readiness band is read from the dashboard
 scorecard, which is the single source of truth for ratings.
 
+Every page loads assets/agent-toggle.js, the "Human | Machine" view toggle.
+Each report and the disclaimer also get a Markdown twin next to their HTML
+page (analyses/X.md beside analyses/X.html), and llms.txt lists every report.
+
 Requires Python 3.9+ and the `markdown` package.
 """
 from __future__ import annotations
 
 import argparse
 import html
+import json
 import posixpath
 import re
 import shutil
@@ -34,6 +39,7 @@ try:
 except ImportError:
     sys.exit("error: the 'markdown' package is required (pip install markdown)")
 
+SITE_URL = "https://beau-finopsorg.github.io/focus-gap-analyses/"
 REPO_URL = "https://github.com/beau-finopsorg/focus-gap-analyses"
 BLOB_URL = REPO_URL + "/blob/main/"
 TREE_URL = REPO_URL + "/tree/main/"
@@ -46,6 +52,7 @@ DASHBOARD_SRC = "index/FOCUS-Readiness-Dashboard.html"
 BY_COMPANY_SRC = "index/gap-analyses-by-company.html"
 DISCLAIMER_SRC = "DISCLAIMER.md"
 DESIGN_FILES = ("design/bf.css", "design/bf.js")
+AGENT_FILES = ("assets/agent-toggle.js",)
 
 # Repo-relative source path -> docs-relative output path.
 STATIC_MAP = {
@@ -65,6 +72,7 @@ PLACEHOLDER_RE = re.compile(r"<!--bf:(head|notice|footer|nav:[a-z-]+)-->")
 RUN_DATE_RE = re.compile(r"<p><em>Analysis run:\s*([^<]+?)\s*</em></p>\s*", re.IGNORECASE)
 ABOUT_RE = re.compile(r"<blockquote>\s*(<p><strong>About this report\.</strong>.*?)</blockquote>",
                       re.IGNORECASE | re.DOTALL)
+MD_LINK_RE = re.compile(r"(\]\()([^)\s]+)(\))")
 ROW_LINK_RE = re.compile(r'href="(?:\.\./)?analyses/([^"#?]+)\.md"')
 CELL_RE = re.compile(r'<td class="bf-cell--(\w+)[^"]*"[^>]*>(.*?)</td>', re.DOTALL)
 
@@ -79,7 +87,8 @@ HEAD = """<meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
 <script>document.documentElement.classList.add('bf-js')</script>
 <link rel="stylesheet" href="{base}design/bf.css">
-<script src="{base}design/bf.js" defer></script>"""
+<script src="{base}design/bf.js" defer></script>
+<script src="{base}assets/agent-toggle.js?v=1" defer></script>"""
 
 NOTICE = """<a class="bf-skip" href="#main">Skip to content</a>
 <aside class="bf-notice" role="note" aria-label="Unofficial project notice">
@@ -118,6 +127,7 @@ PAGE_TEMPLATE = Template("""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title</title>
 $head
+<link rel="alternate" type="text/markdown" href="$twin" title="Markdown version">
 </head>
 <body>
 $notice
@@ -156,6 +166,8 @@ class Builder:
         self.warnings: list[str] = []
         # report stem -> list of (status variant, label), from the dashboard
         self.bands: dict[str, list[tuple[str, str]]] = {}
+        # docs-relative twin path -> (title, band labels), for llms.txt
+        self.twins: dict[str, tuple[str, list[str]]] = {}
 
     # ---- paths and links -------------------------------------------------
 
@@ -391,9 +403,13 @@ class Builder:
                                  f"<b>{html.escape(label)}</b></a>")
             pager_html = '<nav class="bf-pager" aria-label="Previous and next report">' + "".join(links) + "</nav>"
 
+        twin = self.write_twin(src_rel, out_rel, title_text + suffix, source_url)
+        self.twins[twin] = (title_text, [label for _, label in self.bands.get(stem, [])])
+
         page = PAGE_TEMPLATE.substitute(
             title=html.escape(title_text + suffix),
             head=HEAD.format(base=base),
+            twin=html.escape(posixpath.basename(twin), quote=True),
             notice=NOTICE,
             nav=self.nav(out_dir, current, title_text),
             crumbs=crumbs_html,
@@ -407,6 +423,37 @@ class Builder:
         # Insert the article after Template.substitute so a "$" in a report
         # body cannot be treated as a placeholder.
         self.write(out_rel, page.replace("__ARTICLE__", body.strip()))
+
+    # ---- Markdown twins --------------------------------------------------
+
+    def write_twin(self, src_rel: str, out_rel: str, title: str, source_url: str) -> str:
+        """Write the source Markdown beside its HTML page; return the twin's docs-relative path."""
+        twin = out_rel[:-5] + ".md"
+        src_dir = posixpath.dirname(src_rel)
+
+        # Twins mirror the source layout, so links between twins resolve as-is.
+        # Anything else points at GitHub.
+        def sub(m: re.Match) -> str:
+            raw = m.group(2)
+            if raw.startswith(("#", "/", "?")) or SCHEME_RE.match(raw):
+                return m.group(0)
+            path, has_frag, frag = raw.partition("#")
+            target = posixpath.normpath(posixpath.join(src_dir, unquote(path)))
+            if target == DISCLAIMER_SRC or (target.startswith("analyses/") and target.endswith(".md")):
+                return m.group(0)
+            new = (TREE_URL if (ROOT / target).is_dir() else BLOB_URL) + quote(target, safe="/")
+            return m.group(1) + new + (("#" + frag) if has_frag else "") + m.group(3)
+
+        body = MD_LINK_RE.sub(sub, read(src_rel)).strip()
+        front = "\n".join([
+            "---",
+            "title: " + json.dumps(title),
+            "url: " + json.dumps(SITE_URL + out_rel),
+            "source: " + json.dumps(source_url),
+            "---",
+        ])
+        self.write(twin, front + "\n\n" + body + "\n")
+        return twin
 
     # ---- checks ----------------------------------------------------------
 
@@ -429,6 +476,44 @@ class Builder:
                     if target not in self.written:
                         problems.append(f"{rel}: {raw}")
         return problems
+
+
+def llms_txt(b: Builder, expected: int) -> str:
+    lines = [
+        "# FOCUS gap analyses (unofficial)",
+        "",
+        "> Plain-language reports on how vendor billing and usage data lines up with the FinOps Open Cost"
+        " and Usage Specification (FOCUS). An unofficial community project by Beau Nelford, based on public"
+        " documentation only. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication;"
+        " where a report and the specification disagree, the specification is right.",
+        "",
+        f"There are {expected} reports. Each has an \"Analysis run\" date and a readiness band from the"
+        " scorecard. Every report below links to its Markdown twin; the HTML page is the same path ending in"
+        " .html. The specification itself is at https://focus.finops.org.",
+        "",
+        "## Indexes",
+        "",
+        f"- [Readiness scorecard]({SITE_URL}): Red-amber-green scorecard across all providers, rated on five readiness dimensions.",
+        f"- [By company]({SITE_URL}by-company.html): Every report, listed alphabetically.",
+        f"- [Disclaimer]({SITE_URL}DISCLAIMER.md): What these reports are and are not.",
+        "",
+        "## Reports",
+        "",
+    ]
+    for twin, (title, bands) in sorted(b.twins.items(), key=lambda kv: kv[1][0].lower()):
+        if not twin.startswith("analyses/"):
+            continue
+        band = f": {'; '.join(bands)}" if bands else ""
+        lines.append(f"- [{title}]({SITE_URL}{quote(twin, safe='/')}){band}")
+    lines += [
+        "",
+        "## Optional",
+        "",
+        f"- [Source repository]({REPO_URL}): The Markdown sources, build script, and issue tracker.",
+        "- [FOCUS community sites](https://beau-finopsorg.github.io/llms.txt): Explainers, tools, and ecosystem tracking from the same project.",
+        "",
+    ]
+    return "\n".join(lines)
 
 
 def read(src_rel: str) -> str:
@@ -465,7 +550,7 @@ def build(expected: int) -> int:
     reset_docs()
     b = Builder()
     b.write(".nojekyll", "")
-    for f in DESIGN_FILES:
+    for f in DESIGN_FILES + AGENT_FILES:
         b.copy(f, f)
     b.load_bands()
 
@@ -486,6 +571,8 @@ def build(expected: int) -> int:
                         BLOB_URL + "analyses/" + quote(src.name), (prev, nxt))
         if src.stem not in b.bands:
             b.warnings.append(f"analyses/{src.name}: no band on the dashboard scorecard")
+
+    b.write("llms.txt", llms_txt(b, len(sources)))
 
     for asset in sorted(b.assets - b.written):
         b.copy(asset, asset)

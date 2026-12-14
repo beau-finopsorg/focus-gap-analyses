@@ -15,6 +15,8 @@ There are 98 reports. Each one has an "Analysis run" date and is based on public
 
 The reports are published at https://beau-finopsorg.github.io/focus-gap-analyses/. The landing page is the readiness scorecard. The by-company index and an HTML page for each of the 98 reports are on the same site. The unofficial disclaimer is on every page.
 
+Every page has a Human | Machine toggle (`assets/agent-toggle.js`) that shows its Markdown. Each report's Markdown twin sits beside its HTML page, and `llms.txt` lists them all for agents.
+
 The site is GitHub Pages from the `main` branch, `/docs` folder. Everything in `docs/` is generated; do not edit it by hand. The markdown in `analyses/` stays the source of truth. After changing a report, the dashboard, the by-company index, `design/`, or `DISCLAIMER.md`, regenerate and commit `docs/`:
 
 ```sh
