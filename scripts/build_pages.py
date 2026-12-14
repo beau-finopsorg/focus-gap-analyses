@@ -92,27 +92,68 @@ HEAD = """<meta name="theme-color" content="#0a0a0b">
 
 NOTICE = """<a class="bf-skip" href="#main">Skip to content</a>
 <aside class="bf-notice" role="note" aria-label="Unofficial project notice">
-  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a report and the specification disagree, the specification is right.
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a report and the specification disagree, the specification is right. <a href="{base}DISCLAIMER.html">Disclaimer</a>
 </aside>"""
 
+# The footer and the head tags below follow the shared chrome that
+# beau-finopsorg.github.io/scripts/sync_chrome.py writes into the hand-built
+# sites. The first paragraph is this section's own note; the rest is standard.
 FOOTER = """<footer class="bf-footer">
   <div class="bf-wrap">
-    <p>Unofficial community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. These reports are readings of public documentation. They are not a certification result or an official FOCUS, FinOps Foundation, or Linux Foundation publication. Official certification, where it exists, is labeled separately as FinOps Certified FOCUS Conformant.</p>
-    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation, including the reports, is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners. The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">focus.finops.org</a>.</p>
-    <p>Found something wrong? Open an issue or pull request in the <a href="{repo}">GitHub repository</a>. Vendors and others are welcome to correct a report.</p>
-    <nav class="bf-footer__row" aria-label="FOCUS community sites">
-      <a href="https://beau-finopsorg.github.io/">Home</a>
-      <a href="https://beau-finopsorg.github.io/focus-explainers/">Explainers</a>
-      <a href="https://beau-finopsorg.github.io/focus-tools/">Tools</a>
-      <span aria-current="page">Gap analyses</span>
-      <a href="https://beau-finopsorg.github.io/focus-ecosystem/">Ecosystem</a>
-    </nav>
+    <p>These reports are readings of public documentation. They are not a certification result. Official certification, where it exists, is labeled separately as FinOps Certified FOCUS Conformant. Vendors and others are welcome to correct a report.</p>
+    <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
+    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
     <div class="bf-footer__row">
+      <a href="{repo}">Source and issues</a>
+      <a href="{repo}/issues/new?template=vendor-correction.yml">Report a correction</a>
       <a href="{base}DISCLAIMER.html">Disclaimer</a>
-      <a href="{repo}">Source on GitHub</a>
+      <a href="https://focus.finops.org/feedback/">Specification feedback</a>
     </div>
   </div>
 </footer>"""
+
+SITE_NAME = "FOCUS community (unofficial)"
+SECTION_TITLE = "Gap analyses | " + SITE_NAME
+OG_IMAGE = "https://beau-finopsorg.github.io/assets/og-default.png"
+
+
+def social_meta(title: str, description: str, url: str) -> str:
+    """Canonical URL plus Open Graph and Twitter card tags, as sync_chrome.py writes them."""
+    def a(v: str) -> str:
+        return html.escape(v, quote=True)
+    return "\n".join([
+        f'<link rel="canonical" href="{a(url)}">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{SITE_NAME}">',
+        f'<meta property="og:title" content="{a(title)}">',
+        f'<meta property="og:description" content="{a(description)}">',
+        f'<meta property="og:url" content="{a(url)}">',
+        f'<meta property="og:image" content="{OG_IMAGE}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="FOCUS community, unofficial: explainers, tools, gap analyses, and ecosystem">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ])
+
+
+def report_description(md_text: str, name: str) -> str:
+    """About 160 characters from the report's executive summary, for meta and social tags."""
+    m = re.search(r"^##[^\n]*[Ee]xecutive[^\n]*\n+((?:(?!#)[^\n]+\n?)+)", md_text, re.M)
+    if not m:
+        return f"Unofficial FOCUS gap analysis of {name}: how its billing data lines up with the specification, column by column."
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m.group(1))
+    text = " ".join(re.sub(r"[`*_]", "", text).split())
+    if len(text) <= 160:
+        return text
+    out = ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        if len(out) + len(sentence) + 1 > 160:
+            break
+        out = (out + " " + sentence).strip()
+    if len(out) >= 80:
+        return out
+    return text[:157].rsplit(" ", 1)[0].rstrip(",;:") + "\u2026"
+
 
 NAV_ITEMS = (
     ("index.html", "Scorecard", "scorecard"),
@@ -121,7 +162,7 @@ NAV_ITEMS = (
 )
 
 # The shared FOCUS community nav. It mirrors SECTIONS in
-# beau-finopsorg.github.io/scripts/sync_nav.py, which writes the same markup
+# beau-finopsorg.github.io/scripts/sync_chrome.py, which writes the same markup
 # into the hand-built sites; change the two together.
 ROOT_URL = "https://beau-finopsorg.github.io/"
 SUITE_SECTIONS = (
@@ -139,6 +180,8 @@ PAGE_TEMPLATE = Template("""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title</title>
+<meta name="description" content="$description">
+$social
 $head
 <link rel="alternate" type="text/markdown" href="$twin" title="Markdown version">
 </head>
@@ -300,7 +343,7 @@ class Builder:
             if key == "head":
                 return HEAD.format(base=base)
             if key == "notice":
-                return NOTICE
+                return NOTICE.format(base=base)
             if key == "footer":
                 return FOOTER.format(base=base, repo=REPO_URL)
             return self.nav(out_dir, key.split(":", 1)[1])
@@ -344,9 +387,23 @@ class Builder:
         text = read(src_rel)
         text = self.rewrite_html(text, posixpath.dirname(src_rel), posixpath.dirname(out_rel), src_rel)
         text = self.fill_chrome(text, posixpath.dirname(out_rel), src_rel)
+        text = self.index_titles(text, out_rel, src_rel)
         if src_rel == BY_COMPANY_SRC:
             text = self.add_card_bands(text)
         self.write(out_rel, text)
+
+    def index_titles(self, text: str, out_rel: str, label: str) -> str:
+        """Shared title format, then social tags after the description."""
+        home = out_rel == "index.html"
+        title = SECTION_TITLE if home else "By company | " + SECTION_TITLE
+        og_title = SECTION_TITLE if home else "By company"
+        text, n = re.subn(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", text, count=1, flags=re.S)
+        d = re.search(r'<meta name="description" content="([^"]*)">\n?', text)
+        if not n or not d:
+            raise BuildError(f"{label}: needs a <title> and a meta description")
+        url = SITE_URL + ("" if home else out_rel)
+        social = social_meta(og_title, html.unescape(d.group(1)), url) + "\n"
+        return text[:d.end()] + social + text[d.end():]
 
     def add_card_bands(self, text: str) -> str:
         """Add each company's band chip to its card on the by-company page."""
@@ -432,11 +489,18 @@ class Builder:
         twin = self.write_twin(src_rel, out_rel, title_text + suffix, source_url)
         self.twins[twin] = (title_text, [label for _, label in self.bands.get(stem, [])])
 
+        if src_rel == DISCLAIMER_SRC:
+            description = "What the FOCUS community gap analyses are and are not: unofficial readings of public documentation, not certification results."
+        else:
+            description = report_description(read(src_rel), title_text)
+
         page = PAGE_TEMPLATE.substitute(
             title=html.escape(title_text + suffix),
+            description=html.escape(description, quote=True),
+            social=social_meta(title_text, description, SITE_URL + out_rel),
             head=HEAD.format(base=base),
             twin=html.escape(posixpath.basename(twin), quote=True),
-            notice=NOTICE,
+            notice=NOTICE.format(base=base),
             nav=self.nav(out_dir, current),
             crumbs=crumbs_html,
             eyebrow=html.escape(eyebrow),
@@ -583,7 +647,7 @@ def build(expected: int) -> int:
     b.build_index_page(DASHBOARD_SRC, "index.html")
     b.build_index_page(BY_COMPANY_SRC, "by-company.html")
 
-    b.build_md_page(DISCLAIMER_SRC, "DISCLAIMER.html", "disclaimer", "About", " | FOCUS gap analyses",
+    b.build_md_page(DISCLAIMER_SRC, "DISCLAIMER.html", "disclaimer", "About", " | " + SECTION_TITLE,
                     [("index.html", "Gap analyses")], BLOB_URL + DISCLAIMER_SRC)
 
     names = company_names()
@@ -592,7 +656,7 @@ def build(expected: int) -> int:
         prev = (f"{sources[i - 1].stem}.html", titles[i - 1]) if i > 0 else None
         nxt = (f"{sources[i + 1].stem}.html", titles[i + 1]) if i + 1 < len(sources) else None
         b.build_md_page(f"analyses/{src.name}", f"analyses/{src.stem}.html", "", "Gap analysis",
-                        " | FOCUS gap analysis",
+                        " | " + SECTION_TITLE,
                         [("index.html", "Gap analyses"), ("by-company.html", "By company")],
                         BLOB_URL + "analyses/" + quote(src.name), (prev, nxt))
         if src.stem not in b.bands:

@@ -1,5 +1,5 @@
 ---
-title: "Datadog & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Datadog & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Datadog-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Datadog-FOCUS-Gap-Analysis.md"
 ---

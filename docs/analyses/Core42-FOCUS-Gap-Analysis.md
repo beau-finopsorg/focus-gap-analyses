@@ -1,5 +1,5 @@
 ---
-title: "Core42 (G42) and FOCUS: Conformance Gap Analysis | FOCUS gap analysis"
+title: "Core42 (G42) and FOCUS: Conformance Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Core42-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Core42-FOCUS-Gap-Analysis.md"
 ---

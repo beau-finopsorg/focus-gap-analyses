@@ -1,5 +1,5 @@
 ---
-title: "Nscale and FOCUS: Conformance Gap and Adoption Roadmap | FOCUS gap analysis"
+title: "Nscale and FOCUS: Conformance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Nscale-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Nscale-FOCUS-Gap-Analysis.md"
 ---

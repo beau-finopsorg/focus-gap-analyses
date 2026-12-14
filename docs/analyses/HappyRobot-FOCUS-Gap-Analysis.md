@@ -1,5 +1,5 @@
 ---
-title: "HappyRobot and FOCUS: Readiness Assessment and Adoption Roadmap | FOCUS gap analysis"
+title: "HappyRobot and FOCUS: Readiness Assessment and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/HappyRobot-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/HappyRobot-FOCUS-Gap-Analysis.md"
 ---

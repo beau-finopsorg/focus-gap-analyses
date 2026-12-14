@@ -1,5 +1,5 @@
 ---
-title: "Disclaimer | FOCUS gap analyses"
+title: "Disclaimer | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/DISCLAIMER.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/DISCLAIMER.md"
 ---

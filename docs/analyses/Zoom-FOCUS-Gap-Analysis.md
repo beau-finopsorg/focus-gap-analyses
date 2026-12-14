@@ -1,5 +1,5 @@
 ---
-title: "Zoom & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Zoom & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Zoom-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Zoom-FOCUS-Gap-Analysis.md"
 ---

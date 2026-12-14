@@ -1,5 +1,5 @@
 ---
-title: "Prime Intellect and FOCUS: Compliance Gap and Adoption Roadmap | FOCUS gap analysis"
+title: "Prime Intellect and FOCUS: Compliance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/PrimeIntellect-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/PrimeIntellect-FOCUS-Gap-Analysis.md"
 ---
