@@ -43,7 +43,7 @@ SITE_URL = "https://beau-finopsorg.github.io/focus-gap-analyses/"
 REPO_URL = "https://github.com/beau-finopsorg/focus-gap-analyses"
 BLOB_URL = REPO_URL + "/blob/main/"
 TREE_URL = REPO_URL + "/tree/main/"
-EXPECTED_ANALYSES = 98
+EXPECTED_ANALYSES = 99
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"

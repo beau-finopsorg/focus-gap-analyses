@@ -1,14 +1,12 @@
 ---
-title: "Cloudflare and FOCUS: Compliance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
+title: "Cloudflare and FOCUS: Conformance Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Cloudflare-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Cloudflare-FOCUS-Gap-Analysis.md"
 ---
 
-# Cloudflare and FOCUS: Compliance Gap and Adoption Roadmap
+# Cloudflare and FOCUS: Conformance Gap Analysis
 
-*Analysis run: August 3, 2026*
-
-> **Update, December 13, 2026.** focus.finops.org now lists Cloudflare as a FOCUS data generator supporting FOCUS 1.0 (generally available). This report predates that listing, so its column findings may be out of date. The scorecard shows Cloudflare as Supported.
+*Analysis run: December 14, 2026*
 
 
 > **About this report.** This is an unofficial community reading of public documentation on the "Analysis run" date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.
@@ -16,60 +14,73 @@ source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses
 > It is not an official FOCUS, FinOps Foundation, or Linux Foundation publication.
 > To correct it, open an issue or pull request in this repository with public evidence. See [DISCLAIMER.md](../DISCLAIMER.md).
 
-Prepared 2026-08-03. Source analyzed: Cloudflare Billable Usage API (REST, `GET /accounts/{account_id}/billable-usage`), announced 2026-08-03, plus the Cloudflare billing documentation. FOCUS baseline v1.2, build target v1.4.
+**Provider:** Cloudflare
+**Product in scope:** Cloudflare Billable Usage API, Version 1 (REST, `GET /accounts/{account_id}/billable-usage`), with the Version 2 endpoints (`/accounts/{account_id}/billable/usage` and `/organizations/{organization_id}/billable/usage`) reviewed as the forward path
+**Prepared:** 2026-12-14
+**Source analyzed:** Cloudflare API reference, Billing > Usage (field-level response schemas and example payloads for all Version 1 and Version 2 endpoints), and the Cloudflare blog announcement of the Billable Usage API
+**FOCUS baseline:** v1.0 (the version Cloudflare ships), with the distance to v1.2 (current certification baseline) assessed
+**Status:** Cloudflare is a Supported FOCUS data generator per the focus.finops.org provider directory (FOCUS v1.0, Generally Available). This analysis assesses the completeness of that export. Supported is distinct from FinOps Certified FOCUS Conformant, which is earned after submitting a Conformance Gap Report.
 
-Cloudflare is not listed on the FOCUS provider "get started" page, so it holds no FinOps Certified FOCUS designation. This analysis assesses readiness only; it reflects the data source reviewed, not a formal certification result.
+---
 
 ## Executive summary
 
-Cloudflare's Billable Usage API is unusual among newly shipped billing feeds: it was built around FOCUS. The payload emits FOCUS column names directly (`ServiceName`, `ChargePeriodStart`, `ChargePeriodEnd`, `ConsumedQuantity`, `ConsumedUnit`, `PricingQuantity`, `ContractedCost`, `BillingCurrency`, `BillingPeriodStart`), and it carries an actual per-line cost in currency, not only a usage quantity. That puts the usage-based slice of a self-serve account close to FOCUS shape without a transformation layer.
+Cloudflare's Billable Usage API has grown into a credible FOCUS export since its August 2026 launch. The Version 1 payload now carries the full cost family (`ListCost`, `ContractedCost`, `BilledCost`, `EffectiveCost`), the charge classification columns (`ChargeCategory`, `ChargeClass`, `ChargeDescription`), billing account identity, `InvoiceIssuerName`, and `PricingUnit`, all under FOCUS column IDs, in daily charge periods. Of the 21 Mandatory v1.0 columns, 17 are present.
 
-The gaps are about scope, not shaping. The API covers only usage-based charges (not flat-rate plans, add-ons, or tax), only self-serve Pay-as-you-go accounts (not Enterprise contracts), one account at a time (no organization or sub-account rollup), and it carries no tags and only zone-level resource identity.
+The four Mandatory gaps are plumbing, not missing data: `BillingPeriodEnd` (Cloudflare's own schema notes the omission), `ProviderName` and `PublisherName` (Cloudflare emits the newer v1.3 `ServiceProviderName` and `HostProviderName` instead), and `ServiceCategory` (a native `ServiceFamilyName` exists but is not mapped to the FOCUS vocabulary). The real limits are scope and allocation. Version 1 covers usage-based charges only, for self-serve (PayGo) accounts, one account at a time, with no tags, regions, or FOCUS resource or sub-account columns. Cloudflare's Version 2 endpoints, documented as aligned with FOCUS v1.3, add most of those, but they are Alpha and Restricted, and they move `ServiceName` and `ServiceCategory` into `x_` extension columns, which reopens two Mandatory gaps.
 
-- FOCUS columns (v1.2): 57
-- Already present: 13 (10 exact matches, 3 carrying the right data under a native name)
-- Substantive Mandatory gaps: 0 of 12 (all 12 missing Mandatory columns are trivial for self-serve)
-- Deviations to fix: 3
+**Stat strip:** 43 FOCUS columns (v1.0). 19 present (1 of them with a deviation). 0 of 4 Mandatory gaps are substantive. 3 deviations to fix. At the v1.2 baseline (57 columns), the same 4 Mandatory gaps apply and no new ones appear.
 
-Readiness (RAG): Cost Partial, Granularity Strong, Allocation Gap, Coverage Partial, FOCUS shape Strong. Overall band: Partially aligned.
+**Recommendation:** Add `BillingPeriodEnd`, `ProviderName`, `PublisherName`, and a mapped `ServiceCategory` to Version 1, prefix its native extras with `x_`, and expose `ZoneId`, `ZoneName`, and `SubscriptionId` as `ResourceId`, `ResourceName`, and `SubAccountId`. In Version 2, restore `ServiceName` and `ServiceCategory` as FOCUS columns before promoting it to general availability. That combination clears v1.0 and v1.2 Mandatory requirements and sets up a Conformance Gap Report submission.
 
-Recommendation: Emit the remaining Mandatory columns, which for self-serve are constants, derivations, or copies of `ContractedCost` (with no discounts or commitments, `ListCost` = `BilledCost` = `EffectiveCost` = `ContractedCost`). Map `ServiceFamilyName` to the FOCUS `ServiceCategory` vocabulary and surface `ZoneId` and `ZoneName` as `ResourceId` and `ResourceName`. Then extend scope to flat-rate charges, tax, tags, sub-accounts, and Enterprise contracts, where the cost columns become a real reconciliation rather than a copy.
+### Readiness (RAG)
+
+| Dimension | Rating |
+|---|---|
+| Cost | Strong |
+| Granularity | Strong |
+| Allocation | Gap |
+| Coverage | Partial |
+| FOCUS shape | Strong |
+| **Overall band** | **Partially aligned** |
+
+---
 
 ## Part 1: The conformance gap
 
+Cloudflare emits a FOCUS-named dataset directly from its billing API. This section walks what it exposes, how conformance is judged, and where the export sits column by column.
+
 ### 1.1 The data source
 
-The Billable Usage API is a REST endpoint on the standard Cloudflare v4 API:
+The focus.finops.org directory points to the Cloudflare Billing API reference. Its Usage section lists six endpoints:
 
-- `GET https://api.cloudflare.com/client/v4/accounts/{account_id}/billable-usage`, with optional `from` and `to` date parameters, authenticated by an API token holding the Billing Read permission.
-- The response uses the standard Cloudflare envelope: `result` is an array of rows (`success`, `errors`, `messages` alongside), one row per product per charge period.
+- `GET /accounts/{account_id}/billing/usage`: deprecated legacy analytics; not FOCUS-shaped.
+- `GET /accounts/{account_id}/billable-usage` (Version 1, Alpha): FOCUS-named billable usage and cost for one account. This is the export analyzed here.
+- `GET /accounts/{account_id}/billable-usage/info` (Version 1, Alpha): coverage flag and subscription metadata, including each subscription's `billing_cycle_anchor_timestamp`.
+- `GET` and `POST /accounts/{account_id}/billable/usage` (Version 2, Alpha, Restricted): documented as "aligned with the FinOps FOCUS v1.3 Cost and Usage dataset specification." `GET` returns usage only; rated cost requires `POST` with `Metric: cost`.
+- `GET /accounts/{account_id}/billable/usage/billable-metrics` (Version 2, Alpha, Restricted): the billable metric catalog.
 
-Fields on each row (from the announcement's example payload and FOCUS mapping table):
+A separate `GET /organizations/{organization_id}/billable/usage` (Version 2, Alpha, Restricted) returns usage for every account in an organization.
 
-- `ServiceName` and `ServiceFamilyName`: the product ("Workers Standard" under family "Workers", "R2 Storage" under "R2").
-- `ChargePeriodStart` and `ChargePeriodEnd`: the window the row covers.
-- `ConsumedQuantity` (also referenced as `PricingQuantity`) and `ConsumedUnit`: how much was used, in the unit billed on (GB-months, GB-seconds, requests).
-- `ContractedCost`: what the period cost, in `BillingCurrency`.
-- `CumulatedContractedCost` and `CumulatedPricingQuantity`: running totals for the billing period.
-- `BillingCurrency` and `BillingPeriodStart`.
-- `ZoneId` and `ZoneName`: present when usage is attributed to a specific zone.
+Version 1 fields on each row: `BilledCost`, `BillingAccountId`, `BillingAccountName`, `BillingCurrency`, `BillingPeriodStart`, `ChargeCategory`, `ChargeClass`, `ChargeDescription`, `ChargePeriodStart`, `ChargePeriodEnd`, `ConsumedQuantity`, `ConsumedUnit`, `ContractedCost`, `EffectiveCost`, `InvoiceIssuerName`, `ListCost`, `PricingQuantity`, `PricingUnit`, `ServiceName`, plus `HostProviderName`, `ServiceProviderName`, `ServiceFamilyName`, `SubscriptionId`, `ZoneId`, `ZoneName`, `CumulatedContractedCost`, and `CumulatedPricingQuantity`.
 
-Example row: `{"BillingCurrency":"USD","BillingPeriodStart":"2025-02-01T00:00:00Z","ChargePeriodStart":"2025-02-01T00:00:00Z","ChargePeriodEnd":"2025-02-28T23:59:59Z","ServiceName":"Workers Standard","ServiceFamilyName":"Workers","ConsumedQuantity":150000,"ConsumedUnit":"GB-months","ContractedCost":0.75,"CumulatedContractedCost":2.25}`.
+Characteristics relevant to FOCUS:
 
-Key characteristics and limits:
-
-- Daily granularity: usage and cost are updated daily; the API returns charge-period rows, which for most products is a daily grain, satisfying the sub-monthly charge-record expectation.
-- Cost present, in currency: `ContractedCost` is a real per-line dollar amount, and `BillingCurrency` states the ISO currency. This is stronger than most emerging usage feeds, which expose quantity only.
-- Self-serve only: the endpoint is live for self-serve (Pay-as-you-go) accounts. An equivalent experience for Enterprise contracts is described as in progress.
-- Usage-based only: the feed covers every usage-based product (Workers, R2, D1, Workers AI, Vectorize, Images, Stream). Flat-rate plan charges, subscription and add-on base fees, and sales tax are billed separately and are not in this payload.
-- Single account: the endpoint is scoped to one `account_id`. There is no organization, tenant, reseller, or sub-account rollup in the API.
-- No tags: the payload carries no cost-allocation tags. Tag-style allocation is available only through the partner integration (Vantage Virtual Tags), outside the API.
-- Resource identity is zone-level and partial: `ZoneId` and `ZoneName` appear when usage is zone-attributed; product-level usage is not zone-scoped.
-- No commitments or negotiated discounts: self-serve costs reflect the published rate card. Free tiers are included allowances (usage below the tier is not billed), not discounts applied to billed lines.
+- **Daily charge periods:** The example row runs from `2025-02-01T00:00:00Z` to `2025-02-02T00:00:00Z`, an inclusive-start, exclusive-end day.
+- **Cost family, documented:** `ListCost`, `BilledCost`, and `EffectiveCost` are each documented as equal to `ContractedCost` because PayGo is billed directly at published rates with no commitments. That is correct for the model, not a copy of convenience.
+- **Usage only:** `ChargeCategory` is "Always 'Usage' for this endpoint, which only returns metered usage." Plan fees, add-ons, tax, and credits are not in the feed.
+- **No corrections:** `ChargeClass` is always null.
+- **Self-serve, single account:** The launch announcement scopes Version 1 to self-serve accounts; Enterprise coverage is described as in progress.
+- **Query window quirk:** The `from`/`to` range must include the subscription billing cycle anchor day, or no data is returned.
+- **No tags, regions, or unit prices** in Version 1.
 
 ### 1.2 How conformance is judged
 
-FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the model triggers the condition), Recommended (encouraged), or Optional. Conformance is judged column by column against the Requirements Model. A dataset conforms when every Mandatory column is present and correctly populated, every applicable Conditional column is handled, tags are key-value pairs, enumerated columns carry valid members, and types, currency, and date formats follow the spec. Feature levels for this report were verified against the FOCUS v1.2 content-constraint tables.
+FOCUS assigns every column a feature level: Mandatory (must be present and populated), Conditional (required when the provider's business model triggers the condition), Recommended, or Optional. Conformance is judged column by column against the FOCUS Requirements Model. A dataset is conformant when every Mandatory column is present and correctly typed, every applicable Conditional column is populated, and values honor FOCUS allowed-value sets and formats.
+
+Feature levels in this report come from the verified reference and were checked live against the FOCUS specification on 2026-12-14. The v1.0 column set (43 columns) was confirmed against the live column library, and v1.0 levels were spot-checked for `ChargeFrequency` (Recommended), `ChargeClass` (Mandatory, nullable), `ServiceCategory` (Mandatory), `ConsumedQuantity` (Conditional), `PricingCategory` (Conditional), and `AvailabilityZone` (Recommended), all matching the reference. The same check showed that FOCUS v1.5 is now the newest published release, so the bundled version table was refreshed on that date; this does not change any v1.0 or v1.2 level used here.
+
+A column counts as present only when it is emitted under its FOCUS column ID. Where Cloudflare carries the right data under a native name, the table says so, but the column is still missing.
 
 ### 1.3 Column-by-column status
 
@@ -78,139 +89,150 @@ Legend: Present; Present, deviation to fix; Missing: Mandatory; Missing: Recomme
 | FOCUS Column | Level | In the source? | Status |
 |---|---|---|---|
 | AvailabilityZone | R | No (edge network, no availability zones) | N/A: null valid |
-| BilledCost | M | No (equals ContractedCost for self-serve) | Missing: Mandatory |
-| BillingAccountId | M | Yes (account in scope) | Present |
-| BillingAccountName | M | No (account lookup) | Missing: Mandatory |
-| BillingAccountType | C | No | Missing: Conditional |
-| BillingCurrency | M | Yes (BillingCurrency) | Present |
-| BillingPeriodEnd | M | No (only BillingPeriodStart emitted) | Missing: Mandatory |
-| BillingPeriodStart | M | Yes (BillingPeriodStart) | Present |
-| CapacityReservationId | C | No | N/A: null valid |
-| CapacityReservationStatus | C | No | N/A: null valid |
-| ChargeCategory | M | No (constant "Usage" for this feed) | Missing: Mandatory |
-| ChargeClass | M | No (null; corrections not in feed) | Missing: Mandatory |
-| ChargeDescription | M | No (derivable from ServiceName) | Missing: Mandatory |
-| ChargeFrequency | R | No (constant "Usage-Based") | Missing: Recommended |
-| ChargePeriodEnd | M | Yes (ChargePeriodEnd) | Present |
-| ChargePeriodStart | M | Yes (ChargePeriodStart) | Present |
-| CommitmentDiscountCategory | C | No (self-serve, no commitments) | N/A: null valid |
+| BilledCost | M | `BilledCost` | Present |
+| BillingAccountId | M | `BillingAccountId` (account tag) | Present |
+| BillingAccountName | M | `BillingAccountName` | Present |
+| BillingCurrency | M | `BillingCurrency` (ISO 4217) | Present |
+| BillingPeriodEnd | M | No (schema notes the omission; derivable from the cycle anchor) | Missing: Mandatory |
+| BillingPeriodStart | M | `BillingPeriodStart` | Present |
+| ChargeCategory | M | `ChargeCategory` (`Usage`) | Present |
+| ChargeClass | M | `ChargeClass` (always null) | Present |
+| ChargeDescription | M | `ChargeDescription` | Present |
+| ChargeFrequency | R | No (would be constant `Usage-Based`) | Missing: Recommended |
+| ChargePeriodEnd | M | `ChargePeriodEnd` | Present |
+| ChargePeriodStart | M | `ChargePeriodStart` | Present |
+| CommitmentDiscountCategory | C | No (PayGo, no commitments) | N/A: null valid |
 | CommitmentDiscountId | C | No | N/A: null valid |
 | CommitmentDiscountName | C | No | N/A: null valid |
-| CommitmentDiscountQuantity | C | No | N/A: null valid |
 | CommitmentDiscountStatus | C | No | N/A: null valid |
 | CommitmentDiscountType | C | No | N/A: null valid |
-| CommitmentDiscountUnit | C | No | N/A: null valid |
-| ConsumedQuantity | C | Yes (ConsumedQuantity) | Present |
-| ConsumedUnit | C | Yes (ConsumedUnit) | Present |
-| ContractedCost | M | Yes (ContractedCost) | Present |
-| ContractedUnitPrice | C | No (derivable: cost / quantity) | Missing: Conditional |
-| EffectiveCost | M | No (equals ContractedCost for self-serve) | Missing: Mandatory |
-| InvoiceId | R | No | Missing: Recommended |
-| InvoiceIssuerName | M | No (constant "Cloudflare") | Missing: Mandatory |
-| ListCost | M | No (equals ContractedCost for self-serve) | Missing: Mandatory |
-| ListUnitPrice | C | No (rate card, not on line) | Missing: Conditional |
-| PricingCategory | C | No (constant "On-Demand") | Missing: Conditional |
-| PricingCurrency | C | No (equals BillingCurrency) | Missing: Conditional |
-| PricingCurrencyContractedUnitPrice | C | No | Missing: Conditional |
-| PricingCurrencyEffectiveCost | C | No | Missing: Conditional |
-| PricingCurrencyListUnitPrice | C | No | Missing: Conditional |
-| PricingQuantity | M | Yes (PricingQuantity) | Present |
-| PricingUnit | M | No (equals ConsumedUnit) | Missing: Mandatory |
-| ProviderName | M (removed v1.4) | No (constant "Cloudflare") | Missing: Mandatory |
-| PublisherName | M (removed v1.4) | No (constant "Cloudflare") | Missing: Mandatory |
-| RegionId | C | No (global edge, not region-scoped) | N/A: null valid |
-| RegionName | C | No | N/A: null valid |
-| ResourceId | C | Partial (ZoneId where zone-attributed) | Present, deviation to fix |
-| ResourceName | C | Partial (ZoneName where zone-attributed) | Present, deviation to fix |
-| ResourceType | C | No (derivable, e.g. "Zone") | Missing: Conditional |
-| ServiceCategory | M | Partial (ServiceFamilyName, not FOCUS enum) | Present, deviation to fix |
-| ServiceName | M | Yes (ServiceName) | Present |
-| ServiceSubcategory | R | No | Missing: Recommended |
-| SkuId | C | No (ServiceName / rate-card SKU) | Missing: Conditional |
-| SkuMeter | C | No (the billable metric) | Missing: Conditional |
-| SkuPriceDetails | C | No | Missing: Conditional |
+| ConsumedQuantity | C | `ConsumedQuantity` | Present |
+| ConsumedUnit | C | `ConsumedUnit` (may be empty) | Present, deviation to fix |
+| ContractedCost | M | `ContractedCost` | Present |
+| ContractedUnitPrice | C | No | Missing: Conditional |
+| EffectiveCost | M | `EffectiveCost` | Present |
+| InvoiceIssuerName | M | `InvoiceIssuerName` (`Cloudflare, Inc.`) | Present |
+| ListCost | M | `ListCost` | Present |
+| ListUnitPrice | C | No | Missing: Conditional |
+| PricingCategory | C | No (single Standard pricing model for PayGo) | N/A: null valid |
+| PricingQuantity | M | `PricingQuantity` | Present |
+| PricingUnit | M | `PricingUnit` | Present |
+| ProviderName | M | No (`ServiceProviderName` emitted instead) | Missing: Mandatory |
+| PublisherName | M | No (`HostProviderName` emitted instead) | Missing: Mandatory |
+| RegionId | C | No (Version 2 emits regions such as `EEUR`) | Missing: Conditional |
+| RegionName | C | No | Missing: Conditional |
+| ResourceId | C | No (native `ZoneId`) | Missing: Conditional |
+| ResourceName | C | No (native `ZoneName`) | Missing: Conditional |
+| ResourceType | C | No | Missing: Conditional |
+| ServiceCategory | M | No (native `ServiceFamilyName`, not the FOCUS vocabulary) | Missing: Mandatory |
+| ServiceName | M | `ServiceName` | Present |
+| SkuId | C | No | Missing: Conditional |
 | SkuPriceId | C | No | Missing: Conditional |
-| SubAccountId | C | No (single account, no rollup) | N/A: null valid |
-| SubAccountName | C | No | N/A: null valid |
-| SubAccountType | C | No | N/A: null valid |
-| Tags | C | No (no native tags in the API) | Missing: Conditional |
+| SubAccountId | C | No (native `SubscriptionId`) | Missing: Conditional |
+| SubAccountName | C | No | Missing: Conditional |
+| Tags | C | No (Version 2 supports resource tags) | Missing: Conditional |
 
-Reading the tally: Of 57 v1.2 columns: 10 Present, 3 Present-with-deviation, 12 Missing Mandatory (all trivial: constants, derivations, or self-serve cost copies), 3 Missing Recommended, 14 Missing Conditional, and 15 N/A (commitments, capacity reservations, regions, sub-accounts, availability zone). The "already present" headline of 13 counts the 10 exact-match columns plus the 3 that carry the right data under a native name. Of the 21 Mandatory columns, 8 are present, 1 is a deviation (`ServiceCategory`), and 12 are missing but trivial.
+**Reading the tally:** Of 43 v1.0 columns, 19 are Present (1 of them, `ConsumedUnit`, with a deviation), 4 Mandatory are missing, 1 Recommended is missing, 12 Conditional are missing where Cloudflare's own Version 2 shows the data exists (unit prices, regions, resource and sub-account identity, SKUs, tags), and 7 are legitimately N/A (availability zone, the commitment-discount family, and pricing category for single-model PayGo pricing). Of the 21 Mandatory columns, 17 are present and 4 are missing, none substantive.
 
-### 1.4 What's solved, and what remains
+**Distance to v1.2:** v1.2 adds 14 columns, none Mandatory. Against the 57-column v1.2 set, the export would add 2 Recommended gaps (`ServiceSubcategory`, `InvoiceId`) and 2 Conditional gaps (`SkuMeter`, `SkuPriceDetails`), while capacity reservations, commitment quantity and unit, account and sub-account type, and the four pricing-currency columns are N/A for a single-currency PayGo model. The v1.2 tally is 19 present, 4 Missing Mandatory, 3 Missing Recommended, 14 Missing Conditional, and 17 N/A.
 
-Solved or near-solved: The payload uses FOCUS column IDs directly, so `ServiceName`, `ChargePeriodStart`, `ChargePeriodEnd`, `ConsumedQuantity`, `ConsumedUnit`, `PricingQuantity`, `ContractedCost`, `BillingCurrency`, and `BillingPeriodStart` need no renaming. Dates are ISO 8601, currency is an ISO code, and a real per-line cost is present. Daily charge periods come straight from `ChargePeriodStart` and `ChargePeriodEnd`. Zone identity is available where usage is zone-attributed.
+### 1.4 What is solved, and what remains
 
-Substantive gaps: At the column level there are none within the self-serve, usage-based scope. The `ListCost`, `BilledCost`, and `EffectiveCost` columns are absent, but for self-serve accounts they equal `ContractedCost`, because costs reflect the published rate card with no commitments, negotiated discounts, or amortization. Supplying them is a copy, not a reconciliation. The substantive limitations sit at the dataset scope level, not in any single column:
+**Solved:** The cost columns are the load-bearing part of a FOCUS dataset, and Version 1 emits all four Mandatory cost columns with documented semantics. For PayGo, `ListCost` = `ContractedCost` = `BilledCost` = `EffectiveCost` is the correct answer, because there are no negotiated rates, commitments, or amortization in scope; Cloudflare states this in each field's definition. Charge classification, billing account identity, invoice issuer, pricing quantity and unit, and daily charge periods are all present under FOCUS column IDs.
 
-- Coverage of charge types: the API omits flat-rate plan charges, subscription and add-on base fees, and tax. A full FOCUS dataset for a Cloudflare account needs those non-usage charges (`ChargeCategory` values Purchase and Tax), which this feed does not carry.
-- Enterprise contracts: out of scope today. When they arrive, `ContractedCost` will diverge from `ListCost`, and `EffectiveCost` will require commitment amortization, turning the cost quartet into a genuine reconciliation.
-- Multi-account and sub-account rollup: absent, so organization-level allocation is not possible from the API alone.
+**The four Mandatory gaps are trivial, not substantive:**
 
-Trivial gaps (plumbing, derivable from data already present):
+- `BillingPeriodEnd`: derivable from the subscription's billing cycle anchor, which the info endpoint already returns. Version 2 emits it.
+- `ProviderName` and `PublisherName`: fixed values. Cloudflare already emits the v1.3 replacements, so a v1.0 or v1.2 dataset needs the older column IDs alongside them.
+- `ServiceCategory`: a lookup from `ServiceFamilyName` (Workers, R2, D1, Workers AI, Images, Stream) to FOCUS values such as Compute, Storage, Databases, AI and Machine Learning, and Media. The data exists; the vocabulary mapping does not.
 
-- Constants: `InvoiceIssuerName`, `ProviderName`, `PublisherName` are "Cloudflare"; `ChargeCategory` is "Usage" for this feed; `ChargeClass` is null (no corrections in the payload); `PricingCategory` is "On-Demand".
-- Derivations: `ChargeDescription` from `ServiceName`; `BillingAccountName` from an account lookup; `BillingPeriodEnd` from the billing cycle (`BillingPeriodStart` is present); `PricingUnit` equals `ConsumedUnit`.
-- Cost copies: `ListCost` = `BilledCost` = `EffectiveCost` = `ContractedCost` for self-serve, flat-rate SKUs. Tiered products already expose both `ConsumedQuantity` and `PricingQuantity`, so the pricing basis is available.
+**Where the real work sits:** in scope and allocation, not in any Mandatory column.
+
+- Charge types: Version 1 omits plan and add-on fees, tax, and credits. A complete account picture needs `ChargeCategory` values Purchase, Tax, and Credit.
+- Enterprise contracts: out of scope. Once covered, `ContractedCost` diverges from `ListCost`, and `EffectiveCost` needs commitment amortization, turning the cost family into a genuine reconciliation.
+- Allocation: no tags, and zone and subscription identity sit under native names.
+
+**Version 2 closes much of this, with two regressions.** Version 2 adds `BillingPeriodEnd`, `ChargeFrequency`, `ListUnitPrice`, `ContractedUnitPrice`, `RegionId`, `RegionName`, `SubAccountId`, `SubAccountName`, `Tags`, and organization-wide queries. But it replaces `ServiceName` with `x_ProductFamilyName` and `ServiceCategory` with `x_ProductCategoryName` (values such as "Developer"), and replaces `SkuId` and `SkuMeter` with `x_BillableMetricId` and `x_BillableMetricName`. That leaves two Mandatory columns absent. Cost fields also appear only on `POST` with `Metric: cost`, which cannot be combined with tag grouping, and organization queries return usage without cost.
 
 ### 1.5 Deviations to fix
 
-- ServiceCategory: `ServiceFamilyName` is a Cloudflare-native grouping ("Workers", "R2"), not a member of the FOCUS `ServiceCategory` controlled vocabulary. Map it to a valid enum value (for example, "Compute", "Storage", "AI and Machine Learning").
-- ResourceId and ResourceName: `ZoneId` and `ZoneName` carry the right identity where usage is zone-attributed. Emit them under the FOCUS column IDs, and null them where usage is not zone-scoped.
-- Cumulative convenience fields: `CumulatedContractedCost` and `CumulatedPricingQuantity` are running totals. FOCUS treats cumulation as a query concern, so keep these as provider-specific columns prefixed `x_` rather than mapping them to FOCUS columns.
+- `ConsumedUnit`: documented as possibly empty "when the unit is implicit in the service name." On `Usage` rows FOCUS requires a populated value; an empty string is neither a valid unit nor a valid null. Populate it, falling back as `PricingUnit` already does.
+- Unprefixed custom columns: `ServiceFamilyName`, `SubscriptionId`, `ZoneId`, `ZoneName`, `CumulatedContractedCost`, and `CumulatedPricingQuantity` are not FOCUS columns and should carry the `x_` prefix, as Version 2 already does for its extensions. The cumulative fields are convenience totals; keep them as `x_` columns.
+- Mixed version shape: `HostProviderName` and `ServiceProviderName` are v1.3 columns in a dataset otherwise shaped to v1.0. Declare one target version per dataset and emit that version's column set; for v1.0 or v1.2 that means `ProviderName` and `PublisherName`.
 
-Already done right: FOCUS column names on the emitted fields, ISO 8601 date-times, an explicit ISO currency code, a real per-line cost, and daily charge periods.
+**Already done right:** FOCUS column IDs on every cost and charge column, ISO 8601 inclusive-start and exclusive-end daily periods, ISO 4217 currency, a valid `ChargeCategory`, a correctly null `ChargeClass`, and documented cost semantics for the PayGo model.
+
+---
 
 ## Part 2: The path forward
 
 ### 2.1 Which FOCUS version to target
 
-Baseline the current certification version, v1.2, for any conformance conversation, and build toward v1.4 (ratified 2026-06-04). Cloudflare is already aligned with one v1.4 change: it does not emit `ProviderName` or `PublisherName`, which v1.4 removes. Building to v1.4 also means adopting the Invoice Detail and billing-period datasets, which suit Cloudflare's monthly invoice and the eventual flat-rate and tax coverage. A practical path shapes the transformation against v1.2 semantics, then layers the v1.3 and v1.4 additions.
+Cloudflare's directory listing is v1.0, and Version 1 is the closest fit to it. Because v1.2 adds no Mandatory columns, the same four fixes clear Mandatory requirements at both versions, so the sensible certification target is v1.2. Version 2 is documented against v1.3 and already follows v1.3's provider columns; carrying it forward to v1.3 or later is the right build target, provided `ServiceName` and `ServiceCategory` return as FOCUS columns. FOCUS v1.5 is now the newest published release, so a v1.3 build should be planned with later versions in view.
 
 ### 2.2 What certification requires
 
-FinOps Certified FOCUS conformance for data generators runs through the FinOps Foundation. The historical badge is "FinOps Certified FOCUS v1.2 Conformant"; confirm the current badge version on the program page. Contact `member-cert@finops.org` for the RFI. Membership is required for certification, though contributing to the spec is open and free. Deliverables are a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report, which this analysis seeds. Open-source tooling includes the FOCUS Validator (checks data against the Requirements Model), the FOCUS Converter (provider-native to FOCUS), and the FOCUS Requirements Model (machine-readable MUST, SHOULD, and MAY rules).
+FOCUS conformance for data generators runs through the FinOps Foundation. Cloudflare is already listed as a Supported data generator; the Conformant designation is earned by submitting a conformant dataset, public sample data, a native-to-FOCUS mapping, and a Conformance Gap Report (this analysis is its seed). Membership is required for certification; contributing to the spec is open and free. Contact `member-cert@finops.org` for the RFI. Validate output with the open-source FOCUS Validator against the Requirements Model.
 
 ### 2.3 Phased roadmap
 
-- Phase 0 (validate and scope): Run a sample billable-usage payload through the FOCUS Validator against v1.2 to establish a baseline. Confirm the v1.2 baseline and v1.4 build target, and confirm the scope reviewed (self-serve, usage-based, per-account).
-- Phase 1 (Mandatory gaps, value-unlock): Add the trivial Mandatory columns: constants (`InvoiceIssuerName`, `ProviderName`, `PublisherName`, `ChargeCategory` = "Usage", `ChargeClass` = null), derivations (`ChargeDescription`, `BillingAccountName`, `BillingPeriodEnd`, `PricingUnit` = `ConsumedUnit`), and the self-serve cost copies (`ListCost` = `BilledCost` = `EffectiveCost` = `ContractedCost`).
-- Phase 2 (deviations): Map `ServiceFamilyName` to the FOCUS `ServiceCategory` enum, emit `ZoneId` and `ZoneName` as `ResourceId` and `ResourceName`, and prefix the cumulative convenience fields as `x_`.
-- Phase 3 (Conditional and Recommended): Add unit prices (`ContractedUnitPrice`, `ListUnitPrice`), `PricingCategory`, the SKU family (`SkuId`, `SkuMeter`, `SkuPriceDetails`, `SkuPriceId`), `ResourceType`, the pricing-currency columns, and Recommended `ChargeFrequency`, `InvoiceId`, and `ServiceSubcategory`. `Tags` needs a native tagging mechanism to populate.
-- Phase 4 (extend scope, mature, and certify): Cover flat-rate plan and add-on charges and tax (`ChargeCategory` Purchase and Tax), add organization and sub-account rollups, and support Enterprise contracts, where `ContractedCost` diverges from `ListCost` and `EffectiveCost` needs commitment amortization, the real reconciliation. Adopt v1.3 and v1.4, drop `ProviderName` and `PublisherName`, wire in the Invoice Detail dataset, and pursue certification.
+**Phase 0: Validate what exists.** Run a real Version 1 payload through the FOCUS Validator at v1.0 and v1.2, and record what it flags beyond the documentation.
+
+**Phase 1: Close the trivial Mandatory gaps.** Add `BillingPeriodEnd`, `ProviderName`, `PublisherName`, and a `ServiceCategory` mapped from `ServiceFamilyName`.
+
+**Phase 2: Fix the deviations.** Populate `ConsumedUnit` on every usage row, prefix native extras with `x_`, and align the provider columns to the declared version.
+
+**Phase 3: Round out Conditional and Recommended columns.** Expose `ZoneId`, `ZoneName`, and `SubscriptionId` as `ResourceId`, `ResourceName`, and `SubAccountId`, and add `ResourceType`, unit prices, regions, `SkuId`, `SkuPriceId`, `ChargeFrequency`, and `Tags`. Most of this already exists in Version 2.
+
+**Phase 4: Extend scope and certify.** Add plan, add-on, tax, and credit charges, Enterprise contracts (where the cost family becomes a real reconciliation), and organization-level cost. Promote Version 2 to general availability with `ServiceName` and `ServiceCategory` restored, target v1.3 or later, and pursue the Conformant designation.
 
 ### 2.4 FOCUS Use Cases unlocked
 
-- Unlocked now (FOCUS-named daily rows with per-line cost): per-account usage-based cost reporting and showback, product-level spend analysis, day-level trend and anomaly detection, and budget tracking (already surfaced through budget alerts and the Vantage integration).
-- Unlocked with the cost columns filled (Phase 1): effective-cost views, since for self-serve the cost quartet coincides, and usage-versus-cost reconciliation for the usage-based portion of the bill.
-- Unlocked with resource identity and tags (Phases 2 to 3): zone-level cost allocation, and tag-based chargeback and showback once a native tagging mechanism exists.
-- Out of scope for now: commitment and capacity-reservation use cases (self-serve has none); organization and multi-account rollups; flat-rate and tax reconciliation; and Enterprise contract amortization.
+- **Available today:** usage-based spend by service, daily trend and anomaly detection, and effective-cost reporting for PayGo accounts, supported by the present cost family and daily periods.
+- **Unlocked by Phase 1:** cross-provider service-category reporting once `ServiceCategory` is emitted.
+- **Unlocked by Phase 3:** zone-level and subscription-level allocation, and tag-based chargeback and showback.
+- **Unlocked by Phase 4:** complete invoice reconciliation (plan fees, tax, credits), corrections reporting, and negotiated-discount and savings analysis for Enterprise contracts.
+- **Out of scope for this model:** commitment-discount and capacity-reservation use cases; PayGo has neither.
+
+---
 
 ## Part 3: Immediate next steps
 
-1. Run a sample billable-usage payload through the FOCUS Validator against v1.2 and record the baseline.
-2. Add the trivial Mandatory constants and derivations, and emit the self-serve cost copies (`ListCost`, `BilledCost`, `EffectiveCost` = `ContractedCost`).
-3. Map `ServiceFamilyName` to the FOCUS `ServiceCategory` vocabulary and emit `ZoneId` and `ZoneName` as `ResourceId` and `ResourceName`.
-4. Plan the scope extensions (flat-rate charges, tax, sub-accounts, Enterprise) where the cost columns become a genuine reconciliation.
-5. Engage the FinOps Foundation conformance program and request the RFI.
+1. Run a live Version 1 payload through the FOCUS Validator and record the result.
+2. Add `BillingPeriodEnd`, `ProviderName`, `PublisherName`, and a mapped `ServiceCategory` to Version 1.
+3. Populate `ConsumedUnit` on every row and prefix native extras with `x_`.
+4. In Version 2, restore `ServiceName` and `ServiceCategory` as FOCUS columns before general availability.
+5. Reconcile the directory's "Generally Available" status with the API reference's "Alpha" labels.
+6. Engage `member-cert@finops.org` on the Conformant RFI once the dataset validates clean.
+
+---
 
 ## Confidence summary
 
-- Data source structure (endpoint, envelope, fields, daily grain): high confidence, from the 2026-08-03 Cloudflare announcement of the Billable Usage API, which includes an example payload and an explicit Cloudflare-to-FOCUS mapping table, plus the current Cloudflare billing documentation.
-- Feature-level classifications: high confidence. Levels were checked against the FOCUS v1.2 content-constraint reference; the bundled table was cache-validated on 2026-08-03 against the live spec index, confirming v1.2 exists as the certification baseline and v1.4 (2026-06-04) is the latest ratified version, consistent with the sibling reports, with no refresh needed.
-- Cost columns trivial rather than substantive: high confidence for self-serve. Cloudflare states self-serve costs reflect the published rate card with no commitments or negotiated discounts, so `ListCost` = `BilledCost` = `EffectiveCost` = `ContractedCost`. Moderate caveat: any account-level credits or promotions would make `EffectiveCost` diverge, and Enterprise contracts (out of scope of this API) make the quartet a genuine reconciliation.
-- Scope limitations: high confidence. The API is self-serve only, usage-based only, per-account, carries no tags, and offers zone-level resource identity, per the announcement and docs.
-- Field-presence provisional: moderate confidence. The exact full field list of the API reference was inferred from the announcement's example payload and mapping table. Whether `BillingPeriodEnd`, `PricingUnit`, and `BillingAccountId`/`BillingAccountName` appear as row fields versus query context should be confirmed against the full published API reference.
-- Overall readiness band (Structured): moderate-to-high confidence. Cloudflare has a FOCUS-native shape, daily granularity, and a real per-line cost, but coverage is roughly one-third of applicable columns, allocation is weak (no tags, no sub-accounts, partial zone identity), and the feed is scoped to the usage-based, self-serve slice.
-- Certification status: Cloudflare is not on the FOCUS provider "get started" page and holds no FinOps Certified FOCUS designation; this report assesses readiness only and is not a certification result.
+- **Data source (high):** The Cloudflare API reference documents every Version 1 and Version 2 response field with types, definitions, and example payloads, so the column mapping rests on published schema.
+- **Cost columns correct for PayGo (high):** Each cost field's definition states its equality to `ContractedCost` and why. Any account-level credits or promotions would be outside this feed and are not represented.
+- **Missing Mandatory columns are trivial (high):** `BillingPeriodEnd` is derivable from the cycle anchor and is emitted by Version 2; the provider columns are fixed values; `ServiceCategory` is a vocabulary mapping.
+- **Which endpoint the directory listing refers to (moderate):** The directory names v1.0 and links the Billing API resource page, not a specific endpoint. Version 1 is the closest match; Version 2 claims v1.3 alignment and is restricted.
+- **Release status (moderate):** The directory says Generally Available, while the API reference labels both versions Alpha. This report follows the directory for status and the API reference for content.
+- **Conditional classifications (moderate):** Regions, tags, and sub-accounts are classed as missing because Version 2 shows the data exists. `PricingCategory` is classed N/A on the basis that PayGo uses one pricing model; Enterprise coverage would change that.
+- **Feature levels (high):** Taken from the verified v1.2 reference, the v1.0 column set confirmed against the live column library, and six v1.0 levels spot-checked live on 2026-12-14. The version table was refreshed that day to note FOCUS v1.5 as the newest release; no level used here changed.
+
+---
 
 ## Sources
 
-- Cloudflare, "Introducing the Billable Usage API," blog.cloudflare.com/billable-usage-api/ (2026-08-03).
-- Cloudflare Docs, Monitor billable usage, developers.cloudflare.com/billing/manage/billable-usage/.
-- Cloudflare Docs, How Cloudflare billing works, developers.cloudflare.com/billing/understand/how-billing-works/.
-- Cloudflare Docs, Usage-based billing, developers.cloudflare.com/billing/understand/usage-based-billing/.
-- FOCUS Specification, focus.finops.org/focus-specification/, and the FOCUS Validator, FOCUS Converter, and FOCUS Requirements Model tooling.
+- focus.finops.org provider directory, Cloudflare entry (FOCUS v1.0, Generally Available): https://focus.finops.org/docs/implementation/get-started/get-started-with-focus-datasets/
+- Cloudflare API reference, Billing: https://developers.cloudflare.com/api/resources/billing/
+- Cloudflare API reference, Get Account Billable Usage (Version 1, Alpha): https://developers.cloudflare.com/api/billing/usage/methods/get-v1/
+- Cloudflare API reference, Get Account Billable Usage Info (Version 1, Alpha): https://developers.cloudflare.com/api/billing/usage/methods/get-info-v1/
+- Cloudflare API reference, Get Account Usage (Version 2, Alpha, Restricted): https://developers.cloudflare.com/api/billing/usage/methods/get-account-usage-v2/
+- Cloudflare API reference, Query Account Usage (Version 2, Alpha, Restricted): https://developers.cloudflare.com/api/billing/usage/methods/query/
+- Cloudflare API reference, Get Organization Usage (Version 2, Alpha, Restricted): https://developers.cloudflare.com/api/organizations/billing/usage/methods/get/
+- Cloudflare blog, "Introducing the Billable Usage API" (2026-08-03): https://blog.cloudflare.com/billable-usage-api/
+- FOCUS Specification v1.0: https://focus.finops.org/docs/specification/v1-0/
+- FOCUS Specification v1.2: https://focus.finops.org/focus-specification/v1-2/
+- FOCUS column library: https://focus.finops.org/focus-columns/
+- FOCUS Validator and Requirements Model: https://focus.finops.org/
 
 ---
 

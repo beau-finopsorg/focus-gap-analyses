@@ -2,7 +2,7 @@
 
 > Plain-language reports on how vendor billing and usage data lines up with the FinOps Open Cost and Usage Specification (FOCUS). An unofficial community project by Beau Nelford, based on public documentation only. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication; where a report and the specification disagree, the specification is right.
 
-There are 98 reports. Each has an "Analysis run" date and a readiness band from the scorecard. Every report below links to its Markdown twin; the HTML page is the same path ending in .html. The specification itself is at https://focus.finops.org.
+There are 99 reports. Each has an "Analysis run" date and a readiness band from the scorecard. Every report below links to its Markdown twin; the HTML page is the same path ending in .html. The specification itself is at https://focus.finops.org.
 
 ## Indexes
 
@@ -20,12 +20,12 @@ There are 98 reports. Each has an "Analysis run" date and a readiness band from 
 - [Amazon Web Services (AWS) and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/AWS-FOCUS-Gap-Analysis.md): Certified Conformant v1.2
 - [Anthropic & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Anthropic-FOCUS-Gap-Analysis.md): Partially aligned
 - [Atlassian & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Atlassian-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
-- [Cloudflare and FOCUS: Compliance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Cloudflare-FOCUS-Gap-Analysis.md): Supported v1.0
+- [Cloudflare and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Cloudflare-FOCUS-Gap-Analysis.md): Supported v1.0
 - [CloudHealth (Broadcom) & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/CloudHealth-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Cockroach Labs & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/CockroachLabs-FOCUS-Gap-Analysis.md): Partially aligned
 - [Confluent & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Confluent-FOCUS-Gap-Analysis.md): Partially aligned
 - [Core42 (G42) and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Core42-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
-- [CoreWeave & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/CoreWeave-FOCUS-Gap-Analysis.md): Supported v1.0
+- [CoreWeave and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/CoreWeave-FOCUS-Gap-Analysis.md): Supported v1.0
 - [Crusoe & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Crusoe-FOCUS-Gap-Analysis.md): Partially aligned
 - [Cudo Compute & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/CudoCompute-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Databricks and FOCUS: Conformance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Databricks-FOCUS-Gap-Analysis.md): Supported v1.3
@@ -54,12 +54,12 @@ There are 98 reports. Each has an "Analysis run" date and a readiness band from 
 - [Huawei Cloud and FOCUS: Conformance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/HuaweiCloud-FOCUS-Gap-Analysis.md): Supported v1.0
 - [Hyperbolic and FOCUS: Compliance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Hyperbolic-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Hyperstack (NexGen Cloud) and FOCUS: Conformance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Hyperstack-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
-- [IBM Cloud as a FOCUS Data Generator: Compliance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/IBMCloud-FOCUS-Gap-Analysis.md): Supported v1.2
+- [IBM Cloud and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/IBMCloud-FOCUS-Gap-Analysis.md): Supported v1.2
 - [InfrOS & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/InfrOS-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [JFrog & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/JFrog-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Kong & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Kong-FOCUS-Gap-Analysis.md): Partially aligned; Not yet aligned (per public docs)
 - [Lambda & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Lambda-FOCUS-Gap-Analysis.md): Partially aligned
-- [Magalu Cloud & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/magalu-FOCUS-Gap-Analysis.md): Supported v1.0
+- [Magalu Cloud and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/magalu-FOCUS-Gap-Analysis.md): Supported v1.0
 - [Microsoft 365 (including Copilot) and FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Microsoft365-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Microsoft Azure and FOCUS: Conformance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/MicrosoftAzure-FOCUS-Gap-Analysis.md): Supported v1.2
 - [Microsoft Copilot & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/MicrosoftCopilot-FOCUS-Gap-Analysis.md): Partially aligned
@@ -74,8 +74,9 @@ There are 98 reports. Each has an "Analysis run" date and a readiness band from 
 - [Ola Krutrim (Krutrim Cloud) and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/OlaKrutrim-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [OpenAI & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/OpenAI-FOCUS-Gap-Analysis.md): Partially aligned
 - [Oracle Cloud Infrastructure and FOCUS: Conformance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/OracleCloud-FOCUS-Gap-Analysis.md): Supported v1.3
-- [OVHcloud & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/OVHcloud-FOCUS-Gap-Analysis.md): Supported v1.3
+- [OVHcloud and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/OVHcloud-FOCUS-Gap-Analysis.md): Supported v1.3
 - [PerfectScale & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/PerfectScale-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
+- [Pinecone and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Pinecone-FOCUS-Gap-Analysis.md): Supported v1.4
 - [PlanetScale & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/PlanetScale-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Postman & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Postman-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Prime Intellect and FOCUS: Compliance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/PrimeIntellect-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
@@ -91,10 +92,10 @@ There are 98 reports. Each has an "Analysis run" date and a readiness band from 
 - [Sedai & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Sedai-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [ServiceNow & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/ServiceNow-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Shadeform and FOCUS: Compliance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Shadeform-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
-- [Snowflake and FOCUS: Compliance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Snowflake-FOCUS-Gap-Analysis.md): Supported v1.3
+- [Snowflake and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Snowflake-FOCUS-Gap-Analysis.md): Supported v1.3
 - [Snyk & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Snyk-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Splunk & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Splunk-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
-- [STACKIT and FOCUS: Conformance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/StackIt-FOCUS-Gap-Analysis.md): Supported v1.2
+- [STACKIT and FOCUS: Conformance Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/StackIt-FOCUS-Gap-Analysis.md): Supported v1.2
 - [Supabase & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Supabase-FOCUS-Gap-Analysis.md): Not yet aligned (per public docs)
 - [Temporal & FOCUS: Data Generator Gap Analysis](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Temporal-FOCUS-Gap-Analysis.md): Partially aligned
 - [Tencent Cloud and FOCUS: Conformance Gap and Adoption Roadmap](https://beau-finopsorg.github.io/focus-gap-analyses/analyses/TencentCloud-FOCUS-Gap-Analysis.md): Supported v1.0
