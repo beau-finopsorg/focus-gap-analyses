@@ -1,5 +1,5 @@
 ---
-title: "Cockroach Labs & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Cockroach Labs & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/CockroachLabs-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/CockroachLabs-FOCUS-Gap-Analysis.md"
 ---

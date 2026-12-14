@@ -1,5 +1,5 @@
 ---
-title: "Salad (SaladCloud) and FOCUS: Compliance Gap and Adoption Roadmap | FOCUS gap analysis"
+title: "Salad (SaladCloud) and FOCUS: Compliance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Salad-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Salad-FOCUS-Gap-Analysis.md"
 ---

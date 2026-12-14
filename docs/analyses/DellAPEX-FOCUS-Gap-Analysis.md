@@ -1,5 +1,5 @@
 ---
-title: "Dell APEX & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Dell APEX & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/DellAPEX-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/DellAPEX-FOCUS-Gap-Analysis.md"
 ---

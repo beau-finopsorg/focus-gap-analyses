@@ -1,5 +1,5 @@
 ---
-title: "Microsoft 365 (including Copilot) and FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Microsoft 365 (including Copilot) and FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Microsoft365-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Microsoft365-FOCUS-Gap-Analysis.md"
 ---

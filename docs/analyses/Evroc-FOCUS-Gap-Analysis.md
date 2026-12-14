@@ -1,5 +1,5 @@
 ---
-title: "evroc & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "evroc & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Evroc-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Evroc-FOCUS-Gap-Analysis.md"
 ---

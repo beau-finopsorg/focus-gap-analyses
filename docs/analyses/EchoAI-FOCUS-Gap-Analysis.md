@@ -1,5 +1,5 @@
 ---
-title: "Echo & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Echo & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/EchoAI-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/EchoAI-FOCUS-Gap-Analysis.md"
 ---

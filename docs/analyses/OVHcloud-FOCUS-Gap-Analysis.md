@@ -1,5 +1,5 @@
 ---
-title: "OVHcloud & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "OVHcloud & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/OVHcloud-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/OVHcloud-FOCUS-Gap-Analysis.md"
 ---
@@ -7,6 +7,8 @@ source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses
 # OVHcloud & FOCUS: Data Generator Gap Analysis
 
 *Analysis run: June 30, 2026*
+
+> **Update, December 13, 2026.** focus.finops.org now lists OVHcloud as supporting FOCUS 1.3 (generally available). This report predates that listing and may describe an earlier version of the export. The scorecard shows the listed version.
 
 
 > **About this report.** This is an unofficial community reading of public documentation on the "Analysis run" date above. It is not a certification result or an official project verdict, and it may be incomplete or out of date.

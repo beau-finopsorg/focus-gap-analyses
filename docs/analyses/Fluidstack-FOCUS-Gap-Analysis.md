@@ -1,5 +1,5 @@
 ---
-title: "Fluidstack and FOCUS: Compliance Gap and Adoption Roadmap | FOCUS gap analysis"
+title: "Fluidstack and FOCUS: Compliance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Fluidstack-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Fluidstack-FOCUS-Gap-Analysis.md"
 ---

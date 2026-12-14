@@ -1,5 +1,5 @@
 ---
-title: "PerfectScale & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "PerfectScale & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/PerfectScale-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/PerfectScale-FOCUS-Gap-Analysis.md"
 ---

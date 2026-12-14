@@ -1,5 +1,5 @@
 ---
-title: "Nutanix & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Nutanix & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Nutanix-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Nutanix-FOCUS-Gap-Analysis.md"
 ---

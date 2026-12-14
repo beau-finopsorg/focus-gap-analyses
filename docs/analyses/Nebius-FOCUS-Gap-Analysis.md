@@ -1,5 +1,5 @@
 ---
-title: "Nebius AI Cloud and FOCUS: Conformance Gap Analysis | FOCUS gap analysis"
+title: "Nebius AI Cloud and FOCUS: Conformance Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Nebius-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Nebius-FOCUS-Gap-Analysis.md"
 ---

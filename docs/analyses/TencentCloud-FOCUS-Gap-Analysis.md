@@ -1,5 +1,5 @@
 ---
-title: "Tencent Cloud and FOCUS: Conformance Gap and Adoption Roadmap | FOCUS gap analysis"
+title: "Tencent Cloud and FOCUS: Conformance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/TencentCloud-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/TencentCloud-FOCUS-Gap-Analysis.md"
 ---

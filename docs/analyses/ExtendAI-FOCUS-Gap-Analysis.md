@@ -1,5 +1,5 @@
 ---
-title: "Extend (ExtendAI) and FOCUS: Conformance Gap and Adoption Roadmap | FOCUS gap analysis"
+title: "Extend (ExtendAI) and FOCUS: Conformance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/ExtendAI-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/ExtendAI-FOCUS-Gap-Analysis.md"
 ---

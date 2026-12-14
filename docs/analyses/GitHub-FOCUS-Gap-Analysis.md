@@ -1,5 +1,5 @@
 ---
-title: "GitHub as a FOCUS Data Generator: Compliance Gap Analysis | FOCUS gap analysis"
+title: "GitHub as a FOCUS Data Generator: Compliance Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/GitHub-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/GitHub-FOCUS-Gap-Analysis.md"
 ---

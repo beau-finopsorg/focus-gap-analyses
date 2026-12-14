@@ -1,5 +1,5 @@
 ---
-title: "Scaleway & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Scaleway & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Scaleway-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Scaleway-FOCUS-Gap-Analysis.md"
 ---

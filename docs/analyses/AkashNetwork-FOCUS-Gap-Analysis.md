@@ -1,5 +1,5 @@
 ---
-title: "Akash Network and FOCUS: Compliance Gap and Adoption Roadmap | FOCUS gap analysis"
+title: "Akash Network and FOCUS: Compliance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/AkashNetwork-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/AkashNetwork-FOCUS-Gap-Analysis.md"
 ---

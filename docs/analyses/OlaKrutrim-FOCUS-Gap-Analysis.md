@@ -1,5 +1,5 @@
 ---
-title: "Ola Krutrim (Krutrim Cloud) and FOCUS: Conformance Gap Analysis | FOCUS gap analysis"
+title: "Ola Krutrim (Krutrim Cloud) and FOCUS: Conformance Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/OlaKrutrim-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/OlaKrutrim-FOCUS-Gap-Analysis.md"
 ---

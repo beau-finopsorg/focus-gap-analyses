@@ -1,5 +1,5 @@
 ---
-title: "Grafana and FOCUS: Conformance Gap and Adoption Roadmap | FOCUS gap analysis"
+title: "Grafana and FOCUS: Conformance Gap and Adoption Roadmap | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Grafana-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Grafana-FOCUS-Gap-Analysis.md"
 ---

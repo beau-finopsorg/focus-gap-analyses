@@ -1,5 +1,5 @@
 ---
-title: "Akamai & FOCUS: Data Generator Gap Analysis (Linode) | FOCUS gap analysis"
+title: "Akamai & FOCUS: Data Generator Gap Analysis (Linode) | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Linode-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Linode-FOCUS-Gap-Analysis.md"
 ---

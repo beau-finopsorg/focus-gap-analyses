@@ -1,5 +1,5 @@
 ---
-title: "Splunk & FOCUS: Data Generator Gap Analysis | FOCUS gap analysis"
+title: "Splunk & FOCUS: Data Generator Gap Analysis | Gap analyses | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-gap-analyses/analyses/Splunk-FOCUS-Gap-Analysis.html"
 source: "https://github.com/beau-finopsorg/focus-gap-analyses/blob/main/analyses/Splunk-FOCUS-Gap-Analysis.md"
 ---
